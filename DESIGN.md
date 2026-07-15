@@ -1662,3 +1662,106 @@ engineer cannot change one and leave the other failing.
 own OQ-3 as *Framer Motion* — the two documents' OQ numbering is independent and collides. See
 PROGRESS.md § Open owner questions.)
 
+
+---
+
+## Ratified — Phase 2
+
+### ADR-019 — There is no `StickyHeader` client component; the scroll read is CSS
+
+**Status: Accepted — Phase 2, owner-approved.** Supersedes §13.2's client `StickyHeader` and
+§11.1's children-slot wrapper around `Navbar`.
+
+**Decision.** PART3's *"Sticky transparent → solid on scroll"* is implemented as a CSS
+scroll-driven animation on `.site-header::before` (globals.css §10). `components/layout/
+site-header.tsx` is a **Server Component**. No scroll listener exists anywhere in the codebase.
+
+**Why.** Stickiness was always CSS (`position: sticky`); only the transparent→solid transition
+needed a scroll position, and `animation-timeline: scroll()` supplies it without JavaScript. The
+plan reserved a client slot for this and flagged the CSS option itself — *"Revisit when CSS
+scroll-driven animation reaches baseline support across Safari — it would delete this component.
+Not today."* Safari shipped it; today arrived.
+
+What this buys: one fewer client component in the root layout, therefore on **every route on the
+site**; no scroll handler competing for the main thread on a metric (INP) PART6 budgets; and the
+fade runs on the compositor.
+
+**The fade is opacity on a pseudo-element, never `background-color` on the header** — PART7:
+*"Animate Only — opacity, transform."* A background-color animation repaints every frame of
+every scroll.
+
+**Why this is safe to ship without browser verification** — the degradation is the load-bearing
+part. A browser without scroll-driven animation ignores `animation-timeline`, so the animation
+falls back to the document timeline, runs for its default zero duration, and lands on its `to`
+state immediately: **the header is simply solid always.** That is exactly what accessibility risk
+A-15 prescribes for mobile, so the degraded state is a sanctioned design rather than a bug. There
+is no code path that ships a transparent header over scrolling content — which is the failure
+A-15 names (*"contrast is literally undefined"*).
+
+**Consequences.**
+
+- `Navbar` no longer needs the children-slot pattern to stay server-rendered; there is no client
+  parent to keep it out of. The rule that a Server Component must never be *imported into* a
+  client component still binds everywhere else.
+- `isolation: isolate` on the header is load-bearing: the `::before` sits at `z-index: -1`, and
+  without a stacking context that escapes and paints behind the page instead of behind the nav.
+- Reopens only if the header needs state that is genuinely not derivable from scroll offset.
+- **Still to verify in a browser** (recorded in CONTINUE.md, not claimed): that the fade actually
+  runs in each target browser rather than silently taking the solid-always fallback. Both states
+  are acceptable, which is why this is a verification item and not a blocker.
+
+---
+
+### ADR-020 — The mobile drawer is a native `<dialog>`; `use-focus-trap` is never authored
+
+**Status: Accepted — Phase 2.** Implements §20.1, which settled this; recorded here because
+§20.1 asks for the outcome as an ADR rather than left implicit in the diff.
+
+**Decision.** `components/layout/mobile-drawer.tsx` renders a native `<dialog>` opened with
+`showModal()`. The hook inventory stays at **three** — `use-mounted`, `use-scroll-progress`,
+`use-reveal`. There is no fourth hook.
+
+**Why.** `showModal()` provides, from the platform: the focus trap, Escape-to-close (`cancel` →
+`close`), background inertness via the top layer, focus restoration to the invoking element, and
+`::backdrop`. Every one is a thing PART7 says to prefer natively and PART9 says not to rebuild. A
+hand-rolled trap is ~60 lines of Tab interception, sentinel management and `activeElement`
+bookkeeping that has to be *right* — and A-16's point is precisely that **nothing automated will
+tell us when it isn't**: Lighthouse scores ≥95 with a completely broken focus trap.
+
+**What the platform does NOT give us, and the component owns:**
+
+1. **Body scroll lock.** The top layer does not stop the page behind from scrolling.
+   `overflow: hidden` on `<body>` while open.
+2. **Style reset.** UA stylesheets ship `margin: auto`, `max-width`, `max-height`, `padding` and
+   a border on `<dialog>`; a full-height side drawer needs all of them cleared (globals.css §10).
+3. **Exit animation.** `display` is discrete, so a closing dialog vanishes before any transition
+   runs. `transition-behavior: allow-discrete` + `@starting-style` is the only way to transition
+   both ways.
+
+**Two traps worth naming, because both are silent:**
+
+- **`<dialog open>` as a React prop does NOT open a modal dialog.** It opens a *non-modal* one —
+  no focus trap, no backdrop, no top layer. Only the imperative `showModal()` produces modal
+  behaviour. The `open` state in the component therefore mirrors the dialog rather than driving
+  it, and exists only to feed the trigger's `aria-expanded`.
+- **The `close` event is the only honest source of state.** It fires for every close path —
+  our button, Escape, `form method="dialog"`. Setting state in each handler instead leaves
+  `aria-expanded` lying the first time a user presses Escape.
+
+**Consequences.**
+
+- H-11: the `<dialog>` is rendered in the tree at all times; `showModal()`/`close()` are called
+  from event handlers only, never during render.
+- The drawer closes on navigate. This is not cosmetic: Next's client-side navigation does not
+  unmount the layout, so the drawer would otherwise stay open over the new page with focus still
+  trapped inside it.
+- Under reduced motion the §9 backstop collapses the transition to 1ms and the drawer closes
+  instantly — which is also §20.1's documented fallback if the exit transition proves
+  impractical. Reduced-motion users are already running the fallback successfully.
+- **Still to verify in a browser** (recorded in CONTINUE.md, not claimed) — §20.1's three named
+  criteria: the exit transition runs in Safari and Firefox; focus lands inside the drawer on open
+  and returns to the trigger on close under NVDA and VoiceOver; the backdrop does not swallow
+  Escape. **None of these can restore `use-focus-trap`**: the last two are platform guarantees of
+  `showModal()`, so a failure there is a browser bug to work around in that browser. The first is
+  the only real compatibility question and its failure mode is bounded — drop the exit transition
+  and close instantly.

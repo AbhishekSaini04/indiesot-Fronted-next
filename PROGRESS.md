@@ -21,7 +21,7 @@ console errors. Then update this file. Then commit using Conventional Commits.
 | --- | --- | --- |
 | 0 — Project Bootstrap | ✅ Complete | 2026-07-15 |
 | 1 — Design System | ✅ Complete | 2026-07-16 |
-| 2 — Application Shell | ⬜ Not started | |
+| 2 — Application Shell | ✅ Complete | 2026-07-16 |
 | 3 — Homepage | ⬜ Not started | |
 | 4 — Products | ⬜ Blocked (OQ-6) | |
 | 5 — Services | ⬜ Not started | |
@@ -345,6 +345,152 @@ satisfied when those phases open:
 Client-component budget: **9 slots, 3 used** — `ThemeProvider`, `ThemeToggle`, `ScrollProgress`.
 Six remain for Phase 2's `StickyHeader`/`NavLinks`/`MobileDrawer`, Phase 6/7's two forms, and
 `Reveal`. That is exactly the allowlist in §13.5, with nothing added.
+
+---
+
+## Phase 2 — Application Shell ✅
+
+Root layout · Navbar · mobile drawer · Footer · ThemeProvider · `not-found.tsx` · `error.tsx`.
+Every route on the site now renders inside the shell.
+
+### Gates
+
+| Gate | Result |
+| --- | --- |
+| `npm run build` | ✅ exit 0 |
+| `npm run lint` | ✅ exit 0 |
+| `npm run typecheck` | ✅ exit 0 |
+| `npx prettier --check .` | ✅ clean |
+
+### First Load JS
+
+| Route | Size | First Load JS |
+| --- | --- | --- |
+| `/` | 127 B | **103 kB** — unchanged by the entire shell |
+| `/_not-found` | 127 B | **103 kB** |
+| `/dev/kitchen-sink` | 1.78 kB | **111 kB** |
+
+**`/` holding at 103 kB while gaining a navbar, a drawer and a footer is the headline number.**
+The shell added two client components to the root layout (`NavLinks`, `MobileDrawer`) and cost
+nothing measurable, because everything around them — `Navbar`, `Logo`, `Button`, `Container`,
+`Footer`, `FooterColumn` — stayed server-rendered. Deleting `StickyHeader` (ADR-019) is part of
+why: the scroll read that would have run on every route is now CSS.
+
+### Client-component budget: 9 slots, **5 used**
+
+| Slot | Component | Note |
+| --- | --- | --- |
+| 1 | `ThemeProvider` | Phase 1. The one sanctioned non-leaf. |
+| 2 | `ThemeToggle` | Phase 1. |
+| 3 | `ScrollProgress` | Phase 1. `/blog/[slug]` only. |
+| 4 | `NavLinks` | **Phase 2.** `usePathname` for PART4's Active link. |
+| 5 | `MobileDrawer` | **Phase 2.** Leaf. |
+
+`app/error.tsx` carries `"use client"` as a **framework requirement** and is not counted (§13.5).
+`error-state-specimens.tsx` is `"use client"` too — it is a `/dev` reference page, outside the
+budget, which counts client components on the public site.
+
+**`StickyHeader` was in the plan's allowlist and is not built** (ADR-019) — four slots remain for
+Phase 6/7's two forms and `Reveal`.
+
+### Shipped
+
+| Directory | Files |
+| --- | --- |
+| `components/layout/` | `site-header` `navbar` `nav-links` `mobile-drawer` `logo` `footer` `footer-column` |
+| `components/ui/` | `empty-state` `error-state` |
+| `app/` | `layout.tsx` (rewired) `not-found.tsx` `error.tsx` |
+| `content/` | `navigation.ts` — `footerColumns` ×4 + `footer` authored |
+| `styles/` | `globals.css` §10 — the header scroll animation and the `<dialog>` reset/transitions |
+
+### Deviations from the plan, and why
+
+1. **`StickyHeader` is deleted; `site-header.tsx` is a Server Component** *(owner-approved)* →
+   **ADR-019**. PART3's transparent→solid is a CSS scroll-driven animation. The plan flagged this
+   itself (*"it would delete this component — not today"*); Safari shipped it, so today arrived.
+   Degrades safely to solid-always, which is what A-15 prescribes for mobile anyway.
+2. **`NavLinks` is a client leaf** *(owner-approved)*. PART4's "Active link" needs `usePathname`,
+   which has no Server Component equivalent — a layout cannot know the route. Scoped to the
+   `<ul>`, so the rest of the navbar stays server.
+3. **`EmptyState` and `ErrorState` built in Phase 2.** They are §12.1 `ui/` primitives that PART4
+   does not name, so Phase 1 (scoped to PART4's list) did not build them. §11.8 maps
+   `not-found.tsx` and `error.tsx` onto them, so they land here. Both are in the kitchen sink.
+4. **`ErrorState` takes `onRetry`, not §12.1's `retryHref`.** Next's error boundary hands down a
+   `reset()` function; a "retry" that navigates elsewhere is a link wearing a retry's label.
+   `retryHref` had no consumer — PART9: *"Prefer deletion over dead code."*
+5. **`EmptyState`/`ErrorState` take a `level` prop.** A-3 bans `<h1>` inside anything in
+   `components/`. Defaults to 2, so the consumers that sit under an existing hero (`/blog`'s empty
+   category, `/careers`' zero openings) cannot emit a second H1; `not-found.tsx` and `error.tsx`
+   opt into 1 explicitly.
+6. **`IconButton` now declares `aria-expanded` / `aria-haspopup` / `aria-controls`.** A Phase 1
+   file changed because a bug blocked Phase 2 — see the verification note below. Nothing else in
+   Phase 1 was touched.
+7. **`logo.tsx` renders a styled text wordmark, not the mark.** §11.1 calls for two CSS-toggled
+   SVGs; the assets are [OWNER INPUT REQUIRED] (OQ-9) and no document ships one. An invented mark
+   is not a logo, it is a fake. One file changes when the assets arrive.
+8. **No `Organization` JSON-LD on the root layout.** §11.1 puts it there, but `logo` is required
+   by `OrganizationSchema` and is blocked on OQ-9, as are `sameAs` and `contactPoint`. Emitting it
+   with an invented logo URL would be a machine-readable false claim on every page of the site.
+   Deferred to Phase 9 — MASTER_PROMPT's "omit it cleanly".
+9. **No `global-error.tsx`.** A §10.1 root-segment file, not in Phase 2's brief. It catches
+   root-layout errors, must render its own `<html>`/`<body>` and cannot use the theme provider —
+   a different component with different constraints. Outstanding; see CONTINUE.md.
+
+### Verifications performed
+
+- **The rendered-HTML audit caught a real accessibility bug that all three gates missed.**
+  `MobileDrawer` passed `aria-expanded` and `aria-haspopup` to `IconButton`, whose props
+  interface never declared them. **TypeScript does not type-check hyphenated JSX attributes**, so
+  it compiled, linted and built cleanly — and silently dropped both. The drawer trigger shipped
+  with no disclosure state at all. Fixed by declaring them on `IconButton` and forwarding;
+  `aria-controls` added while there. This is the second phase running where the gates were green
+  and the emitted output was wrong.
+- **The build caught the Server/Client boundary**, exactly as Phase 1's deviation #6 predicted:
+  the first draft of the `ErrorState` specimen was a Server Component passing `onRetry`, and
+  `<button onClick>` cannot be server-rendered. Split into a `"use client"` specimen file, which
+  mirrors the only real call site (`app/error.tsx`). The prediction was written down a phase
+  before it fired.
+- **Landmarks, parsed from the production server's HTML:** exactly one `<header>`, one
+  `<main id="main" tabindex="-1">`, one `<footer>`; primary and mobile navs both labelled; three
+  labelled footer column navs.
+- **Skip link (A-2 — the top-3 "implemented but broken"):** present, `sr-only`, **first in
+  document order before `<header>`**, and its target carries `tabIndex={-1}` — without which the
+  viewport moves but focus does not, and the link silently does nothing for the only users it
+  exists for. The 80px `scroll-margin-top` that clears the sticky header was already in
+  globals.css §5.
+- **Drawer:** native `<dialog>`, rendered at all times (H-11), **not `open` on load**, labelled,
+  and the trigger now carries all three disclosure attributes.
+- **Every `<button>` on the shell has an `aria-label`** (A-8) — 3 of 3.
+- **Footer:** Company/Products/Resources render as labelled navs; **the Legal column renders
+  nothing and there is no `/legal/` link anywhere in the document.** The empty-column mechanism
+  works, so Phase 7 populates content and the column appears with no component change.
+- **The `foundedYear` sentinel is doing its job:** the footer renders **`© 0–2026 IndieSoft`** —
+  visibly, unmissably wrong. It blocks release rather than shipping a plausible lie, which is the
+  only reason using the brand name as the interim `copyrightHolder` is honest. OQ-5.
+- **404 returns HTTP 404**, keeps the header/footer/skip link, owns exactly one `<h1>`, is
+  `noindex`, and offers a way back — PART11: not a dead end.
+- **Client budget verified by grep**, not by assertion: exactly five `"use client"` files under
+  `src/components/`. No `sticky-header.tsx`. No `use-focus-trap.ts` — the hook inventory is two
+  of the sanctioned three (`use-reveal` lands with Phase 3's scroll reveals).
+- **Emitted-CSS audit:** `@keyframes header-solid`, `.site-header::before`,
+  `animation-timeline: scroll()`, `animation-range: 0 var(--spacing-20)`, the `.drawer` reset,
+  `@starting-style`, `allow-discrete`, and the `color-mix` backdrop all present. Off-scale
+  spacing sweep clean.
+
+### Browser verification still outstanding — NOT claimed as done
+
+Carried forward and added to. See CONTINUE.md.
+
+| Check | Why it needs a browser |
+| --- | --- |
+| **The header fade actually runs** (ADR-019) | Both states are acceptable — fade, or solid-always — so this is a verification item, not a blocker. But which one is live is unknown until someone scrolls. |
+| **`<dialog>` exit transition in Safari and Firefox** (§20.1 criterion 1) | The only real compatibility question. Bounded failure: drop the exit transition, close instantly. |
+| **Focus enters the drawer on open and returns to the trigger on close**, under NVDA + VoiceOver (§20.1 criterion 2) | A platform guarantee of `showModal()`, but A-16 is explicit that Lighthouse scores ≥95 with a completely broken focus trap. Nothing automated will tell us. |
+| **The backdrop does not swallow Escape** (§20.1 criterion 3) | Same. |
+| **Skip link end-to-end** — Tab from the address bar, Enter, confirm focus lands in `<main>` and is not obscured | A-2 says test this by hand; the markup being right is necessary, not sufficient. |
+| **Body scroll lock** while the drawer is open | Needs a real scroll on a real touch device. |
+| Navigation at 320 / 375 / 768 / 1024 / 1280 / 1536 | Phase 2's stated exit criterion. Cannot be judged from markup. |
+| Zero console errors / hydration warnings | React logs mismatches to the browser console only. |
 
 ---
 

@@ -49,6 +49,23 @@ export interface IconButtonProps {
   readonly ref?: Ref<HTMLButtonElement>;
   readonly id?: string;
   readonly className?: string;
+  /**
+   * DISCLOSURE STATE — added in Phase 2, and it is a bug fix rather than a feature.
+   *
+   * These must be DECLARED here to reach the DOM, and the reason they were missed is
+   * worth writing down: **TypeScript does not type-check hyphenated JSX attributes.**
+   * `<IconButton aria-expanded={open} />` against a props interface that never
+   * mentioned `aria-expanded` compiled cleanly, linted cleanly, built cleanly — and
+   * silently dropped the attribute. The drawer trigger shipped with no disclosure
+   * state at all, and only an audit of the rendered HTML found it.
+   *
+   * `aria-label` is not among them: `label` is a required prop precisely so an
+   * icon-only control cannot be nameless, and a second way to set the name would
+   * defeat that.
+   */
+  readonly 'aria-expanded'?: boolean;
+  readonly 'aria-haspopup'?: 'dialog' | 'menu' | 'listbox' | 'true';
+  readonly 'aria-controls'?: string;
 }
 
 /**
@@ -68,6 +85,7 @@ export function IconButton({
   ref,
   id,
   className,
+  ...aria
 }: IconButtonProps) {
   return (
     <button
@@ -77,6 +95,7 @@ export function IconButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
+      {...aria}
       className={cn(
         BASE_STYLES,
         VARIANT_STYLES[variant],

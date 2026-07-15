@@ -515,3 +515,127 @@
     animation: none !important;
   }
 }
+
+/* -----------------------------------------------------------------------------
+   10. APPLICATION SHELL — Phase 2
+
+   Two component classes, both here rather than as utility chains because
+   TAILWIND_THEME_BLUEPRINT's Utility Philosophy says so ("Prefer reusable
+   component classes over repeated utility chains") and because neither is
+   expressible in utilities: one needs @keyframes, the other needs
+   @starting-style.
+   -------------------------------------------------------------------------- */
+
+/* STICKY HEADER — PART3: "Desktop: Sticky transparent -> solid on scroll."
+
+   ZERO JAVASCRIPT. This is a CSS scroll-driven animation, and it is why there is
+   no StickyHeader client component (ADR-019). The plan reserved a client slot for
+   a scroll listener; `animation-timeline: scroll()` makes that unnecessary.
+
+   Three properties are doing the work:
+   - The animation drives OPACITY on a ::before, never `background-color`. PART7:
+     "Animate Only — opacity, transform." An opacity fade also runs on the
+     compositor; a background-color fade repaints every frame of every scroll.
+   - `animation-timeline: scroll()` binds progress to the nearest scrollport's
+     scroll position rather than to time. No listener, no rAF, no hydration.
+   - `animation-range: 0 var(--spacing-20)` completes the fade over the first 80px,
+     which is roughly the header's own height.
+
+   THE FALLBACK IS THE POINT, and it is safe by construction: a browser without
+   scroll-driven animation ignores `animation-timeline`, so the animation falls
+   back to the document timeline, runs for its (zero) default duration, and lands
+   on its `to` state immediately -> the header is simply SOLID ALWAYS. That is
+   exactly what accessibility risk A-15 already prescribes for mobile, so the
+   degraded state is a sanctioned design, not a bug. There is no state in which
+   this ships a transparent header over scrolling content. */
+@keyframes header-solid {
+  to {
+    opacity: 1;
+  }
+}
+
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--bg);
+  border-bottom: 1px solid var(--line);
+  opacity: 0;
+  animation: header-solid linear both;
+  animation-timeline: scroll();
+  animation-range: 0 var(--spacing-20);
+}
+
+/* MOBILE DRAWER — the <dialog> reset and transitions (ADR-020, §20.1).
+
+   `showModal()` gives us the focus trap, Escape-to-close, background inertness via
+   the top layer, focus restoration to the trigger, and ::backdrop — all from the
+   platform. What it does NOT give us is any of the following, so we own them:
+
+   1. STYLE RESET. UA stylesheets ship `margin: auto`, `max-width: calc(100% -
+      6px)`, `max-height`, `padding` and a `border` on <dialog>. A full-height side
+      drawer needs every one of them cleared or it renders as a centred box.
+   2. EXIT ANIMATION. `display` is a discrete property, so a closing dialog would
+      normally vanish before any transition runs. `transition-behavior:
+      allow-discrete` + `@starting-style` is the only way to transition both ways.
+      This is the one line item in §20.1 with a real compatibility question.
+   3. Body scroll lock — owned by the component, not by CSS.
+
+   Under reduced motion the global backstop in §9 collapses the duration to 1ms,
+   which closes the drawer instantly. That is the documented fallback if the exit
+   transition proves impractical (§20.1) — so reduced-motion users are already
+   running the fallback, every day, successfully. */
+.drawer {
+  max-width: 100%;
+  max-height: 100%;
+  width: min(20rem, 100vw);
+  height: 100%;
+  height: 100dvh;
+  margin: 0 0 0 auto; /* flush right; `auto` on the left is what pins it there */
+  padding: 0;
+  border: 0;
+  background-color: var(--surface);
+  color: var(--ink);
+  overflow-y: auto;
+
+  translate: 100% 0;
+  transition:
+    translate var(--duration-normal) var(--ease-out),
+    overlay var(--duration-normal) allow-discrete,
+    display var(--duration-normal) allow-discrete;
+}
+
+.drawer[open] {
+  translate: 0 0;
+}
+
+@starting-style {
+  .drawer[open] {
+    translate: 100% 0;
+  }
+}
+
+.drawer::backdrop {
+  /* Derived from a token, never a raw value. `--bg-inverse` is theme-INVARIANT
+     (slate-900), which is exactly right for a scrim: it must darken the page in
+     BOTH themes. `color-mix` is what lets a token carry an alpha without minting a
+     second `--scrim` token whose only job would be "the same colour, but 60%".
+     Lint rule F9 does not police CSS files, so this one is on us. */
+  background-color: color-mix(in srgb, var(--bg-inverse) 60%, transparent);
+  opacity: 0;
+  transition:
+    opacity var(--duration-normal) var(--ease-out),
+    overlay var(--duration-normal) allow-discrete,
+    display var(--duration-normal) allow-discrete;
+}
+
+.drawer[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .drawer[open]::backdrop {
+    opacity: 0;
+  }
+}

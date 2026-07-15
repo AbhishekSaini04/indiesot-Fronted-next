@@ -25,7 +25,9 @@ import {
   DashboardPreviewSpecimens,
   ScrollProgressSpecimens,
 } from '@/app/dev/kitchen-sink/sections/preview-specimens';
+import { ErrorStateSpecimens } from '@/app/dev/kitchen-sink/sections/error-state-specimens';
 import { ProseSpecimens } from '@/app/dev/kitchen-sink/sections/prose-specimens';
+import { EmptyStateSpecimens } from '@/app/dev/kitchen-sink/sections/state-specimens';
 import { TypographySpecimens } from '@/app/dev/kitchen-sink/sections/typography-specimens';
 import {
   IconButtonSpecimens,
@@ -147,6 +149,20 @@ const SECTIONS: readonly SectionEntry[] = [
     description:
       'The native input, styled — not a hidden input behind a decorative span. Tab to it and press Space.',
     Specimens: CheckboxSpecimens,
+  },
+  {
+    id: 'empty-state',
+    title: 'EmptyState',
+    description:
+      'Phase 2. `level` defaults to 2 — A-3 bans an <h1> inside components/, so only not-found.tsx opts into 1.',
+    Specimens: EmptyStateSpecimens,
+  },
+  {
+    id: 'error-state',
+    title: 'ErrorState',
+    description:
+      "PART11's register: never “Something went wrong”. onRetry is a function and the component is still Server-safe.",
+    Specimens: ErrorStateSpecimens,
   },
   {
     id: 'breadcrumb',
