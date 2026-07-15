@@ -19,8 +19,21 @@
 
 /* -----------------------------------------------------------------------------
    1. SEMANTIC TOKENS — light theme
+
+   `.light` is listed alongside `:root` so that light is a SCOPED THEME REGION on
+   exactly the same terms as `.dark`, rather than merely the absence of one.
+   Without it the scoping is one-way: a `.dark` subtree works anywhere, but a light
+   subtree inside `html.dark` is impossible to express, because there is nothing to
+   re-declare the light tokens. That asymmetry blocks PART4's mandated kitchen sink,
+   which must show every primitive in BOTH themes at once — in dark mode its "light"
+   pane would silently render dark. [PHASE 1]
+
+   No token is duplicated: the same block now answers to both selectors. Specificity
+   is unchanged (`.light` and `.dark` are both 0,1,0) and `.dark` still wins on
+   <html> by source order, so existing behaviour is untouched.
    -------------------------------------------------------------------------- */
-:root {
+:root,
+.light {
   color-scheme: light;
 
   /* Backgrounds & surfaces */

@@ -20,7 +20,7 @@ console errors. Then update this file. Then commit using Conventional Commits.
 | Phase | Status | Closed |
 | --- | --- | --- |
 | 0 — Project Bootstrap | ✅ Complete | 2026-07-15 |
-| 1 — Design System | ⬜ Not started | |
+| 1 — Design System | 🟡 Partial — 13 of 19 primitives | |
 | 2 — Application Shell | ⬜ Not started | |
 | 3 — Homepage | ⬜ Not started | |
 | 4 — Products | ⬜ Blocked (OQ-6) | |
@@ -141,6 +141,121 @@ dead code today and the standards reject speculative abstractions:
 `.github/workflows/ci.yml` **was** added: install → lint → typecheck → build on Node 22.22.3.
 It costs an hour and PART8's standards are unenforceable without it. It sets
 `NEXT_PUBLIC_SITE_URL` explicitly, because the build is designed to fail without one.
+
+---
+
+## Phase 1 — Design System 🟡
+
+Partial: **13 of the 19 primitives PART4 mandates.** The scope was set by the task brief's
+explicit twelve-item list; the six outstanding are itemised below and Phase 1 does **not**
+close until they land. Everything shipped is complete — all variants, all states, both themes.
+
+### Gates
+
+| Gate | Result |
+| --- | --- |
+| `npm run build` | ✅ exit 0 |
+| `npm run lint` | ✅ exit 0 |
+| `npm run typecheck` | ✅ exit 0 |
+
+### First Load JS
+
+| Route | Size | First Load JS |
+| --- | --- | --- |
+| `/` | 123 B | **103 kB** — unchanged by the ThemeProvider pull-forward |
+| `/dev/kitchen-sink` | 6.28 kB | **109 kB** |
+
+`/` holding at 103 kB is the number that matters: `ThemeProvider` entered the root layout this
+phase and cost nothing measurable, because it renders no UI and receives `children` already
+server-rendered.
+
+### Shipped
+
+| Directory | Files |
+| --- | --- |
+| `components/ui/` | `container.tsx` `section.tsx` `eyebrow.tsx` `heading.tsx` `button.tsx` `icon-button.tsx` `badge.tsx` `card.tsx` `prose.tsx` `skip-link.tsx` `theme-toggle.tsx` |
+| `components/forms/` | `input.tsx` `select.tsx` `textarea.tsx` + `field-styles.ts` (shared state contract, not a component) |
+| `components/layout/` | `theme-provider.tsx` — **pulled forward from Phase 2**, see below |
+| `hooks/` | `use-mounted.ts` |
+| `app/dev/kitchen-sink/` | `page.tsx` `kitchen-sink-section.tsx` `specimen.tsx` + `sections/*.tsx` ×7 |
+
+### Component tokens decided here
+
+The token work left these explicitly out of scope; they are Phase 1's calls.
+
+- **Button / IconButton heights** — `sm` 32px + `hit-area`, `md` `--touch-target-min` (44px)
+  natively, `lg` 48px. `md` names the token rather than a spacing step because 44px is an
+  accessibility constant, not a rhythm step, and is deliberately not on the closed scale.
+- **Card padding** — fixed `p-6`, no prop. `cn()` has no conflict resolution (ADR-003), so a
+  caller's `className="p-8"` would be source-order roulette rather than an override.
+- **Elevation mapping (ADR-008)** — lives in `card.tsx` and nowhere else. `outlined` → surface
+  (no shadow), `elevated` → raised (`shadow-sm` in light; the slate ramp in dark, where
+  `--shadow-raised` is `0 0 #0000`), `subtle` → `--line-muted`.
+- **Badge status palette** — `Available` → success, `In Development` → warning, `Research` and
+  `Coming Soon` → **neutral**. `--accent` on `--surface-hover` is 3.98:1 in dark and fails AA,
+  and there is no `--accent-subtle` to reach for; inventing one to decorate two statuses would
+  be the second design system the blueprint forbids. The two neutral statuses are distinguished
+  by label and icon — two non-colour channels, which is what PART7 actually asks for.
+- **Form control borders** — `--line-interactive`, never the decorative `--line` (1.48:1). An
+  input's border is its boundary and WCAG 1.4.11 wants 3:1.
+
+### Deviations from the plan, and why
+
+1. **`ThemeProvider` pulled forward from Phase 2** *(owner-approved)*. §12.3 assigns it to Phase
+   2, but Phase 1's exit criteria depend on it: ThemeToggle is a Phase 1 primitive and without a
+   provider mounted `setTheme` is a no-op, so it would ship as dead code — which PART14 gates on.
+   Phase 2 now consumes the file rather than authoring it.
+2. **`Eyebrow` extracted as a standalone primitive** *(owner-approved)*. PART4 models eyebrow as
+   a `Heading` prop and lists no such component; the brief named it directly. Both shipped —
+   `Heading` composes `Eyebrow`, so there is one definition, not two. Phase 3's `Hero` consumes
+   `Eyebrow` directly.
+3. **`IconButton` built in Phase 1**, ahead of its §12 slot. ThemeToggle is icon-only and would
+   otherwise hand-roll the button utility chain, duplicating it (PART8).
+4. **`forms/field-styles.ts` added** — not in §12's file list. Input, Select and Textarea share
+   one state contract; three copies is the duplication PART8 forbids, and the kind that rots
+   quietly when only two of three get updated.
+5. **`globals.css` §1 now reads `:root, .light`** — the one Phase 0 edit, and it unblocks a
+   Phase 1 exit criterion. Light was not a scoped region, only dark was, so a light subtree
+   inside `html.dark` was inexpressible and the mandated side-by-side kitchen sink would render
+   dark-on-dark in dark mode. No token is duplicated and specificity is unchanged.
+6. **`Button` / `IconButton` accept `onClick`.** §12 lists neither. Both are "Server-safe", not
+   "Server" — the distinction means client parents use them, and without `onClick` MobileDrawer
+   and ThemeToggle must hand-roll their own buttons. Passing a function from a *Server*
+   component still fails the build, which is the correct outcome.
+7. **Button `loading` is a staggered opacity pulse, not a spinner.** PART3 Motion Language says
+   "No spin"; PART7 permits opacity and transform only. The stagger reads `--duration-fast`, so
+   the reduced-motion block flattens it to static dots — the state is carried by `aria-busy` and
+   `disabled`, never by the animation.
+
+### Verifications performed
+
+- **Both themes, simultaneously.** Every section renders its specimens twice, in forced `.light`
+  and `.dark` panes, so the comparison holds whichever theme the page itself is in.
+- **Emitted-CSS audit.** The closed spacing scale fails *silently* — an off-scale utility drops
+  from the CSS and the build still exits 0. Every new file was swept for off-scale spacing
+  utilities and each token-based utility was confirmed present in the built CSS:
+  `h-(--touch-target-min)`, `size-(--touch-target-min)`, `hit-area`, `max-w-narrow|default|wide`,
+  `.light,:root`, `.dark [data-elevated]`, and Prose's custom-utility arbitrary variants.
+  **This caught a real bug:** `w-64`/`w-80` in the card specimens compiled to nothing and the
+  cards had no width. Replaced with a grid — which is also how cards are sized on real routes.
+- **Rendered-HTML audit** against the production server: `data-elevated` ×4, `aria-busy="true"`
+  ×4, `aria-invalid="true"` ×6, `hit-area` on all 10 `sm` controls, **0 icon-only buttons
+  without an accessible name**, SkipLink first in document order, disabled anchor-buttons
+  carrying `role="link" aria-disabled="true"` and leaving the tab order.
+- **Hydration.** ThemeToggle renders the same disabled placeholder on the server and on the
+  first client render, so there is no mismatch by construction — and the placeholder is the real
+  control's geometry, not `null`, so hydration causes no layout shift.
+
+### Outstanding before Phase 1 can close
+
+`Divider`, `VisuallyHidden`, `Checkbox`, `FormField`, `Breadcrumb`, `JsonLd` (+
+`utils/serialize-json-ld.ts`, `types/json-ld.ts`), `ScrollProgress` (+
+`hooks/use-scroll-progress.ts`), and the `DashboardPreview` kit. PART4's kitchen sink cannot be
+complete without them. `Breadcrumb` is a Phase 4 exit dependency, `JsonLd` a Phase 9 one,
+`FormField` a Phase 6/7 one. See CONTINUE.md.
+
+**Not yet verified:** the 44×44 overlay at 320px in the DevTools overlay, and the focus-ring
+3:1 sweep on `--accent` and the dark band. Both need a browser session.
 
 ---
 

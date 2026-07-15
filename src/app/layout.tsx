@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
+import { ThemeProvider } from '@/components/layout/theme-provider';
 import { inter, spaceGrotesk } from '@/lib/fonts';
 import { SITE } from '@/lib/site';
 import '@/styles/globals.css';
@@ -27,11 +28,15 @@ export const viewport: Viewport = {
 
 /**
  * `suppressHydrationWarning` is required on <html> because next-themes writes the
- * theme class before React hydrates (Phase 2). It suppresses the warning for this
- * element's attributes only — it is not a blanket hydration escape hatch.
+ * theme class before React hydrates. It suppresses the warning for this element's
+ * attributes only — it is not a blanket hydration escape hatch.
  *
  * Font variables are attached here rather than on <body> so that Next preloads the
  * display face consistently on every route.
+ *
+ * `ThemeProvider` was pulled forward from Phase 2 in Phase 1 — see the file's own
+ * header and PROGRESS.md. It renders no UI and receives `children` already
+ * server-rendered, so mounting it here puts nothing else on the client bundle.
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -40,7 +45,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
       className={`${inter.variable} ${spaceGrotesk.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }
