@@ -11,6 +11,26 @@ export interface NavLink {
   readonly href: Route;
 }
 
+/**
+ * PART4 (Breadcrumb): "Only on nested routes. Use schema-friendly markup."
+ *
+ * `href` is optional on the FINAL item only, and that optionality is the whole
+ * schema contract in a type: Google requires an `item` URL on intermediate entries
+ * and permits omitting it on the last one. The visible trail and the
+ * `BreadcrumbList` JSON-LD are driven from one array of these, so they cannot
+ * disagree — schema that contradicts the visible page is a structured-data
+ * violation, not a cosmetic mismatch.
+ *
+ * Note the `/legal` trap this shape has to survive: there is no `/legal` index
+ * route, so `Home > Legal > Privacy Policy` would link to a 404. The trail for a
+ * legal page is `Home → Privacy Policy` with no intermediate node.
+ */
+export interface BreadcrumbItem {
+  readonly label: string;
+  /** Omitted on the current-page item only. */
+  readonly href?: Route;
+}
+
 export interface Navigation {
   readonly primary: readonly NavLink[];
   /** PART5 (Navigation): "Start a project". */

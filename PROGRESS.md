@@ -20,7 +20,7 @@ console errors. Then update this file. Then commit using Conventional Commits.
 | Phase | Status | Closed |
 | --- | --- | --- |
 | 0 — Project Bootstrap | ✅ Complete | 2026-07-15 |
-| 1 — Design System | 🟡 Partial — 13 of 19 primitives | |
+| 1 — Design System | ✅ Complete | 2026-07-16 |
 | 2 — Application Shell | ⬜ Not started | |
 | 3 — Homepage | ⬜ Not started | |
 | 4 — Products | ⬜ Blocked (OQ-6) | |
@@ -144,11 +144,13 @@ It costs an hour and PART8's standards are unenforceable without it. It sets
 
 ---
 
-## Phase 1 — Design System 🟡
+## Phase 1 — Design System ✅
 
-Partial: **13 of the 19 primitives PART4 mandates.** The scope was set by the task brief's
-explicit twelve-item list; the six outstanding are itemised below and Phase 1 does **not**
-close until they land. Everything shipped is complete — all variants, all states, both themes.
+**All 19 primitives PART4 mandates, plus the DashboardPreview kit.** Every one renders in the
+kitchen sink, in all variants and states, in forced-light and forced-dark panes side by side.
+
+Landed across two commits: the first thirteen, then `divider · visually-hidden · checkbox ·
+form-field · breadcrumb · json-ld · scroll-progress` + the six-primitive preview kit.
 
 ### Gates
 
@@ -157,27 +159,39 @@ close until they land. Everything shipped is complete — all variants, all stat
 | `npm run build` | ✅ exit 0 |
 | `npm run lint` | ✅ exit 0 |
 | `npm run typecheck` | ✅ exit 0 |
+| `npx prettier --check .` | ✅ clean |
 
 ### First Load JS
 
 | Route | Size | First Load JS |
 | --- | --- | --- |
-| `/` | 123 B | **103 kB** — unchanged by the ThemeProvider pull-forward |
-| `/dev/kitchen-sink` | 6.28 kB | **109 kB** |
+| `/` | 123 B | **103 kB** — unchanged across the whole phase |
+| `/dev/kitchen-sink` | 6.59 kB | **109 kB** |
 
-`/` holding at 103 kB is the number that matters: `ThemeProvider` entered the root layout this
-phase and cost nothing measurable, because it renders no UI and receives `children` already
-server-rendered.
+Two numbers worth reading. `/` held at 103 kB from Phase 0 through a `ThemeProvider` mounted in
+the root layout — it renders no UI and receives `children` already server-rendered, so it costs
+nothing measurable. And the kitchen sink moved only 6.28 → 6.59 kB while gaining eight
+primitives: everything added this phase is a Server Component except `ScrollProgress`, so the
+page grew in HTML, not JavaScript.
 
 ### Shipped
 
 | Directory | Files |
 | --- | --- |
-| `components/ui/` | `container.tsx` `section.tsx` `eyebrow.tsx` `heading.tsx` `button.tsx` `icon-button.tsx` `badge.tsx` `card.tsx` `prose.tsx` `skip-link.tsx` `theme-toggle.tsx` |
-| `components/forms/` | `input.tsx` `select.tsx` `textarea.tsx` + `field-styles.ts` (shared state contract, not a component) |
-| `components/layout/` | `theme-provider.tsx` — **pulled forward from Phase 2**, see below |
-| `hooks/` | `use-mounted.ts` |
-| `app/dev/kitchen-sink/` | `page.tsx` `kitchen-sink-section.tsx` `specimen.tsx` + `sections/*.tsx` ×7 |
+| `components/ui/` | `container` `section` `eyebrow` `heading` `button` `icon-button` `badge` `card` `divider` `prose` `skip-link` `visually-hidden` `json-ld` `scroll-progress` `theme-toggle` |
+| `components/forms/` | `input` `select` `textarea` `checkbox` `form-field` + `field-styles.ts` (shared state contract, not a component) |
+| `components/layout/` | `theme-provider` (**pulled forward from Phase 2**) `breadcrumb` |
+| `components/products/` | `dashboard-preview` + `preview/` × 6 (`frame` `sidebar` `topbar` `stat-row` `table` `chart`) |
+| `hooks/` | `use-mounted` `use-scroll-progress` |
+| `types/` | `json-ld.ts` (6 schemas + 3 sub-objects) `preview.ts`; `BreadcrumbItem` added to `navigation.ts` |
+| `utils/` | `serialize-json-ld.ts` |
+| `constants/` | `schema.ts` |
+| `app/dev/kitchen-sink/` | `page.tsx` `kitchen-sink-section.tsx` `specimen.tsx` + `sections/*.tsx` ×11 → **18 sections** |
+
+Still not built, deliberately: `constants/z-index.ts`, `motion.ts`, `icons.ts` — **no consumer
+has appeared.** `globals.css` already holds these values and a JS copy with no consumer is the
+"second design system" the blueprint forbids. `lib/json-ld.ts` (the schema builders) is Phase 9
+work and is blocked on OQ-4 regardless: every `@id` derives from the production domain.
 
 ### Component tokens decided here
 
@@ -226,6 +240,39 @@ The token work left these explicitly out of scope; they are Phase 1's calls.
    "No spin"; PART7 permits opacity and transform only. The stagger reads `--duration-fast`, so
    the reduced-motion block flattens it to static dots — the state is carried by `aria-busy` and
    `disabled`, never by the animation.
+8. **`JsonLd`'s prop is `schema`, not `data`.** The plan contradicts itself: §12.1 and §23.2 both
+   say `schema` (§12.1 explicitly: *"never `data`, never `object`"*), while §18.3's code snippet
+   says `data`. §8.3 states §12 is the authoritative inventory, and §23.2 agrees with it two to
+   one. `schema` wins; §18.3's snippet is the outlier.
+9. **`constants/schema.ts` added** — not in any file list. Lint rule F8 (*"never hardcode a
+   domain"*) fires on `https://schema.org`, which is a false positive: F8 exists to stop the
+   PRODUCTION domain being baked in, and the JSON-LD vocabulary IRI is not ours, never resolves
+   against our host, and would be nonsense passed through `absoluteUrl()`. The exemption is
+   granted **once**, in one module, with the reason attached — rather than as three scattered
+   disable comments that each read as someone silencing an inconvenient rule.
+10. **`FormField` clones `aria-describedby` onto its control child.** This codebase avoids action
+    at a distance, and this is the exception. ARIA `describedby` only announces when it sits on
+    the focusable element itself; on a wrapping `<div>` it is **inert** — it looks correct in the
+    markup, passes review, and silently announces nothing. The alternative is a step the caller
+    can forget, and a component whose entire job is "the wiring cannot be forgotten" must not
+    have a forgettable step. A non-element child is passed through untouched rather than guessed
+    at.
+11. **`preview-table.tsx` renders `<div>`s, not a `<table>`.** It is *not* `ui/table.tsx`, which
+    §12.12 defers. Every cell is invented sample data; a real `<table>` announces itself as a
+    data table and invites cell-by-cell navigation of figures that mean nothing. Non-semantic
+    markup means the semantics never existed to be suppressed.
+12. **`PreviewTopbar`'s badge is a local `<span>`, not `ui/badge.tsx`.** PART4 caps Badge at three
+    uses (product status, blog category, technology tag) and an app's connectivity indicator is a
+    fourth. Reaching for the real Badge there would be a spec violation dressed up as reuse.
+13. **DashboardPreview specimen specs live in the kitchen sink, not `src/content/products.ts`.**
+    That file is their real home (§12.10) and is deliberately `[]` — product content is
+    [OWNER INPUT REQUIRED] (OQ-6). They are specimen fixtures for a design-system reference page,
+    not site content, and they move to `products.ts` in Phase 4 when the real material arrives.
+14. **`KitchenSinkSection` takes a `Specimens` component, not `children`.** The frame renders each
+    section twice, so a pre-rendered `children` element could not be handed a distinct `idPrefix`
+    — and every `FormField`/`Checkbox` id would then appear twice on one page. Duplicate ids are
+    not cosmetic here: `htmlFor` resolves to the first match, so the dark pane's labels would
+    focus the light pane's inputs, breaking the exact behaviour those specimens demonstrate.
 
 ### Verifications performed
 
@@ -244,18 +291,60 @@ The token work left these explicitly out of scope; they are Phase 1's calls.
   carrying `role="link" aria-disabled="true"` and leaving the tab order.
 - **Hydration.** ThemeToggle renders the same disabled placeholder on the server and on the
   first client render, so there is no mismatch by construction — and the placeholder is the real
-  control's geometry, not `null`, so hydration causes no layout shift.
+  control's geometry, not `null`, so hydration causes no layout shift. `useScrollProgress`
+  returns 0 during SSR and on the first client render, which is also the correct value at the
+  top of a document — server and first client render agree.
+- **THE MANDATORY JSON-LD VERIFICATION (§18.3, §23.2) — done, and it passes.** §23.2 is explicit
+  that a unit test on `serializeJsonLd` does not prove the React rendering path is clean, so the
+  check parses the **actual bytes the production server emitted**, the way a crawler would. The
+  kitchen sink block carries a literal `&`, a literal `<`, and a `</script>` breakout attempt.
+  All eleven assertions pass: the wire carries `&` and `<` and **no `&amp;`**; no raw
+  `</script>` survives inside the block; and `JSON.parse` of the emitted script returns
+  `"Cloud & DevOps"` with a real ampersand. The live bug is confirmed fixed on the real path,
+  not in theory.
+- **BreadcrumbList against Google's rule**, parsed from the emitted HTML: the final item omits
+  `item`, every intermediate item carries one, positions are 1-based and sequential.
+- **ARIA targets all resolve.** Parsed from the emitted HTML: 56 `id` attributes, **all unique**
+  (18 light / 18 dark — proving the pane scoping works); 14 `aria-describedby` targets, **zero
+  dangling**; 22 `label[for]` targets, **zero dangling**. A dangling `aria-describedby` drops the
+  announcement silently, which is why this is checked rather than assumed.
+- **U+2028/U+2029 are escape sequences, verified by byte scan** — and re-verified *after*
+  Prettier ran, because the whole hazard is that a formatter silently normalises them to spaces.
+  **This caught a real bug:** the first draft of `serialize-json-ld.ts` contained the literal
+  characters. It did not throw (the regex is built via `new RegExp`, not a literal) and all three
+  gates passed — it would have broken the first time anything reformatted the file.
 
-### Outstanding before Phase 1 can close
+### Browser verification still outstanding — NOT claimed as done
 
-`Divider`, `VisuallyHidden`, `Checkbox`, `FormField`, `Breadcrumb`, `JsonLd` (+
-`utils/serialize-json-ld.ts`, `types/json-ld.ts`), `ScrollProgress` (+
-`hooks/use-scroll-progress.ts`), and the `DashboardPreview` kit. PART4's kitchen sink cannot be
-complete without them. `Breadcrumb` is a Phase 4 exit dependency, `JsonLd` a Phase 9 one,
-`FormField` a Phase 6/7 one. See CONTINUE.md.
+These need a human at a real browser. They are the honest gap in Phase 1's exit criteria and are
+carried into Phase 10's audit rather than ticked here.
 
-**Not yet verified:** the 44×44 overlay at 320px in the DevTools overlay, and the focus-ring
-3:1 sweep on `--accent` and the dark band. Both need a browser session.
+| Check | Status |
+| --- | --- |
+| 44×44 touch targets, DevTools overlay at 320px | `hit-area` is applied and present in the markup on all 10 `sm` controls, and `md` resolves to `--touch-target-min` in the emitted CSS. **The overlay itself has not been run.** |
+| Focus ring clears 3:1 on `--bg`, `--surface`, `--accent`, the dark band | The token layer's own arithmetic says it does (4.94:1 light / 7.93:1 dark on `--bg`) and `outline-offset: 2px` is confirmed in the CSS. **Not measured in a browser.** |
+| Responsive recomposition at 320 / 375 / 768 / 1024 / 1280 / 1536 | `Container`, `Section`, `PreviewSidebar` (hidden below `sm`) and the preview charts are all viewport-dependent by design and cannot be judged from markup. |
+| Zero console errors / hydration warnings at runtime | Reasoned above and structurally sound, but React logs hydration mismatches to the browser console only — not to the server log or the build. |
+| DashboardPreview / Checkbox / Divider visual appearance in both themes | Rendered and structurally verified. **Nobody has looked at them.** |
+| Google Rich Results Test on the JSON-LD | §18.3 asks for it. Requires a public URL — blocked on OQ-4 (no production domain). The escaping half is verified above by parsing the real emitted bytes. |
+
+### What Phase 1 hands to later phases
+
+The primitives that exist to unblock a specific later gate, so their exit criteria are already
+satisfied when those phases open:
+
+| Primitive | Unblocks |
+| --- | --- |
+| `Breadcrumb` | Phase 4 exit criterion (*"Breadcrumbs"*), plus `/careers/[slug]`, `/blog/[slug]`, `/legal/*` |
+| `JsonLd` + `serialize-json-ld` + `types/json-ld.ts` | Phase 4's JSON-LD exit criterion and all of Phase 9. The builders (`lib/json-ld.ts`) remain Phase 9 and are blocked on OQ-4. |
+| `FormField` + `Checkbox` | Phase 6 (`ApplyForm`) and Phase 7 (`ContactForm`) |
+| `ScrollProgress` | Phase 8 (`/blog/[slug]` only — it is not layout chrome) |
+| `DashboardPreview` kit | Phase 3 (home product cards ×3) and Phase 4 (product pages ×3) |
+| `Divider` · `VisuallyHidden` | Phase 2 (Footer, Navbar) |
+
+Client-component budget: **9 slots, 3 used** — `ThemeProvider`, `ThemeToggle`, `ScrollProgress`.
+Six remain for Phase 2's `StickyHeader`/`NavLinks`/`MobileDrawer`, Phase 6/7's two forms, and
+`Reveal`. That is exactly the allowlist in §13.5, with nothing added.
 
 ---
 

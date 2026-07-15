@@ -1,11 +1,30 @@
 import type { Metadata } from 'next';
 
-import { KitchenSinkSection } from '@/app/dev/kitchen-sink/kitchen-sink-section';
+import {
+  KitchenSinkSection,
+  type SpecimensProps,
+} from '@/app/dev/kitchen-sink/kitchen-sink-section';
 import { BadgeSpecimens } from '@/app/dev/kitchen-sink/sections/badge-specimens';
 import { ButtonSpecimens } from '@/app/dev/kitchen-sink/sections/button-specimens';
 import { CardSpecimens } from '@/app/dev/kitchen-sink/sections/card-specimens';
+import {
+  DividerSpecimens,
+  VisuallyHiddenSpecimens,
+} from '@/app/dev/kitchen-sink/sections/divider-specimens';
+import {
+  CheckboxSpecimens,
+  FormFieldSpecimens,
+} from '@/app/dev/kitchen-sink/sections/form-field-specimens';
 import { FormSpecimens } from '@/app/dev/kitchen-sink/sections/form-specimens';
+import {
+  BreadcrumbSpecimens,
+  JsonLdSpecimens,
+} from '@/app/dev/kitchen-sink/sections/json-ld-specimens';
 import { LayoutSpecimens } from '@/app/dev/kitchen-sink/sections/layout-specimens';
+import {
+  DashboardPreviewSpecimens,
+  ScrollProgressSpecimens,
+} from '@/app/dev/kitchen-sink/sections/preview-specimens';
 import { ProseSpecimens } from '@/app/dev/kitchen-sink/sections/prose-specimens';
 import { TypographySpecimens } from '@/app/dev/kitchen-sink/sections/typography-specimens';
 import {
@@ -13,9 +32,12 @@ import {
   SkipLinkSpecimens,
   ThemeToggleSpecimens,
 } from '@/app/dev/kitchen-sink/sections/utility-specimens';
+import { Container } from '@/components/ui/container';
+import { ScrollProgress } from '@/components/ui/scroll-progress';
 import { SkipLink } from '@/components/ui/skip-link';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
-import { Container } from '@/components/ui/container';
+import type { ComponentType } from 'react';
+
 import { buildMetadata } from '@/lib/metadata';
 
 /**
@@ -30,7 +52,21 @@ export const metadata: Metadata = buildMetadata({
   index: false,
 });
 
-const SECTIONS = [
+interface SectionEntry {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly Specimens: ComponentType<SpecimensProps>;
+}
+
+/**
+ * Every primitive in the design system. PART4: "Render every primitive in: Light
+ * mode, Dark mode, All variants, All states."
+ *
+ * If you add a primitive and it is not in this list, Phase 1's exit criteria are not
+ * met — the kitchen sink is the only visual regression mechanism the project has.
+ */
+const SECTIONS: readonly SectionEntry[] = [
   {
     id: 'layout',
     title: 'Container · Section',
@@ -72,6 +108,20 @@ const SECTIONS = [
     Specimens: CardSpecimens,
   },
   {
+    id: 'divider',
+    title: 'Divider',
+    description:
+      'role="separator", not <hr> — a vertical <hr> is meaningless and UA margins fight the spacing scale.',
+    Specimens: DividerSpecimens,
+  },
+  {
+    id: 'visually-hidden',
+    title: 'VisuallyHidden',
+    description:
+      'Correctly invisible. The point is that the text stays in the accessibility tree — display:none would look identical and be broken.',
+    Specimens: VisuallyHiddenSpecimens,
+  },
+  {
     id: 'prose',
     title: 'Prose',
     description: 'Long-form typography, controlled centrally. Hand-rolled — no typography plugin.',
@@ -85,6 +135,47 @@ const SECTIONS = [
     Specimens: FormSpecimens,
   },
   {
+    id: 'form-field',
+    title: 'FormField',
+    description:
+      'The five slots. aria-describedby is cloned onto the CONTROL — on a wrapper it is inert and announces nothing.',
+    Specimens: FormFieldSpecimens,
+  },
+  {
+    id: 'checkbox',
+    title: 'Checkbox',
+    description:
+      'The native input, styled — not a hidden input behind a decorative span. Tab to it and press Space.',
+    Specimens: CheckboxSpecimens,
+  },
+  {
+    id: 'breadcrumb',
+    title: 'Breadcrumb',
+    description:
+      'Trail and BreadcrumbList JSON-LD from one array, so they cannot drift. Note the /legal trail has no intermediate node.',
+    Specimens: BreadcrumbSpecimens,
+  },
+  {
+    id: 'json-ld',
+    title: 'JsonLd',
+    description:
+      'The mandatory Phase 1 escaping check. View source: a literal & must reach the wire as \\u0026, never &amp;.',
+    Specimens: JsonLdSpecimens,
+  },
+  {
+    id: 'dashboard-preview',
+    title: 'DashboardPreview',
+    description:
+      'Three specs, six primitives, zero bespoke components. Every figure is invented sample data.',
+    Specimens: DashboardPreviewSpecimens,
+  },
+  {
+    id: 'scroll-progress',
+    title: 'ScrollProgress',
+    description: 'Fixed to the viewport, so it cannot live in a pane. Scroll to drive it.',
+    Specimens: ScrollProgressSpecimens,
+  },
+  {
     id: 'theme-toggle',
     title: 'ThemeToggle',
     description: 'Drives the page. The panes hold still because they force their own theme.',
@@ -96,7 +187,7 @@ const SECTIONS = [
     description: 'Correctly invisible at rest. Tab to reveal.',
     Specimens: SkipLinkSpecimens,
   },
-] as const;
+];
 
 /**
  * PART4: "Maintain /dev/kitchen-sink. Render every primitive in: Light mode, Dark
@@ -104,8 +195,8 @@ const SECTIONS = [
  * regression reference for the project."
  *
  * Composition only — every specimen lives in `sections/*.tsx`. One file would be
- * ~800 lines and breach PART2's ~300-line rule on day one, which §12.11 flags as
- * the project's most certain breach.
+ * ~1200 lines and breach PART2's ~300-line rule several times over, which §12.11
+ * flags as the project's most certain breach.
  *
  * Each section renders its specimens twice, in forced-light and forced-dark panes,
  * so both themes are on screen at once rather than one toggle apart. See
@@ -115,6 +206,9 @@ export default function KitchenSinkPage() {
   return (
     <>
       <SkipLink />
+      {/* Exactly one live instance — two fixed bars would stack on the same four
+          pixels. Its own specimen section explains what to look for. */}
+      <ScrollProgress />
       <main id="main">
         <header className="border-b border-line py-12">
           <Container size="wide">
@@ -151,9 +245,13 @@ export default function KitchenSinkPage() {
         </header>
 
         {SECTIONS.map(({ id, title, description, Specimens }) => (
-          <KitchenSinkSection key={id} id={id} title={title} description={description}>
-            <Specimens />
-          </KitchenSinkSection>
+          <KitchenSinkSection
+            key={id}
+            id={id}
+            title={title}
+            description={description}
+            Specimens={Specimens}
+          />
         ))}
       </main>
     </>

@@ -1,7 +1,21 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 import { Container } from '@/components/ui/container';
 import { cn } from '@/utils/cn';
+
+/**
+ * Props every specimen component receives. Most ignore both.
+ *
+ * `idPrefix` is not optional decoration — it is what keeps the two panes from
+ * colliding. Each section is rendered TWICE, so any specimen containing a real
+ * `id` (every FormField, every Checkbox) would emit that id twice on one page.
+ * Duplicate ids are not a cosmetic problem here: `htmlFor` resolves to the FIRST
+ * match in the document, so the dark pane's labels would focus the light pane's
+ * inputs — breaking the precise behaviour those specimens exist to demonstrate.
+ */
+export interface SpecimensProps {
+  readonly idPrefix: string;
+}
 
 /**
  * The light/dark pane frame. THIS is the mechanism that makes the page a visual
@@ -15,7 +29,7 @@ import { cn } from '@/utils/cn';
  *
  * The panes force their theme with the `.light` / `.dark` scoped regions from
  * globals.css §1–2 rather than inheriting the page's, so the comparison holds
- * whichever theme the page itself is in — including when the ThemeToggle below has
+ * whichever theme the page itself is in — including when the ThemeToggle has
  * flipped it to dark.
  */
 function ThemePane({
@@ -39,10 +53,15 @@ export interface KitchenSinkSectionProps {
   readonly id: string;
   readonly title: string;
   readonly description?: string;
-  readonly children: ReactNode;
+  /**
+   * The specimen COMPONENT, not rendered children. The frame instantiates it once
+   * per pane so it can hand each copy a distinct `idPrefix` — which a pre-rendered
+   * `children` element could not receive.
+   */
+  readonly Specimens: ComponentType<SpecimensProps>;
 }
 
-export function KitchenSinkSection({ id, title, description, children }: KitchenSinkSectionProps) {
+export function KitchenSinkSection({ id, title, description, Specimens }: KitchenSinkSectionProps) {
   return (
     <section id={id} className="scroll-mt-20 border-t border-line py-12">
       <Container size="wide">
@@ -53,8 +72,12 @@ export function KitchenSinkSection({ id, title, description, children }: Kitchen
           ) : null}
         </header>
         <div className="grid gap-4 lg:grid-cols-2">
-          <ThemePane theme="light">{children}</ThemePane>
-          <ThemePane theme="dark">{children}</ThemePane>
+          <ThemePane theme="light">
+            <Specimens idPrefix={`${id}-light`} />
+          </ThemePane>
+          <ThemePane theme="dark">
+            <Specimens idPrefix={`${id}-dark`} />
+          </ThemePane>
         </div>
       </Container>
     </section>
