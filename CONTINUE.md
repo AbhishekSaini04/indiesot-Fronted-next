@@ -145,9 +145,21 @@ Every one of these cost real time. None is hypothetical.
 
 ## Owner questions
 
-- **OQ-3 — still unratified, and shipping.** `--accent-ink: #020617`: the dark primary button
-  carries a near-black label on blue, because white is 3.68:1 and fails AA. It is live in every
-  primary Button in the kitchen sink's dark pane. **Look at it and confirm.** DESIGN.md §9.1.
+> **These numbers are PROGRESS.md's, not `IMPLEMENTATION_PLAN.md` §5a's.** The two sets collide —
+> the plan's OQ-3 is Framer Motion, not `--accent-ink`. Always name the document. See PROGRESS.md
+> § Open owner questions.
+
+**Settled — do not re-ask:**
+
+- ✅ **`--accent-ink: #020617` — RATIFIED 2026-07-16 → ADR-018.** The dark primary button's
+  near-black label on blue is **correct and final**. The owner reviewed it rendered and ruled:
+  *"Accessibility takes priority over white text."* It reopens **only if the brand palette
+  changes** — and then via the contrast audit, not by eye. It will look like a bug to anyone who
+  has not read ADR-018; `globals.css` carries a STOP comment for exactly that reason. The same
+  ruling governs `--accent-ink-inverse`: change one and you must change both.
+
+**Still open:**
+
 - **OQ-2** — footer columns. Blocks Phase 2, but it is a content edit either way. Recommendation
   and full reasoning in PROGRESS.md; four columns.
 - **OQ-5** — legal entity name and founded year. Blocks the Phase 2 footer copyright.

@@ -354,11 +354,22 @@ Every one of these is a fact no document in the 27-document set contains. None c
 invented: each is either a legal commitment, a public factual claim about the company, or
 structured data a search engine will index.
 
+> **⚠ These OQ numbers are this file's own and do NOT match `IMPLEMENTATION_PLAN.md` §5a.**
+> The two sets were numbered independently and they collide. The plan's **OQ-3 is Framer
+> Motion** (resolved, dropped, ADR-002); **this file's OQ-3 was `--accent-ink`** (resolved,
+> ADR-018). Likewise the plan's OQ-1 is the product-page section list, OQ-5 is the LICENCE,
+> OQ-6 is *"no repeated layouts"*, OQ-7 is the design spike — none of which match the rows
+> below. Only OQ-4 (the production domain) means the same thing in both.
+>
+> **Always say which document you mean.** An approval of "OQ-3" is ambiguous across the repo,
+> and against the plan it reads as re-opening Framer Motion. Worth renumbering one set in the
+> errata PR; not done here because these numbers are already cited in commit messages.
+
 | # | Question | Blocks | Consequence if unanswered |
 | --- | --- | --- | --- |
 | **OQ-1** | Which licence does this repository carry? | Phase 0 (open) | `LICENSE` is absent. A public repo with no licence grants no rights. |
 | **OQ-2** | Are the footer columns Company / Products / Resources / Legal — four, or five with Services split out? | Phase 2 | Content edit only. The footer is data-driven, so this is not a rework risk. |
-| **OQ-3** | Confirm the `--accent-ink: #020617` decision — the dark primary button carries a near-black label on blue, because white measures 3.68:1 and fails AA. | Phase 1 | See DESIGN.md §9.1. Reversing it means overriding the spec's mandated dark accent. |
+| ~~**OQ-3**~~ | ~~Confirm `--accent-ink: #020617`~~ | — | ✅ **RESOLVED 2026-07-16 → ADR-018.** Owner reviewed it rendered and ruled: *"Accessibility takes priority over white text."* Closed; reopens only if the brand palette changes. |
 | **OQ-4** | **What is the production domain?** | Phase 0 → 9 | The build fails without `NEXT_PUBLIC_SITE_URL`. Canonicals, sitemap, robots, OG and every JSON-LD `@id` derive from it. Ten-second answer; on the critical path. |
 | **OQ-5** | Legal entity name, founded year, registered address, contact email. | Phase 2, 7 | `SITE.foundedYear` is `0` — a deliberate sentinel that renders visibly wrong rather than plausibly wrong. The footer copyright and `/contact` are blocked. |
 | **OQ-6** | Full product content for Dairy360, Print360, Nexora: overview, features (what/why/who each), stack with a reason per item, roadmap, FAQs, architecture. | Phase 4 | `products.ts` is `[]`. The `Product` type is deliberately strict, so a product cannot ship a half-populated page. Phase 4 is deferred, not stubbed. |

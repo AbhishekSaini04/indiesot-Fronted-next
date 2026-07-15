@@ -81,7 +81,9 @@
   --ink-inverse-muted: #94a3b8; /* [INVENTED] 6.96:1  */
   --line-inverse: #334155; /* [INVENTED] decorative */
   --accent-inverse: #3b82f6; /* [INVENTED] 4.85:1 — base --accent is 3.45:1 here, FAILS */
-  --accent-ink-inverse: #020617; /* [INVENTED] 5.48:1 — white is 3.68:1 here, FAILS */
+  --accent-ink-inverse: #020617; /* [RATIFIED 2026-07-16 — same finding and same ruling as
+                                   .dark --accent-ink; see §2. 5.48:1 — white is 3.68:1 here,
+                                   FAILS. Change one and you must change both. ADR-018. */
   --focus-ring-inverse: #60a5fa; /* [INVENTED] 7.02:1 */
 
   /* Elevation — roles are the source of truth; sm/md/lg are aliases.
@@ -130,8 +132,19 @@
 
   --accent: #3b82f6; /* [SPEC]     blue-500 — 5.48:1 on --bg */
   --accent-hover: #60a5fa; /* [INVENTED] blue-400 — dark hovers LIGHTER */
-  --accent-ink: #020617; /* [CORRECTED] slate-950. WHITE ON #3B82F6 IS 3.68:1 — FAILS.
-                                   Dark-on-bright-blue = 5.48:1. This is the headline fix. */
+  /* [RATIFIED 2026-07-16 — owner. DO NOT REVISIT unless the brand palette changes.]
+     slate-950. WHITE ON #3B82F6 IS 3.68:1 — FAILS AA. Dark-on-bright-blue = 5.48:1.
+
+     STOP. If you are here to "fix" the dark primary button's near-black label to
+     white, that is the bug this token IS. It looks wrong and it is correct; the
+     owner reviewed it rendered and ruled: accessibility takes priority over white
+     text. Reversing it means either shipping a 3.68:1 label or overriding PART3's
+     mandated dark --accent, and neither is yours to do here.
+
+     The same finding and the same ruling govern --accent-ink-inverse (§1) — white
+     fails identically on the band's accent. Change one and you must change both.
+     See DESIGN.md ADR-018. */
+  --accent-ink: #020617;
 
   --line: #334155; /* [SPEC]     slate-700 — DECORATIVE only */
   --line-muted: #1e293b; /* [INVENTED] slate-800 */

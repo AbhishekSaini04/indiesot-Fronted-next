@@ -1309,7 +1309,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 | # | Decision | Why it needs you |
 |---|---|---|
-| 1 | **Dark primary button = near-black label on blue** (`--accent-ink: #020617`) | Biggest *visual* change. Forced by contrast: white is 3.68:1. Alternative (white on blue-600) overrides `PART3`'s dark accent. |
+| 1 | ~~**Dark primary button = near-black label on blue** (`--accent-ink: #020617`)~~ **✅ RATIFIED 2026-07-16 — see ADR-018. Closed; do not re-ask.** | Was: biggest *visual* change, forced by contrast (white is 3.68:1). Owner reviewed it rendered and ruled: *"Accessibility takes priority over white text."* Reopens only if the brand palette changes. |
 | 2 | **Input borders are slate-500, visibly darker than Stripe/Linear** | Compliance cost of WCAG 1.4.11. The reference sites arguably fail here. Reversible only via a documented exception. |
 | 3 | **`--warning` in light is `#B45309`, which reads brown** | Unavoidable — no amber ≥4.5:1 on near-white. Alternative: amber-500 fill + `--ink` text (8.31:1) for badges. |
 | 4 | **`--ink-subtle` kept but constrained; identical to `--ink-muted` in dark** | I recommend deleting it (§1.6). Kept because tertiary text is a real need. |
@@ -1610,4 +1610,55 @@ worse: silently wrong rather than obviously wrong, so nothing ever surfaces it. 
 **Cost.** A clean clone cannot run `npm run build` until `NEXT_PUBLIC_SITE_URL` is set. That is the
 intended cost, and it is why the variable is documented in `.env.example` and why localhost is an
 accepted value.
+
+---
+
+## Ratified — Phase 1
+
+### ADR-018 — The dark primary button carries a near-black label on blue
+
+**Status: Accepted — ratified by the owner 2026-07-16, having reviewed it rendered.**
+**Do not revisit unless the brand palette changes.**
+
+**Decision.** `--accent-ink: #020617` in dark, and `--accent-ink-inverse: #020617` in the
+theme-invariant inverse set. The dark primary button, and the primary button inside every
+full-width dark band, carry a **near-black label on bright blue** rather than a white one.
+
+Owner's ruling, verbatim: *"Accessibility takes priority over white text."*
+
+**Why.** `PART3` mandates `--accent: #3B82F6` in dark. Every instinct — and every reference site —
+says a white label. **White on `#3B82F6` is 3.68:1 and fails WCAG AA**, which needs 4.5:1 for body
+text. `#020617` on `#3B82F6` is **5.48:1**, and improves to 7.93:1 on `--accent-hover` `#60A5FA`.
+
+The only alternatives were both worse:
+
+- **White on a darker blue** (e.g. blue-600 `#2563EB`, 5.17:1) — overrides `PART3`'s mandated dark
+  accent. Trading a spec violation for a contrast fix.
+- **Ship white at 3.68:1** — an accessibility failure on the most-clicked control on the site, in
+  the theme roughly half the audience will use.
+
+This is what `--accent-ink` exists *for*: it becomes genuinely theme-aware — `#FFFFFF` in light
+(5.17:1), `#020617` in dark (5.48:1) — rather than being a constant wearing a token's name.
+
+**Scope.** The ruling governs the *decision* (dark-on-blue over white), which two tokens implement:
+`.dark --accent-ink` and `--accent-ink-inverse`. They share one finding — white is 3.68:1 on
+`#3B82F6` in both cases — so they move together or not at all. Only the first was raised as an
+owner question; the second is carried by the same rationale and is recorded here so a future
+engineer cannot change one and leave the other failing.
+
+**Consequences.**
+
+- It is the single biggest *visual* departure from the reference aesthetic, and it is deliberate.
+  It will look like a bug to anyone who has not read this. That is why the token in
+  `globals.css` carries a STOP comment pointing here.
+- It is load-bearing for `Button`, `IconButton`, `SkipLink` (focused state) and `Checkbox` (the
+  tick), all of which consume `text-accent-ink`. None of them needs to know why.
+- If the brand palette changes — specifically if `--accent` moves to a hue dark enough for white
+  to clear 4.5:1 — this reopens. Re-run the contrast audit first; do not eyeball it.
+- **Reversing this without a palette change means knowingly shipping a 3.68:1 label.** That is a
+  decision for the owner, not for a PR.
+
+**Supersedes.** PROGRESS.md's OQ-3, now closed. (Note: `IMPLEMENTATION_PLAN.md` §5a numbers its
+own OQ-3 as *Framer Motion* — the two documents' OQ numbering is independent and collides. See
+PROGRESS.md § Open owner questions.)
 
