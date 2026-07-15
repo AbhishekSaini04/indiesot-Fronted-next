@@ -1332,3 +1332,282 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 - Prose/`@tailwindcss/typography` mapping onto this scale.
 - Chart/dashboard-preview palette (`PART3` mandates handcrafted CSS dashboard previews; no data-viz colours are specified anywhere).
 ```
+
+---
+
+# 10. ADR log
+
+`PART8`: *"Architecture decisions should be recorded."* This is that record. Everything above
+this line is the **token** derivation; this section is the **architecture** decision log.
+
+Each entry states the decision, the reason, and — where it matters — the cost. An ADR that
+records only the upside is marketing, not an ADR.
+
+> **A note on numbering.** The implementation plan reuses some ADR numbers across sections
+> (Tailwind v4 is called ADR-007 in the token section and JSON-LD-as-children is called ADR-007
+> in the docs section; the `utils`/`lib` boundary is called ADR-010 and so are the bundle
+> budgets). The list below is the canonical index — it follows the required-contents spec for
+> this file. Where a number collides with the plan's prose, this file wins for this repository.
+
+## Ratified — Phase 0
+
+### ADR-000 — Document precedence ladder
+
+**Decision.** Authority runs: (1) PART1–PART8, (2) MASTER_PROMPT, (3) PART9–PART14,
+(4) auxiliary documents, (5) PART-vs-PART ties, which the owner decides.
+
+**Why.** The only ranking statement in the entire 27-document corpus is MASTER_PROMPT's
+*"Read and follow these specification documents as authoritative"* followed by a numbered list
+of **PART1–PART8 only**, and closing with *"If this prompt conflicts with those documents, the
+specification documents take precedence."* Read the antecedent: "those documents" is that list.
+PART9–PART14 and all 13 auxiliary documents have no declared authority.
+
+**Rank 4 does not mean "ignore".** Auxiliary documents are the most specific text available on
+their subjects and are followed by default. Rank 4 means only: when one contradicts PART1–PART8,
+PART1–PART8 wins and the auxiliary document gets a docs PR.
+
+**Cost.** It flips at least one live arbitration: "most specific document wins" would resolve
+the product-page section order toward PRODUCT_DESIGN_GUIDELINES, but PDG is not on the
+authoritative list and PART5 is. The two tie-break rules point in opposite directions, which is
+exactly why that one is an owner decision (OQ-6 in PROGRESS.md) and not an engineer's.
+
+### ADR-001 — `app/` is flat; there is no `(marketing)` route group
+
+**Decision.** No `app/(marketing)/`.
+
+**Why.** PART2 draws the group as an empty sibling of `about/`, `blog/`, `careers/` with
+`layout.tsx` and `page.tsx` already at the `app/` root — so in PART2's own diagram the group
+contains nothing and emits nothing. The obvious "repair" (adding `app/(marketing)/page.tsx`
+while `app/page.tsx` exists) is a **hard build failure**: two files resolving to `/`.
+REPOSITORY_BOOTSTRAP_CHECKLIST's own skeleton shows a bare `app/`.
+
+### ADR-002 — Framer Motion is declined
+
+**Decision.** No `framer-motion`. Reveal and hero entrance are CSS `@keyframes` plus one
+~15-line `use-reveal` hook. There is no `components/ui/motion/` directory and no
+`hero-entrance.tsx`.
+
+**Why.** PART7 says motion libraries *"may be used"* — declining a permission violates nothing.
+The dependency gate then kills it twice: ~34 kB gz against ~10 kB of headroom, and all three
+sanctioned effects are trivially CSS.
+
+**The real argument is not bundle size.** A Framer Motion hero renders `opacity: 0` in the SSR
+HTML and animates only after download, parse and hydrate. The hero `<h1>` is the LCP element on
+`/`. On Lighthouse's mobile profile that is the difference between ~1.0 s and ~2.5–3.5 s against
+PART6's **LCP < 2.5 s** — this one dependency can fail the primary performance budget by itself.
+CSS paints the H1 in the SSR HTML and animates on the compositor before any JS exists. **CSS is
+not the compromise here; it is strictly better.**
+
+**Consequence.** Framer Motion is removed from PART1's stack list in the errata PR, so the docs
+stop implying a dependency that is not there.
+
+### ADR-003 — Hand-rolled `cn()`; no `clsx`, no `tailwind-merge`
+
+**Decision.** `src/utils/cn.ts` is a ten-line conditional joiner.
+
+**Why.** PART4's Component API Rules mandate *"Accept className"* on every component, so a joiner
+is genuinely required. The dependency gate's first question is *"Can this be built easily?"* and
+for `clsx` the honest answer is yes, in ten lines.
+
+**`tailwind-merge` is the harder call and deserves recording.** It cannot be hand-rolled honestly
+(it needs a maintained conflict-group table), and the argument for it is real: a caller passing
+`className="px-8"` to a Button whose variant sets `px-4` gets source-order roulette, not the
+override they intended. It is rejected anyway at ~7 kB gz **in the client bundle** against ~10 kB
+of headroom — and because the design-system answer is that **the call should not exist**. PART4's
+Component API Rules and PART10's *"Never introduce one-off styles"* mean the fix is a `size` prop,
+not a merge library papering over an API violation.
+
+**Cost, stated plainly.** `cn()` takes a flat variadic list of scalars only. `cn('a', cond && 'b')`
+works; `cn(['a','b'])` and `cn({ a: true })` do **not**. Engineers with clsx muscle memory will
+reach for the object form. **Escape hatch, pre-authorised:** if real conflict pain appears in
+Phase 1's kitchen sink, add `tailwind-merge` **alone** — never `clsx` — with an ADR.
+
+### ADR-004 — FAQ uses native `<details>`/`<summary>`
+
+**Decision.** The FAQ accordion is a **Server Component** built on native `<details>`/`<summary>`,
+animated with `grid-template-rows: 0fr → 1fr`. `<summary>` is the first child; the `<h3>` goes
+**inside** it.
+
+**Why.** It keeps the answers in the SSR DOM, which is what makes the `FAQPage` JSON-LD valid —
+structured data whose answers only exist after hydration is structured data a crawler may not see.
+It also ships zero JavaScript for a disclosure widget, and it is keyboard- and
+screen-reader-correct for free.
+
+**The documented deviation.** PART7 says *"avoid animating height"*. The `0fr → 1fr` grid
+transition **is** a height animation, and it does trigger layout. It is accepted here rather than
+committed silently: the alternative (animating `max-height` to a guessed value) is worse and
+janks, and the alternative to animating at all is a JS-driven accordion that costs the SSR answers
+— which costs the schema. The transition is short, runs on a small subtree, and is disabled
+entirely under `prefers-reduced-motion`. **Recorded, not hidden.**
+
+### ADR-005 — Form controls live in `components/forms/`, not `components/ui/`
+
+**Decision.** `input`, `textarea`, `select`, `checkbox`, `form-field`, `field-error`,
+`form-status` are in `forms/`.
+
+**Why.** PART4's directory listing is the subject matter and it puts them there. PART2's
+"reusable primitives" sentence is prose making a different point (that primitives exist), not a
+directory specification. The seven declared component categories are `ui, layout, marketing,
+forms, products, careers, blog` — no eighth is introduced.
+
+### ADR-006 — The metadata domain type is `PageMetadata`, not `Metadata`
+
+**Decision.** `src/types/page-metadata.ts` exports `PageMetadata`, `BuildMetadataInput` and
+`ArticleMetadata`. There is no `types/seo.ts`.
+
+**Why.** PART2's type layer names it `Metadata`, which collides with
+`import type { Metadata } from 'next'` — the framework contract every route file needs for
+`export const metadata: Metadata`. Exporting our own `Metadata` forces an alias at twelve route
+files; aliasing Next's type instead is the reverse mistake. The two are genuinely different
+objects: `PageMetadata` is what a content record declares, `Metadata` is what a route exports.
+PART2 is corrected in the errata PR.
+
+### ADR-007 — JSON-LD is rendered as `<script>` children, never `dangerouslySetInnerHTML`
+
+**Decision.** `JsonLd` takes a typed `schema` prop, serializes it through
+`utils/serialize-json-ld.ts`, and renders the string as `<script>` **children**.
+
+**Why.** This fixes a live bug, not a hypothetical. React escapes text children (`&` → `&amp;`),
+and `<script>` is an HTML **raw-text** element, so the parser does not decode those entities back.
+Rendering `"Cloud & DevOps"` naively means every crawler reads `Cloud &amp; DevOps` — and that
+exact string is in the service list *and* in the `/services` meta description.
+
+Escaping `< > & U+2028 U+2029` to `\uXXXX` does three things at once: it neutralises a
+`</script>` breakout, it leaves nothing for React to escape (so the raw-text and React paths
+become byte-identical), and it satisfies PART6's *"Escape user content"* / *"No
+dangerouslySetInnerHTML unless audited"* **by avoiding the API entirely**.
+
+### ADR-008 — Elevation: four roles, three shadows
+
+**Decision.** `surface` (no shadow) · `raised` (`shadow-sm`) · `overlay` (`shadow-md`) ·
+`modal` (`shadow-lg`). In dark, `raised` → **none**.
+
+**Why.** DESIGN_TOKEN_REFERENCE names four roles; PART3 mandates *"Three presets only"*. This is
+not a missing fourth shadow — `surface` is elevation level **0**, a flat border-defined surface.
+Four roles = 1 no-shadow + 3 shadows. The counts reconcile exactly.
+
+**Dark mode cannot cast a shadow on near-black.** Elevation there is expressed by the surface ramp
+plus a border (`#020617` page → `#0F172A` card → `#1E293B` overlay). Only `overlay`/`modal`, which
+float *over* content, keep shadows.
+
+**Component consequence.** `hover:shadow-md` on a card is **wrong** — it would pop an overlay
+shadow onto a card in dark. Card hover is `--surface` → `--surface-hover` plus `--line` →
+`--line-interactive`: exactly what ANIMATION_SYSTEM specifies, working in both themes with no
+`dark:` variant, and respecting PART7's ban on animating `box-shadow`.
+
+### ADR-009 — `themeColor` / `theme_color` = `#F8FAFC`, not the accent
+
+**Decision.** Both `viewport.themeColor` and the manifest's `theme_color` are the light
+background.
+
+**Why.** They feed the same browser surface — Chrome on Android reads the meta tag when present
+and the manifest otherwise. Setting one to the accent and the other to the background produces an
+address-bar tint that **changes between first paint and installed-PWA launch**. `#F8FAFC` matches
+the light background and PART1's "Light-first". Reserve the accent for the OG image and the UI.
+
+### ADR-010 — The `utils/` vs `lib/` boundary is a purity test
+
+**Decision.** `utils/` is pure, dependency-free and domain-agnostic. `lib/` is project- and
+framework-aware. The test: *does the module import from `src/content`, `src/lib/site`, or `next`?
+If yes, it is not a util.*
+
+**Why.** PART2 lists both as siblings but pins only *"Site config only in lib/site.ts"* — a
+single-source rule, not a cap on the folder's size. The literal alternative (a `lib/` containing
+one file, listed as a peer of `utils/`) makes PART2's own folder list incoherent.
+
+The test decides every case without argument: `formatDate` takes a string and returns a string, so
+`utils/`; `absoluteUrl` imports `SITE`, so `lib/`. `serializeJsonLd` takes an object and returns a
+string, so `utils/` — **even though its only consumer is a JSON-LD script**, because purity is
+about what a module *imports*, not who calls it.
+
+Enforced as ESLint rule F2, so the boundary is a build failure rather than a code-review opinion.
+
+### ADR-011 — The `next/image` release gate is **N/A**
+
+**Decision.** Expected `next/image` usage in v1 is **zero**. DESIGN_QA_CHECKLIST's "✓ next/image
+used" is marked **N/A** with this entry as the justification.
+
+**Why.** Count the rasters. PART2: *"No stock photography. No AI generated illustrations."*
+PART3: *"Dashboard previews are handcrafted using HTML/CSS. No screenshots."* PART10:
+*"Illustrations — build using SVG, CSS, HTML."* What remains is the PWA icons (referenced from
+`manifest.ts` **by URL**, never through `next/image`) and the OG image (generated by
+`ImageResponse`, not `next/image`). The logo is SVG.
+
+So PART6's *"Use next/image everywhere"* is **vacuously satisfied by having no images**, and the
+QA checkbox is unsatisfiable as written.
+
+**The rule this sets.** The correct response to an unsatisfiable checkbox is a written N/A —
+**never a raster introduced to tick it**. Revisit only if real photographic content ever lands
+inside a page.
+
+### ADR-012 — Tailwind v4, CSS-first, with no `tailwind.config.ts`
+
+**Decision.** Tailwind 4.3.2. All theme configuration lives in `@theme` / `@theme inline` inside
+`src/styles/globals.css`.
+
+**Why.** The documents never name a version, and TAILWIND_THEME_BLUEPRINT implies a config file.
+The decisive argument is not that `create-next-app` ships v4 — it is that DESIGN_TOKEN_REFERENCE
+mandates a `:root`/`.dark` CSS-variable structure **and** Tailwind utilities mapped onto those
+tokens. Under v3 that is **two places tokens live, hand-synced for ten years.** v4's
+`@theme inline` maps utilities onto the same `:root` variables, so the second home disappears.
+That is literally the blueprint's closing line — *"the configuration should reinforce the design
+system rather than become a second design system"*. **v3 structurally guarantees the second design
+system the blueprint forbids.**
+
+**Costs, stated honestly.**
+- **The browser floor rises to Safari 16.4+** (v4 needs `@property` and `color-mix()`). Acceptable
+  for a 2026 marketing site; it is a real narrowing.
+- **Dark mode needs an explicit variant**, because v4 defaults to `prefers-color-scheme` while
+  next-themes drives a class: `@custom-variant dark (&:where(.dark, .dark *));`
+- **v4's dynamic spacing must be closed** or PART10's "no arbitrary spacing" is unenforceable.
+  `--spacing: initial` does close it — **verified against 4.3.2 at install**: `p-7` does not
+  compile, `m-8` does.
+
+### ADR-013 — Live-target set for cross-phase CTAs
+
+**Decision.** `src/content/cta.ts` exports `LIVE_TARGETS`. A CTA renders only when its target is
+in the set.
+
+**Why.** PART5's Careers CTA specifies an "Internships" button whose only legal target is
+`/careers#internships` (PART1's route map has no `/careers/internships`, and inventing pages is
+forbidden). That anchor exists only from Phase 6 — but the CTA lands in Phase 3. Shipped naively,
+Phase 3 ships a button that scrolls nowhere, against *"Never leave broken placeholders."*
+
+The footer's Legal column is the identical trap and takes the identical fix: the footer is
+data-driven from `content/navigation.ts` and renders a column only when it has links.
+
+**Why a `Set` and not discipline.** It is a ten-line mechanism that converts a class of cross-phase
+dead links into a reviewable fact. The alternative — remembering to add the button in Phase 6 — is
+how dead links ship.
+
+### ADR-014 — Icons are stored as components, not names
+
+**Decision.** `Icon = LucideIcon`. Content imports the icon component it needs from `lucide-react`
+and stores the reference. There is no `IconName` string union.
+
+**Why.** The type inventory implies a name union, but `lucide-react@1.24.0` exports neither a name
+union nor an `icons` map — verified at install. Hand-maintaining a name → component record would
+import all ~1,600 icons and defeat the per-icon tree-shaking the dependency ledger explicitly
+relies on (*"only imported icons ship"*).
+
+**Cost.** Content modules import from a rendering library, which is a small purity smell. It is
+accepted because the alternative is a measurable bundle regression, and because the lint layer
+rules (F3) still forbid content from importing our own components. Revisit in Phase 1 when the
+icon primitives land.
+
+### ADR-015 — `src/lib/site.ts` throws in production rather than guessing a domain
+
+**Decision.** `resolveSiteUrl()` throws at module scope when `NEXT_PUBLIC_SITE_URL` is unset and
+`NODE_ENV === 'production'`. It falls back to `http://localhost:3000` **only** outside production.
+This file is the only module in the codebase permitted to read `process.env`.
+
+**Why.** A silent fallback ships `http://localhost:3000` canonicals, OG URLs and sitemap entries to
+Google. **That is an SEO incident no test catches** — every unit test passes, every page renders,
+Lighthouse is green, and the damage surfaces weeks later in Search Console. A *guessed* domain is
+worse: silently wrong rather than obviously wrong, so nothing ever surfaces it. Failing
+`next build` is loud, immediate and one line to fix.
+
+**Cost.** A clean clone cannot run `npm run build` until `NEXT_PUBLIC_SITE_URL` is set. That is the
+intended cost, and it is why the variable is documented in `.env.example` and why localhost is an
+accepted value.
+

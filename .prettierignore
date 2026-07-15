@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+build
+package-lock.json
+next-env.d.ts
+
+# The specification documents are authored prose — Prettier reflows tables and
+# breaks their alignment. They are read as reference material, not as source.
+*.md

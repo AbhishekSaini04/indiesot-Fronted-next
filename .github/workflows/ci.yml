@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  verify:
+    name: Lint, typecheck, build
+    runs-on: ubuntu-latest
+
+    env:
+      # src/lib/site.ts throws in production when this is unset — by design, so a
+      # misconfigured deploy cannot ship localhost canonicals to search engines.
+      # CI only needs a syntactically valid origin to prove the build compiles; the
+      # real domain is configured in the deploy platform.
+      NEXT_PUBLIC_SITE_URL: https://ci.invalid
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.3'
+          cache: npm
+
+      # `npm ci` — never `npm install` — so the lockfile is authoritative and the
+      # exact pins are what actually get tested.
+      - name: Install
+        run: npm ci
+
+      # The three commands of the Global Quality Gate, in order. Each must exit 0.
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build

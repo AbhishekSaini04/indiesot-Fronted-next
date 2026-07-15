@@ -1,0 +1,9 @@
+# The team is on Windows. CRLF in the repository breaks nothing until it breaks CI diffs.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
