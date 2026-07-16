@@ -148,54 +148,6 @@ export const products: readonly Product[] = [
         'Illustrative preview of the Print360 mobile app showing an offline invoice queue, sync counts, and recent invoices. All values are sample data.',
     },
   },
-  {
-    slug: 'nexora',
-    name: 'Nexora',
-    status: 'In Development',
-    summary: 'Modern K–12 school ERP ecosystem for administration and communication.',
-    highlights: ['Admissions', 'Attendance', 'Examination', 'Communication'],
-    // CONTENT_DATABASE, verbatim. Note it is NOT "Explore Nexora": the product is In
-    // Development, and the CTA the document supplies is the honest one.
-    cta: { label: 'View roadmap', href: '/products/nexora' },
-    icon: GraduationCap,
-    dashboard: {
-      frame: 'browser',
-      title: 'nexora — attendance',
-      sidebar: [
-        { label: 'Admissions' },
-        { label: 'Attendance' },
-        { label: 'Examination' },
-        { label: 'Communication' },
-      ],
-      blocks: [
-        {
-          kind: 'stats',
-          stats: [
-            { label: 'Present', value: '412' },
-            { label: 'Absent', value: '18', delta: '-3', trend: 'down' },
-            { label: 'Rate', value: '95.8%', delta: '+0.6', trend: 'up' },
-          ],
-        },
-        {
-          kind: 'chart',
-          type: 'bar',
-          label: 'Attendance by class — this week',
-          series: [92, 96, 89, 97, 94, 91, 98],
-        },
-        {
-          kind: 'table',
-          columns: [{ label: 'Class' }, { label: 'Teacher' }, { label: 'Present', align: 'end' }],
-          rows: [
-            ['VIII-A', 'S. Rao', '38 / 40'],
-            ['IX-B', 'K. Menon', '41 / 42'],
-            ['X-A', 'P. Iyer', '36 / 39'],
-          ],
-        },
-      ],
-      caption:
-        'Illustrative preview of the Nexora attendance dashboard: a sidebar, summary figures, an attendance-by-class bar chart, and a per-class table. All values are sample data.',
-    },
-  },
 ];
 
 /**
