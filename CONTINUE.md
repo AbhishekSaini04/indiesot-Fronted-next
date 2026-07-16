@@ -32,33 +32,52 @@ the full verification record.
 
 ## Phase 4 is blocked — read this first
 
-`products.ts` exports `products: readonly Product[] = []` and **Phase 4 cannot start until it
-is populated.** This is not a lint issue; it is [OWNER INPUT REQUIRED] (OQ-6).
+**The consolidation has been done.** `productSummaries` in `content/products.ts` already contains
+every fact this repository states about Dairy360, Print360 and Nexora. The search was exhaustive
+— all 47 tracked documents, the full git history (nothing has ever been deleted), and the parent
+directory. Do not repeat it; read the table in that file's header instead. Six fields exist:
+`name`, `status`, `summary`, `cta.label`, `highlights`, `slug`. There is no seventh.
 
-`Product` requires — every one of them, no optionals: `description`, `overview`, `features`
-(each answering **what / why / who**, per PDG "Do not list features without context"), `stack`
-(a **reason per item**, per PDG "Avoid logo walls without explanation"), `roadmap` (Now / Next /
-Future, and PDG: "**Do not promise dates unless confirmed**"), `faqs`.
+**Why there is no more — PART9 §Repository Principles, verbatim:**
 
-None of it exists in any of the 27 documents. §14.4.2 books Dairy360's and Nexora's architecture,
-stacks and roadmaps as owner facts; §14.3.10 establishes the **stack itself is unconfirmed**.
-Writing any of it is inventing facts about shipped software.
+> "This repository is the public marketing website for IndieSoft. It is **not** the codebase for
+> Dairy360, Print360 or Nexora. Each product lives in its own repository and is represented here
+> through marketing pages."
 
-**Do not "unblock" Phase 4 by loosening the type.** The strictness is the point (§15.3): a product
-cannot ship a half-populated page. Phase 3 shipped by *splitting* the type
-(`ProductSummary` for listings, `Product` for pages), not by weakening it — that route is already
-taken and it does not extend to the product page, which needs all eleven sections by definition.
+So there is no product code, no product README and no product architecture doc **in this
+repository** to consolidate from, and no sibling repo beside it. `Product` additionally requires
+`description`, `overview`, `features` (what/why/who each), `stack` (a reason per item), `roadmap`
+and `faqs` — none of the six appears anywhere here.
+
+**The unblock is access, not authorship:**
+
+1. Point this repo at the three product repositories — per PART9 that is where this content
+   already lives, in their READMEs and architecture docs.
+2. Or paste the equivalent material across from them.
+
+Either way it is consolidation. Writing the six fields from the six that exist would be inventing
+features for shipped software.
+
+**A false lead, so nobody chases it twice:** `PostgreSQL` and `Prisma` appear in PART13 and
+INTEGRATION.md — both describe a **future backend for this website** — and in a blog title.
+Neither is a claim about any product's stack. §14.3.10 flags that title's own premise as
+unconfirmed for exactly this reason.
+
+**Do not "unblock" by loosening the type.** The strictness is the point (§15.3): a product cannot
+ship a half-populated page. Phase 3 shipped by *splitting* (`ProductSummary` for listings,
+`Product` for pages), not by weakening — and that route does not extend to the product page, which
+needs all eleven sections by definition.
 
 **Known gap Phase 4 must reconcile:** §15.3's own section table names `benefits`, `architecture`
 and `useCases` as page sections 3, 6 and 8, and its prose says the OQ-1 compromise that made them
 optional *"is now removed"* — **but the interface it prints has none of them.** Table and
 interface disagree. Decide which is authoritative before writing content against either.
 
-**What Phase 4 CAN do while blocked:** nothing worth doing. `/products` (the listing) would work
-today off `productSummaries` — but it is one route, and `/products/[slug]` is the phase. Consider
-whether Phase 5 (Services) is the better next move: it has the same shape of blocker
-(`technologies`, `deliverables`) but its six `overview`s and `capabilities` already ship on the
-homepage, so `/services` is closer to buildable than `/products/[slug]`.
+**What IS buildable today:** `/products`, the listing, needs only `productSummaries` — it is
+ROADMAP Milestone 5's first item and is not blocked. Only the three `[slug]` pages and their
+`SoftwareApplication` JSON-LD are. Phase 5 (Services) is a comparable candidate: same shape of
+blocker (`technologies`, `deliverables`), but its six overviews and capabilities already ship on
+the homepage.
 
 ---
 
