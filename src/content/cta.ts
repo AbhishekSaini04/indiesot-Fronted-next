@@ -46,8 +46,13 @@ export const LIVE_TARGETS: ReadonlySet<string> = new Set<string>([
   ROUTES.about,
   ROUTES.contact,
   ROUTES.blog,
-  // '/careers#internships',   <- Phase 6, WITH the anchor id in place. Not before:
-  //                              this is the silent failure the set exists to catch.
+  // LIVE SINCE PHASE 6, and only because the anchor shipped in the same commit:
+  // `app/careers/page.tsx` renders `<Section id="internships">`. Verified against the
+  // emitted HTML, not assumed — this entry is the motivating example (§14.2.1), and
+  // the failure it catches is silent: the link lands on a real page and simply does
+  // not scroll. **If that section's id is ever renamed, this line is the other half
+  // of the change.**
+  '/careers#internships',
   // ROUTES.privacy,           <- Phase 7, if the policy text arrives at all.
   // ROUTES.terms,             <- Phase 7, same.
 ]);

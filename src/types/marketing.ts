@@ -69,6 +69,25 @@ export interface TimelineStep {
 }
 
 /**
+ * PART10 (Empty States); PART11: "Explain why. Suggest the next action."
+ *
+ * The content half of `EmptyState`, so an empty state can be authored in
+ * `src/content/` rather than inline at a call site — the same split `CtaBannerContent`
+ * makes, and for the same reason. §12.6 names this type on `JobList`'s required
+ * `emptyState` prop.
+ *
+ * `level`, `illustration` and `className` are deliberately NOT here: they are
+ * presentation the route decides (A-3 — whether the empty state owns the page's H1
+ * depends on the page), not copy the content layer owns.
+ */
+export interface EmptyStateContent {
+  readonly title: string;
+  readonly description: string;
+  readonly action?: CallToAction;
+  readonly secondaryAction?: CallToAction;
+}
+
+/**
  * PART4 (CTA Banner): "Large, reusable. **No page-specific copy**."
  *
  * That rule is the reason this type exists. The copy lives in `src/content/cta.ts`

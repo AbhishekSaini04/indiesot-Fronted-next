@@ -1,11 +1,11 @@
 # CONTINUE.md
 
-**Phase 5 is complete and committed.** `/services` ships — one static route, six groups, a zero-JS
-sticky anchor nav. Working tree clean, all gates pass.
+**Phase 6 is complete and committed.** `/careers` and `/careers/[slug]` ship, with the mock apply
+form. Working tree clean, all gates pass.
 
-**Phase 6 (Careers) has not been started.**
+**Phase 7 (Company — `/about`, `/contact`) has not been started.**
 
-Delete this file once Phase 6 is committed.
+Delete this file once Phase 7 is committed.
 
 ---
 
@@ -20,45 +20,61 @@ Delete this file once Phase 6 is committed.
 
 | Route | First Load JS |
 | --- | --- |
-| `/` · `/products` · `/products/[slug]` ×3 · `/services` | 107 kB |
+| `/` · `/products` · `/products/[slug]` ×3 · `/services` · `/careers` | 107 kB |
+| `/careers/[slug]` | 109 kB — `ApplyForm`, the only client component outside the shell |
 | `/dev/kitchen-sink` | 111 kB |
 
-**Client budget: 9 slots, 5 used** — unchanged since Phase 2. Every route in Phases 3–5 ships
-**zero route-specific client JS**.
+**Client budget: 9 slots, 6 used.** Phase 6 spent the first one since Phase 2.
 
-**Read PROGRESS.md § "Phase 5 — Services"** for the nine deviations and the verification record.
+**Read PROGRESS.md § "Phase 6 — Careers"** for the eight deviations and the verification record.
 
 ---
 
-## Next — Phase 6, Careers
+## Next — Phase 7, Company
 
-`IMPLEMENTATION_ORDER.md` Phase 6. Read only: `IMPLEMENTATION_PLAN.md` §11.6 (the `/careers` tree,
-line ~1524), §12.6 (`careers/` inventory), `PART5` (Careers, Career Detail), `PART3`. Grep for the
-section; the plan is ~500 KB.
+`IMPLEMENTATION_ORDER.md` Phase 7. Read only: `IMPLEMENTATION_PLAN.md` §11.7 (the `/about` and
+`/contact` trees, line ~1558), §14.4.2 (the owner ledger — **read this before writing any copy**),
+`PART5` (About, Contact, FAQ), `PART3`. Grep for the section; the plan is ~500 KB.
 
-**Two routes:** `/careers` and `/careers/[slug]`, plus a mock application form.
+**Two routes:** `/about` and `/contact`, plus the FAQ (embedded on `/contact`, per PART5).
 
 Already decided, so you do not re-litigate:
 
-- **`id="internships"` on `/careers` is load-bearing** — it is the homepage Careers CTA's target.
-  **Phase 6 must uncomment `'/careers#internships'` in `LIVE_TARGETS` (`content/cta.ts`) once the
-  anchor id exists.** Until then the "Internships" button renders as nothing. That mechanism exists
-  precisely because a missing anchor fails *silently*; do not uncomment it before the id ships.
-- **`JobCard` is ONE component**, not Job + Internship — `Career.type: 'job' | 'internship'`
-  (§12.6, PART4: *"Never create page-specific cards if composition works"*).
-- **PART4's "Hiring Process Timeline", "Benefits Grid" and "Application Form" justify no new
-  files** — they are `marketing/timeline.tsx`, `marketing/feature-grid.tsx` and
-  `forms/apply-form.tsx`. `Timeline` is already built and used on `/`; `/careers` is its second use
-  and `/careers/[slug]` its third.
-- **`careers.ts` is `[]` and that is a legitimate shippable state** (OQ-7). `JobList` takes a
-  **required** `emptyState`; `EmptyState` is already built. Zero roles → `/careers/[slug]`
-  generates zero static paths and `JobPosting` JSON-LD never renders — **the route must still
-  build**. Do not invent openings: a fabricated JobPosting is an honesty violation *and*, as
-  structured data, a search-engine one.
+- **`FaqAccordion` is a SERVER component using native `<details>`/`<summary>`** (§12.4, settled).
+  Two riders: **FAQPage JSON-LD requires the answers in the DOM**, and `<details>` keeps them there
+  when collapsed — a JS accordion that unmounts them silently invalidates the schema. And animate
+  with `grid-template-rows: 0fr → 1fr`, a **documented** deviation from PART7's "avoid animating
+  height" (a shift within 500ms of an interaction is excluded from CLS by definition).
+- **`ContactForm` is a Client Component and calls `contact.mock.ts` DIRECTLY** — no Server Action.
+  That file imports no content, so it carries no `server-only` guard. **This is the deliberate
+  exception**; `career.mock.ts` needed `lib/actions/careers.ts` only because it imports content.
+  Do not add a content import to `contact.mock.ts`.
+- **`lib/validation.ts` already exists** (Phase 6). Add `validateContact` beside
+  `validateApplication`; `errorFor` is already there. One rule, two call sites, no drift.
+- **`/about` §Open Source stays in** even though FIGMA omits it — PART5 asks for it, and absence
+  elsewhere is not deletion (CRITIQUE §0.2). *"Nothing yet"* is a legitimate owner answer that
+  **removes the section**, and §14.4.2 lists it as exactly that question.
 
-**What is new in Phase 6, and it is the first of its kind:** `ApplyForm` is a **Client Component** —
-the first route-specific client JS since Phase 2. It comes out of the 9-slot budget (5 used). PART5:
-*"Mock application form"*; §11.6 wires it to `careerRepository.apply()`, which already exists.
+**What blocks it — and `/contact` is the worst-blocked route on the site:**
+
+- **`/contact` is the only route where a contact address is unavoidable, and NO DOCUMENT CONTAINS
+  ONE.** §11.7 says so outright. Email, phone, address, response time — all OQ-5. A contact page
+  with an invented address is worse than no contact page.
+- **`/about` §Story is "Company story / founding narrative" — §14.4.2, owner.** Mission, Vision,
+  How We Build, Engineering Principles and Future Direction are write-fresh (§14.4.1: "Approach,
+  not history"). **Story is history.** That is the line.
+- The `/contact` hero copy IS sourced — §14.3.11, CONTENT_DATABASE verbatim: *"Let's build
+  something meaningful."* / *"Tell us about your goals and we'll review your requirements."*
+  The form is fully specified too: subjects `Sales / Support / Careers / General`; fields
+  `Name / Email / Company (optional) / Subject / Message`; "Client-side validation."
+- **FAQ answers are write-fresh** (§14.4.1, ~15 of them) across five categories — Company,
+  Products, Services, Careers, Support. But an answer that states a price, an SLA, a team size or
+  a turnaround **is an owner fact wearing a question mark.** That is the trap on this route.
+
+**The pattern Phases 4–6 all followed:** build the route, render only the sections whose content
+exists, leave the rest a `TODO(owner)` ledger in `src/content/`. `/contact` may be the first route
+where the honest answer is *"do not launch this until OQ-5 is answered"* — a form is not a contact
+method.
 
 ---
 
@@ -66,8 +82,8 @@ the first route-specific client JS since Phase 2. It comes out of the 9-slot bud
 
 - **Tailwind v4 scans raw source text, COMMENTS INCLUDED.** A comment in `alternating-sections.tsx`
   arguing against *"reaching for `scroll-mt-[136px]`"* **compiled `.scroll-mt-[136px]` into the
-  production stylesheet**. Prose creates utilities. Do not name an arbitrary utility in a comment
-  to illustrate why not to use one — describe it instead.
+  production stylesheet** (Phase 5). Prose creates utilities. Never name an arbitrary utility in a
+  comment to illustrate why not to use one — describe it instead.
 - **The spacing sweep below has two blind spots.** It matches `scroll-mt-32` but **not
   `scroll-mt-[136px]`** — bracketed arbitrary values, the exact escape hatch the closed scale
   exists to close, are invisible to it. It also cannot tell code from comments (its `w-64` hit is
@@ -84,19 +100,27 @@ the first route-specific client JS since Phase 2. It comes out of the 9-slot bud
   ```
 - **Grep the COMPILED CSS with fixed strings, not patterns.** Tailwind escapes `md:` as a literal
   backslash (`.md\:h-12{…}`), so `grep "\.md\\:h-12"` returns nothing on a utility that is
-  present. Seven false negatives in one run this phase. Use `grep -F '.md\:h-12{'`.
+  present. Seven false negatives in one run. Use `grep -F '.md\:h-12{'`.
 - **Count elements, not strings.** Next serialises the tree into the RSC flight payload, so **any
-  raw string appears twice in the HTML**. `(html.match(/<figure/g) ?? []).length` is a count;
-  `Illustrative preview` is not.
-- **The gates are green on wrong output. Five phases running.** `w-64` compiled to nothing;
-  literal U+2028s; `aria-haspopup` silently dropped; two `<main>` landmarks on `/`; a comment that
-  emitted CSS. **After building anything, parse the emitted HTML and the compiled CSS.**
-- **My own audit assertions go stale.** `verify-shell` asserted "no ld+json on the shell", correct
-  for Phase 2 and wrong the moment Phase 4 emitted Organization. When behaviour changes
-  deliberately, change the check with it.
+  raw string appears twice in the HTML**. `grep -c 'No open positions'` returns 2 for one element.
+- **The gates are green on wrong output. Six phases running.** `w-64` compiled to nothing; literal
+  U+2028s; `aria-haspopup` silently dropped; two `<main>` landmarks on `/`; a comment that emitted
+  CSS. **After building anything, parse the emitted HTML and the compiled CSS.**
+- **A route that renders zero pages cannot be verified by building it.** `/careers/[slug]` was
+  exercised under a **temporary fixture role** added to `content/careers.ts`, built, parsed, then
+  removed (Phase 6). If you touch that segment, do the same — the shipped build proves nothing
+  about it. Back the real content up first; `grep -rni fixture src/` before committing.
+- **A Server Action is a public HTTP endpoint.** Next gives it an ID and anything can POST to it.
+  Client-side validation is a courtesy that saves a round trip, never a control — `lib/actions/`
+  re-runs `lib/validation.ts` for that reason. Every export from a `'use server'` module becomes an
+  endpoint, so do not export helpers from one.
+- **`server-only` is a MODULE-level guard.** `career.mock.ts` imports content, so *all* of it —
+  including `apply()` — is server-only, which is why the client form goes through a Server Action.
+  `contact.mock.ts` imports nothing and is the deliberate exception. **The difference is the
+  content import, not the domain.**
 - **`/services`' sticky stack is coupled arithmetic.** `Navbar` `h-20` (80px) + `AnchorNav`
   `md:h-12` (48px, border-box) = 128px = `md:scroll-mt-32`, the **last step on the scale**. Change
-  either height and every anchor lands under the nav, with no gate to catch it. Both files say so.
+  either height and every anchor lands under the nav, with no gate to catch it.
 - **TypeScript does not type-check hyphenated JSX attributes.** `<X aria-expanded={y} />` against a
   props interface that never declared it compiles, lints, builds — and silently drops it.
 - **`cn()` rejects `ReactNode &&` chains** — `item.media && 'class'` can yield `0n`. Use
@@ -104,38 +128,40 @@ the first route-specific client JS since Phase 2. It comes out of the 9-slot bud
 - **Never stack a weight/tracking utility on a `text-*` step** — it already sets family, size,
   weight and letter-spacing; a second `font-weight` is decided by CSS source order (no
   tailwind-merge, ADR-003). **The same rule kills `cn`-appending a conflicting `[--var:…]`.**
-- **A Server Component cannot pass a function to a DOM handler.** `Button`, `IconButton`,
-  `ErrorState` are Server-**safe**, not Server.
+- **A Server Component cannot pass a function to a DOM handler.** `Button`, `IconButton`, `Input`,
+  `Textarea`, `Select`, `FormField`, `ErrorState` are Server-**safe**, not Server. A form becomes
+  client at the one component that owns the state — keep that boundary at a leaf.
 - **`<h1>` is banned inside `components/` (A-3) — except `Hero`**, which renders once per route.
-  The constraint is a placement rule: **no route may render two Heroes.**
+  `EmptyState` takes `level`, defaulting to 2; `not-found.tsx` passes 1.
 - **Never `hover:shadow-md` on a card** (ADR-008). **Never set focus styles on a component** —
   globals.css §5 owns `:focus-visible`. **A horizontal scroll container clips that ring** —
-  `overflow-x: auto` computes `overflow-y` to `auto`. It is why `/services`' nav wraps rather than
-  scrolls.
-- **No raw hex (F9), no hardcoded domain (F8). F9 does not police CSS files.**
-  `https://schema.org` is the one exemption, in `constants/schema.ts`.
+  `overflow-x: auto` computes `overflow-y` to `auto`.
+- **`Badge`'s union is closed** to product status / blog category / technology tags. A fourth use
+  "is a spec violation, not a design choice" — Phase 6 wanted one for employment type and used text.
+- **No raw hex (F9), no hardcoded domain (F8).** `https://schema.org` is the one exemption.
 - **U+2028/U+2029 must stay escape sequences** in `utils/serialize-json-ld.ts`. Byte-scan **after**
   formatting.
-- **Every new `ui/` primitive goes in the kitchen sink** (22 sections). `marketing/` compositions
-  are exercised by the real routes instead — which is why `AnchorNav` has no specimen.
+- **Every new `ui/` primitive goes in the kitchen sink** (22 sections). `marketing/`, `careers/` and
+  `forms/` compositions are exercised by the real routes instead.
 - `npm run build` needs `NEXT_PUBLIC_SITE_URL`.
 
 ---
 
-## A live defect, found in Phase 5, deliberately NOT fixed
+## A live defect, found in Phase 5, still NOT fixed
 
 **Phase 4's loading skeletons render at zero height.** `h-64` and `w-40` are off the closed scale,
-so they emit **no CSS at all** — verified against the stylesheet, not inferred.
+so they emit **no CSS at all** — verified against the stylesheet.
 
 | File | Utility | Effect |
 | --- | --- | --- |
 | `app/products/loading.tsx:29` | `h-64` | three skeleton cards, **zero height** |
 | `app/products/[slug]/loading.tsx:14,16` | `w-40`, `h-64` | no width; preview block **zero height** |
 
-It does not block Phase 5, so it was left alone under *"do not modify previous phases"*. Impact is
-low today — §10.3's comment says these rarely paint while the routes are static — but **they are
-the first thing to paint the day the repositories move behind an API**, which is the exact scenario
-they were written for. Two lines. Someone should own it.
+Left alone across two phases under *"do not modify previous phases"*. Impact is low today —
+§10.3's comment says these rarely paint while the routes are static — but **they are the first
+thing to paint the day the repositories move behind an API**, which is the exact scenario they were
+written for. Phase 6's two `careers` skeletons use `h-32` and are correct; copy from those, not
+from the `products` pair. Two lines. Someone should own it.
 
 ---
 
@@ -144,21 +170,24 @@ they were written for. Two lines. Someone should own it.
 Nothing has been looked at. **A-16 is why this is not optional: Lighthouse scores ≥95 with a
 completely broken focus trap.**
 
+**Phase 6:** the apply form end to end — submit empty → four errors announce **at once** under
+NVDA/VoiceOver (`role="alert"` vs `role="status"` is the entire design); submit valid → the form is
+replaced by the success banner. **With JS disabled it does not work, by design** — confirm it fails
+visibly rather than appearing to submit. `/careers` at 320px. Does a page of empty states read as
+honest or as broken?
 **Phase 5:** the sticky stack at 768–1024px — click all six anchors and confirm the heading clears
 the nav; **the `md` boundary at exactly 768px**, where a wrapping label grows the nav past 48px and
-breaks every offset; the wrap-to-static nav at 320px; the focus ring on a stuck nav link;
-`prefers-reduced-motion` on an anchor click (A-14's vestibular trigger fires on this route).
+breaks every offset; the wrap-to-static nav at 320px; `prefers-reduced-motion` on an anchor click
+(A-14's vestibular trigger fires on this route).
 **Phase 4:** do the product pages read as finished or unfinished? Print360's `device`-frame preview
 at `size="large"`. Rich Results Test (blocked on OQ-4).
-**Phase 3:** do the ecosystem connectors land on the node edges — **especially at 320px**, where a
-wrapping product name breaks the row equality the geometry depends on? Does the hero entrance run
-at all (`both` fill mode holds `opacity: 0` until it does)? The alternating flip; the sticky
-editorial rail; the timeline at 7 steps; the dark band.
+**Phase 3:** do the ecosystem connectors land on the node edges — **especially at 320px**? Does the
+hero entrance run at all (`both` fill mode holds `opacity: 0` until it does)? The alternating flip;
+the sticky editorial rail; the timeline at 7 steps; the dark band.
 **Phase 2:** header fade vs its solid-always fallback (ADR-019); the `<dialog>` exit transition in
-Safari/Firefox; focus entering the drawer and returning to the trigger under NVDA/VoiceOver;
-Escape not swallowed by the backdrop; the skip link end-to-end; body scroll lock.
-**Phase 1:** the 44×44 overlay at 320px; the focus-ring 3:1 sweep on `--bg`/`--surface`/
-`--accent`/the dark band.
+Safari/Firefox; focus entering the drawer and returning to the trigger; Escape not swallowed by the
+backdrop; the skip link end-to-end; body scroll lock.
+**Phase 1:** the 44×44 overlay at 320px; the focus-ring 3:1 sweep on `--bg`/`--surface`/`--accent`.
 **All phases:** navigation at 320 / 375 / 768 / 1024 / 1280 / 1536; zero console errors and
 hydration warnings.
 
@@ -166,30 +195,29 @@ hydration warnings.
 
 ## Known-incomplete, by design
 
-- **Product pages render 3 of PDG's 11 sections.** Not a bug; a content gap with a ledger in
-  `content/products.ts`. **The unblock is OQ-6 — access, not authorship.** PART9: *"This
-  repository… is NOT the codebase for Dairy360, Print360 or Nexora."* When content arrives,
-  **populate all three together** (§15.3).
-- **`/services` renders 2 of PART5's 5 per-category fields** — Overview and Capabilities.
-  `deliverables`, `technologies` and the per-category `cta` are `TODO(owner)` in
-  `content/services.ts`; `serviceGroups` is `[]` for that reason. **Populate all six groups
-  together**, same rule.
-- **Industries is absent.** §14.3.6: *"No document names a single industry."* Dairy and K–12 are
-  inferable from the products, but "industries we serve" is a claim about the **client base**.
-  `industries` is `[]`. Not wired even conditionally — `FeatureGrid` needs an `icon` per entry and
-  `Industry` has none, so the mapping is not exact (unlike Phase 4's `overview → Prose`).
+- **Product pages render 3 of PDG's 11 sections.** Ledger in `content/products.ts`. **The unblock
+  is OQ-6 — access, not authorship.** When content arrives, **populate all three together** (§15.3).
+- **`/services` renders 2 of PART5's 5 per-category fields.** `deliverables`, `technologies` and
+  the per-category `cta` are `TODO(owner)`; `serviceGroups` is `[]`. **Populate all six together.**
+- **Industries is absent** (§14.3.6: "No document names a single industry" — a claim about the
+  client base). Not wired even conditionally: `FeatureGrid` needs an `icon` per entry and
+  `Industry` has none, so the mapping is not exact.
+- **`/careers` omits Hiring process and Benefits** — §14.4.2, owner facts by name. `types/career.ts`
+  declares no field for either, deliberately: an optional field invites invention.
+- **`/careers/[slug]` generates ZERO pages** (`openRoles: []`, OQ-7). The segment builds; every
+  `/careers/*` request 404s through its own `not-found.tsx`. Do not invent openings.
+- **No JobPosting JSON-LD**, and not because roles are missing — `types/json-ld.ts` blocks it in
+  full: `hiringOrganization` needs the legal name and `jobLocation` an address (OQ-5), and **the
+  apply form is a mock**. Wire it when applications reach a human AND OQ-5 is answered.
 - **Case Studies is missing from the homepage.** PART5 mandates exactly two, each with an
-  **Outcome**; §14.3.8: an outcome *"is not writeable under any circumstance"* — it is a metric and
-  PART5 says *"No fake metrics"*. **[OWNER INPUT REQUIRED] ×2.**
+  **Outcome**; §14.3.8: an outcome *"is not writeable under any circumstance"*. **[OWNER] ×2.**
 - **`Organization` omits `logo`, `sameAs`, `contactPoint`** (OQ-9, OQ-5). `sameAs` is never emitted
   empty — that claims no presence anywhere.
 - **`operatingSystem` omitted for Dairy360 and Nexora** — "Web" is inference, not fact (§18.5).
-- **The footer renders `© 2026 IndieSoft`** — the publication year alone, true without
-  `foundedYear`. Set `SITE.foundedYear` to widen it to a range.
+- **The footer renders `© 2026 IndieSoft`.** Set `SITE.foundedYear` to widen it to a range.
 - **The logo is a text wordmark** (OQ-9). **No `global-error.tsx`.** **`use-reveal` is not built.**
-- **The navbar links to `/careers`, `/blog`, `/about`, `/contact`** — scheduled routes that 404
-  loudly into `not-found.tsx` until their phase lands. Phase 12 validates links.
-- **The "Internships" CTA does not render** — Phase 6, above.
+- **The navbar links to `/blog`, `/about`, `/contact`** — scheduled routes that 404 loudly into
+  `not-found.tsx` until their phase lands. Phase 12 validates links.
 
 ---
 
@@ -198,20 +226,26 @@ hydration warnings.
 > These numbers are PROGRESS.md's, not `IMPLEMENTATION_PLAN.md` §5a's — the two sets collide.
 
 **Settled:** `--accent-ink: #020617` (ADR-018). OQ-2 footer columns (four, ADR-016). The footer
-copyright (`© 2026 IndieSoft` until configured).
+copyright.
 
 **Open, by how much they block:**
 
-- **OQ-6 — access to the three product repositories**, or their READMEs/architecture docs pasted
-  across. Unblocks 8 of 11 sections on three routes. The largest item on this list.
+- **OQ-6 — access to the three product repositories.** Unblocks 8 of 11 sections on three routes.
+  The largest item on this list.
+- **OQ-5 — legal entity, founded year, registered address, contact email.** **Now the most urgent:
+  it blocks `/contact` outright** (Phase 7 — no document contains an address), plus
+  `Organization.contactPoint` and any future JobPosting.
 - **Two case-study outcomes.** Unblocks the homepage's Case Studies section.
-- **OQ-7 — are there real open roles?** Phase 6 ships either way; `[]` renders the empty state.
+- **OQ-7 — are there real open roles?** `/careers` ships either way; `[]` renders the empty state
+  and `[slug]` renders nothing at all.
+- **Hiring process steps · employee benefits · internship programme terms.** Three absent
+  `/careers` sections. Each is a section, not a paragraph.
+- **OQ-8 — privacy policy and terms text; jurisdiction.** Phase 7. **Do not ship an AI-drafted
+  privacy policy.**
+- **Company story / founding narrative; open-source repos (or "none yet").** Two `/about` sections.
 - **Service `deliverables` + `technologies` + a per-category CTA destination, and Industries.**
-  `/services` shipped without them; it is thinner for it.
 - **OQ-4 — the production domain.** Blocks the Rich Results Test and all of Phase 9. Ten seconds.
-- **OQ-5** — legal entity, founded year, address, email. Blocks `/contact` (Phase 7).
-- **OQ-9** — logo assets and social handles. Blocks the real logo, the footer social row, and
-  `Organization.logo`/`sameAs`.
+- **OQ-9 — logo assets and social handles.**
 - **Confirm `operatingSystem` for Dairy360 and Nexora** — one word each.
 
 ---

@@ -935,6 +935,181 @@ Two lines to fix; someone should own it.
 
 ---
 
+## Phase 6 — Careers ✅
+
+`/careers` and `/careers/[slug]`, plus the mock application form. **`/careers/[slug]` generates
+zero pages**, because `openRoles` is `[]` (OQ-7) and that is the honest v1 answer. **Two of
+§11.6's six landing sections are absent** — Hiring process and Benefits, both [OWNER INPUT
+REQUIRED] by name in §14.4.2. **No JobPosting JSON-LD**, and that one is not a gap.
+
+**The homepage's "Internships" button renders for the first time since Phase 3.**
+
+### Gates
+
+| Gate | Result |
+| --- | --- |
+| `npm run build` | ✅ exit 0 — `/careers` static; `[slug]` prerenders 0 pages, legally |
+| `npm run lint` | ✅ exit 0 |
+| `npx tsc --noEmit` | ✅ exit 0 |
+| `npx prettier --check .` | ✅ clean |
+
+| Route | Size | First Load JS |
+| --- | --- | --- |
+| `/careers` | 825 B | 107 kB |
+| `/careers/[slug]` | 3.24 kB | **109 kB** |
+
+**Client budget: 9 slots, 6 used.** `ApplyForm` is the first route-specific client component
+since Phase 2 and the only one outside the shell. It costs **+2 kB on `/careers/[slug]` alone** —
+no other route moved. `/careers` itself ships zero route-specific client JS.
+
+`/`, `/products` and `/products/[slug]` grew 821 B → 825 B. That is not drift: it is the
+"Internships" button, which now renders (below).
+
+### The button that was waiting for this phase
+
+`content/cta.ts` has carried `'/careers#internships'` **commented out** since Phase 3, with the
+homepage's Careers CTA rendering that action as **nothing**. Phase 6 ships
+`<Section id="internships">` and uncomments the target in the same commit. Verified across both
+pages: the homepage emits `href="/careers#internships"`, and `/careers` emits `id="internships"`.
+
+§14.2.1 is why the mechanism exists, and it is worth restating because it is the one failure no
+gate catches: **a missing anchor lands on a real page and silently does not scroll.** The build is
+green, the link is not broken, and the button just quietly does nothing. `LIVE_TARGETS` and that
+`id` are now two halves of one fact — rename the section and the line in `cta.ts` is the other
+half of the change.
+
+### The three deliverables that could not ship, and why
+
+§14.4.2 lists **four separate Phase 6 blockers**. Three of them delete a section rather than
+degrade it:
+
+| Blocked | §14.4.2 row | Why it is not writeable |
+| --- | --- | --- |
+| **Open roles** | "Open positions: title, location, employment type, `datePosted`, responsibilities, requirements" | Six facts per role, none of them ours. `openRoles: []`. |
+| **Hiring process** | "Hiring process steps" | "Screen → Take-home → Pair → Offer" describes a process that exists or does not, **and a candidate would prepare for it.** Unlike the seven DEVELOPMENT steps, which PART5 names verbatim (§14.3.7), no document names a single hiring stage. |
+| **Employee benefits** | "Employee benefits" | **A benefit is a contractual fact.** Inventing "flexible hours" is not a copy liberty — it is a claim someone could accept a job on. |
+| **Internship programme terms** | "Internship programme terms" | Whether a programme runs, when, and on what terms. The **section and its anchor ship anyway** — only the prose is missing. |
+
+`Timeline` and `FeatureGrid` are both built and both already used. **The gap is content, not
+components** — which is precisely why `types/career.ts` declares no `hiringProcess` or `benefits`
+field at all rather than optional ones. An optional field invites a future author to fill it from
+imagination; no field makes adding the slot a decision, taken with that comment in front of them.
+
+### No JobPosting JSON-LD — the one not to "fix"
+
+§10.2 and §11.6 both put `JobPosting` on `/careers/[slug]`. It is not emitted, and the ruling was
+already written above the type in `types/json-ld.ts` before this phase started:
+
+> *"BLOCKED IN FULL — every required property is a real-world fact that appears in no document…
+> **the goal is not emitting this schema at all until applications reach a human.**"*
+
+Three independent reasons, any one sufficient:
+
+1. **`hiringOrganization` needs the legal entity name; `jobLocation` needs an address.** Both are
+   OQ-5, unanswered. `Organization` ships without them because schema.org does not require them
+   *there*; JobPosting does require them *here*.
+2. **The apply form is a mock that persists nothing.** JobPosting advertises a role into Google
+   Jobs. `directApply` would have to be `false` — and even then the schema sends real candidates
+   to a form that drops their application, with Google's endorsement.
+3. There is no role to describe.
+
+The type stays, unused, as the record of what emitting it costs. Wire it when applications reach a
+human **and** OQ-5 is answered — not when the first role lands. `BreadcrumbList` does ship: a
+trail is a navigational fact about this site, not a claim about employment.
+
+### Deviations from the plan, and why
+
+1. **The `[slug]` segment generates zero pages, and ships anyway.** §11.6 is explicit — *"the
+   route still must build"* — so the file exists now rather than arriving with the first opening.
+   `dynamicParams = false` + an empty closed set means every `/careers/*` request 404s through the
+   segment's own `not-found.tsx`, **which is currently the only thing the segment renders.** That
+   made its copy load-bearing rather than a fallback, and it is why it does not say "this role has
+   been filled" — we do not know that.
+2. **The Server Action lives in `lib/actions/careers.ts`, not `app/careers/[slug]/actions.ts`.**
+   Co-locating actions with routes is the Next convention; **nothing in `components/` imports from
+   `app/`** anywhere in this codebase, and `ApplyForm` lives in `components/forms/`. Co-location
+   would have made it the first component to point back up the stack, to buy proximity. §12.9
+   fixes `ApplyForm`'s props at `{ jobSlug }`, so the action cannot arrive by prop either.
+3. **`ApplyForm` uses `onSubmit`, not `<form action={…}>`.** The progressive-enhancement wiring is
+   fewer lines and would be right if this posted somewhere. It does not — `apply()` is a mock. A
+   `<form action>` works with JS disabled, which here means a full page navigation whose only
+   outcome is a cheerful message that no application was recorded. **Requiring JS to reach a mock
+   is the honest failure mode; silently "succeeding" without it is not.** First thing to revisit
+   when applications reach a human.
+4. **Validation runs twice, deliberately, through one function.** `lib/validation.ts` is called in
+   the form and again in the action, because **a Server Action is a public HTTP endpoint** — Next
+   gives it an ID and anything can POST to it. The client check saves a round trip; it is never a
+   control.
+5. **No `Badge` on `JobCard`.** PART4 closes Badge's union to product status / blog category /
+   technology tags, and `badge.tsx` says a fourth use *"is a spec violation, not a design choice"*.
+   Employment type is none of the three, so it renders as text with an icon. `Badge`'s `status`
+   prop is typed `ProductStatus` and would not have accepted `EmploymentType` regardless.
+6. **`Career.stack` renders through `FeatureList`, not `TechnologyList`.** §12.5 types
+   `TechnologyList` as categorised groups with a **required `note`** per item (PDG: *"Avoid logo
+   walls without explanation"*). `Career.stack` is a flat `string[]`. Inventing a category and a
+   justification per entry to fit the richer component would be writing content, not rendering it.
+7. **`types/career.ts` gained `life` and made `internships` optional.** `CareersPage` shipped in
+   Phase 0 with no slot for PART5's "Life at IndieSoft" section, which §11.6 renders. `internships`
+   became optional under Phase 4's owner ruling — the section ships, its prose does not.
+8. **`lib/validation.ts` lands here, not in Phase 7.** `contact.mock.ts` already names the file;
+   the apply form is simply the first consumer. The email pattern is **deliberately loose** —
+   rejecting a real candidate's real address to feel rigorous is the worse failure by a wide
+   margin, and deliverability is only ever proven by sending mail.
+
+### Verifications performed
+
+The `[slug]` segment renders **zero pages**, so nothing about it can be verified from the shipped
+build. It was therefore exercised under a **temporary fixture role**, added to `content/careers.ts`,
+built, parsed, and **removed before commit** — the real content was restored from a copy taken
+before the patch, and `grep -rni 'fixture' src/` returns nothing. Everything below is from emitted
+HTML and compiled chunks.
+
+**Shipping state:**
+
+- `/careers`: **1 `<main>`, 1 `<h1>`**, outline h1 → h2 with no skip. Both empty states render.
+  `id="internships"` and `id="open-positions"` present.
+- **1 `ld+json` element on `/careers` — Organization only.** No JobPosting anywhere.
+- **No placeholders reached the page:** no `TODO`, no "coming soon", no lorem.
+- **`[slug]` emits no HTML files at all** — `generateStaticParams` returned `[]`.
+- Off-scale sweep clean for this phase; **bracketed-arbitrary sweep clean repo-wide.**
+- Byte-scan for literal U+2028/U+2029: none.
+
+**Under the fixture:**
+
+- **All seven PART5 §Career Detail sections rendered** — Overview, Responsibilities, Requirements,
+  Preferred skills, Technology stack, Application process, Apply form.
+- **JSON-LD was `BreadcrumbList` + `Organization`. `JobPosting` absent** — confirmed by parsing
+  `@type`, which is the only way to prove a negative here.
+- **Every `<label for>` resolved to a real control `id`.** `useId` namespacing works.
+- **`aria-describedby` was cloned onto the control**, and only where a hint existed — the three
+  fields without one carry no attribute rather than a dangling reference. `form-field.tsx`'s
+  central claim, verified rather than trusted.
+- **`JobCard` is one link and one tab stop.** The "View role" affordance is a `<p>`, not a second
+  anchor to the same place; the heading's stretched pseudo-element carries the click.
+- **`JobList` switched branches correctly**: the fixture is `Full-time`, so Open positions rendered
+  the card and Internships stayed empty.
+- **THE CONTENT LAYER NEVER REACHED THE CLIENT.** Zero client chunks contained `openRoles`, the
+  fixture's responsibilities, or its title. `submitApplication` appears in one client chunk as a
+  `createServerReference` **ID and fetch stub — not the repository body**. That is the
+  `server-only` guard plus the Server Action doing exactly the job INTEGRATION.md §3 designed them
+  for, and it is the one thing the build passing already implied: had `ApplyForm` imported
+  `careerRepository` directly, `server-only` would have failed it.
+
+**Regression:** the homepage still has 1 `<h1>` and its six service blocks; the "Internships"
+button now renders and its target resolves.
+
+### Browser verification still outstanding — NOT claimed
+
+| Check | Why |
+| --- | --- |
+| **The apply form, end to end** | The one thing the fixture proved statically and cannot prove live: submit empty → four errors announce at once; submit valid → the form is replaced by the success banner. Under NVDA/VoiceOver, since `role="alert"` vs `role="status"` is the entire design. |
+| **The success path with JS disabled** | It does not work, by design (deviation 3). Confirm it fails *visibly* rather than appearing to submit. |
+| **`/careers` at 320px** | Two empty states and a 2-column culture grid. |
+| **The hero's `#open-positions` / `#internships` jumps** | `[id]:target`'s 80px clears the header; unverified in a viewport. |
+| **Does a page of empty states read as honest or as broken?** | `/careers` currently has no roles, no hiring process and no benefits. It is truthful. Whether it reads as a company worth applying to is a judgement only a person can make — and the answer may be "answer OQ-7 before launching this route". |
+
+---
+
 ## Open owner questions
 
 Every one of these is a fact no document in the 27-document set contains. None can be
