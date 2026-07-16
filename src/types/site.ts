@@ -16,7 +16,13 @@ export interface SiteConfig {
   /** Canonical origin. Resolved from NEXT_PUBLIC_SITE_URL; never hardcoded. */
   readonly url: string;
   readonly locale: string;
-  /** Footer renders `© {foundedYear}–{buildYear}`. [OWNER INPUT REQUIRED] */
+  /**
+   * The year IndieSoft was founded, or `0` when not yet configured.
+   *
+   * `0` is never rendered: the footer falls back to `© {buildYear}` — the
+   * publication year alone, which is true without this value — and widens to
+   * `© {foundedYear}–{buildYear}` once it is set. TODO(owner), see OQ-5.
+   */
   readonly foundedYear: number;
   /** Route of the generated Open Graph image (Next.js ImageResponse). */
   readonly ogImage: string;

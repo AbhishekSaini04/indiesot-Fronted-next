@@ -188,8 +188,10 @@ Not bugs. Each is recorded so nobody "fixes" it into a lie.
 - **The navbar and footer link to routes that 404** (`/products`, `/services`, `/careers`,
   `/blog`, `/about`, `/contact`). Scheduled, in PART1's route map, and they fail loudly into
   `not-found.tsx`. Phase 12 validates every link.
-- **The footer renders `© 0–2026 IndieSoft`** — the `foundedYear` sentinel, visibly wrong so it
-  cannot ship unnoticed. **OQ-5.**
+- **The footer renders `© 2026 IndieSoft`** — the publication year alone, which is true without
+  `foundedYear`. Owner ruling 2026-07-16 replaced the old `© 0–2026` sentinel: **do not
+  intentionally render invalid values.** Set `SITE.foundedYear` and it widens to `© {founded}–2026`
+  automatically — `TODO(owner)` markers are at both config points. Not blocking. **OQ-5.**
 - **No `Organization` JSON-LD** (logo required, blocked on OQ-9). **No `global-error.tsx`.**
   **The logo is a text wordmark** (OQ-9). **`use-reveal` is not built** — the hero uses CSS
   keyframes (§22.3), so it is owed only when a below-fold scroll reveal actually appears.
@@ -211,7 +213,9 @@ priority over white text"*; reopens only on a brand-palette change). OQ-2 footer
   features (what/why/who each), stack (a reason per item), roadmap, FAQs, ×3 products.
 - **Two case-study outcomes.** Blocks the homepage's Case Studies section. Unwriteable by anyone
   but the owner.
-- **OQ-5** — legal entity name and founded year. Visibly blocking: `© 0–2026`.
+- **OQ-5** — legal entity name and founded year. **No longer blocking the footer** (it renders
+  `© 2026 IndieSoft`; set `SITE.foundedYear` to widen it). Still blocks `/contact`, which needs
+  the address and email.
 - **OQ-4** — the production domain. Blocks `lib/json-ld.ts` and all of Phase 9. Ten seconds.
 - **OQ-9** — logo assets and social handles. Blocks the real logo, the footer social row, and the
   `Organization` schema on every page.

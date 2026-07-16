@@ -464,9 +464,10 @@ Phase 6/7's two forms and `Reveal`.
 - **Footer:** Company/Products/Resources render as labelled navs; **the Legal column renders
   nothing and there is no `/legal/` link anywhere in the document.** The empty-column mechanism
   works, so Phase 7 populates content and the column appears with no component change.
-- **The `foundedYear` sentinel is doing its job:** the footer renders **`© 0–2026 IndieSoft`** —
-  visibly, unmissably wrong. It blocks release rather than shipping a plausible lie, which is the
-  only reason using the brand name as the interim `copyrightHolder` is honest. OQ-5.
+- **The footer copyright** rendered `© 0–2026 IndieSoft` as shipped — the `foundedYear` sentinel,
+  deliberately visible so it could not ship unnoticed. **Superseded by owner ruling 2026-07-16:
+  do not intentionally render invalid values.** It now renders `© 2026 IndieSoft` and widens to a
+  range once `foundedYear` is configured. See the Phase 3 amendment below.
 - **404 returns HTTP 404**, keeps the header/footer/skip link, owns exactly one `<h1>`, is
   `noindex`, and offers a way back — PART11: not a dead end.
 - **Client budget verified by grep**, not by assertion: exactly five `"use client"` files under
@@ -631,6 +632,35 @@ New in Phase 3, on top of everything carried from Phases 1–2 (see CONTINUE.md)
 | **The Timeline at 7 steps × 4 columns** | Wraps to two rows by design. Whether that reads as a sequence is a judgement call. |
 | **The dark band (Careers CTA)** | `.surface-inverse` re-points every token in the subtree. The primary button inside it carries `--accent-ink-inverse` — the ADR-018 near-black label. Worth looking at once. |
 
+### Amendment — the footer copyright (owner ruling, 2026-07-16)
+
+**Ruling: use `© 2026 IndieSoft` until `foundedYear` is configured. Do not intentionally render
+invalid values. Keep `TODO(owner)`.**
+
+This reverses §19.1's sentinel design, which had the footer print the unset `foundedYear` as
+`© 0–2026` on the reasoning that visibly-wrong beats plausibly-wrong. The ruling is right, and
+the reason is that **the sentinel was answering the wrong question.** It framed the choice as
+"render something invalid" versus "guess a founding year" — but a single-year notice is a third
+option and it is simply **true**: `© 2026` asserts that this work is copyrighted in 2026, which
+is the actual publication year and needs no owner input to be correct. Only the RANGE claims when
+the company began, so only the range needs `foundedYear`. The fallback is not a placeholder
+standing in for the real thing; it is a narrower true statement that widens on its own the moment
+the year arrives.
+
+- `footer.tsx` composes the notice: `foundedYear > 0 && foundedYear < buildYear` → a range,
+  otherwise the build year alone. The `< buildYear` guard means a company founded this year gets
+  `© 2026`, not `© 2026–2026`.
+- `TODO(owner)` at both config points — `lib/site.ts` (`foundedYear`) and
+  `content/navigation.ts` (`copyrightHolder`) — plus `types/site.ts` and `types/company.ts`.
+- **One argument had to be replaced, not just moved.** `copyrightHolder: 'IndieSoft'` was
+  previously justified *only* by the sentinel making the footer visibly broken. With the sentinel
+  gone that justification is void, so the value now stands on its own: a copyright notice in a
+  **trade name** is ordinary practice and not a misrepresentation — less precise than the
+  registered entity, not false. What would NOT be safe is a guessed suffix ("IndieSoft Ltd"),
+  which asserts a legal form and a jurisdiction. That remains unwriteable.
+- The rendered-HTML audit inverted with it: it now asserts **no `© 0`** and **no range**, the
+  latter because a range appearing would mean someone had invented a founding year.
+
 ---
 
 ## Open owner questions
@@ -656,7 +686,7 @@ structured data a search engine will index.
 | **OQ-2** | Are the footer columns Company / Products / Resources / Legal — four, or five with Services split out? | Phase 2 | Content edit only. The footer is data-driven, so this is not a rework risk. |
 | ~~**OQ-3**~~ | ~~Confirm `--accent-ink: #020617`~~ | — | ✅ **RESOLVED 2026-07-16 → ADR-018.** Owner reviewed it rendered and ruled: *"Accessibility takes priority over white text."* Closed; reopens only if the brand palette changes. |
 | **OQ-4** | **What is the production domain?** | Phase 0 → 9 | The build fails without `NEXT_PUBLIC_SITE_URL`. Canonicals, sitemap, robots, OG and every JSON-LD `@id` derive from it. Ten-second answer; on the critical path. |
-| **OQ-5** | Legal entity name, founded year, registered address, contact email. | Phase 2, 7 | `SITE.foundedYear` is `0` — a deliberate sentinel that renders visibly wrong rather than plausibly wrong. The footer copyright and `/contact` are blocked. |
+| **OQ-5** | Legal entity name, founded year, registered address, contact email. | Phase 7 (`/contact`); the footer is no longer blocked | **No longer visibly blocking (2026-07-16).** The footer renders `© 2026 IndieSoft` — the publication year alone, which is true without `foundedYear`; set `SITE.foundedYear` and it widens to `© {founded}–2026` with no code change. `copyrightHolder` is the trade name, which is ordinary practice and less precise rather than false. `TODO(owner)` markers sit at both config points. `/contact` is still blocked on the address and email. |
 | **OQ-6** | **Access to the Dairy360 / Print360 / Nexora repositories** — or their READMEs and architecture docs pasted across. Needed: overview, features (what/why/who each), stack with a reason per item, roadmap, FAQs. | Phase 4 (`[slug]` pages only) | **Reframed 2026-07-16 — this is an ACCESS question, not an authorship one.** The consolidation is done: `productSummaries` holds every fact this repo states (name, status, summary, cta.label, highlights, slug — six fields, exhaustively searched across all 47 docs, the full git history and the parent directory). **PART9 §Repository Principles is why there is no more: "It is not the codebase for Dairy360, Print360 or Nexora. Each product lives in its own repository."** Those repos are not here. `/products` (the listing) is unblocked and buildable off `productSummaries`; only the three `[slug]` pages are blocked. |
 | **OQ-7** | Are there real open roles? | Phase 6 | `careers.ts` is `[]` — a valid shippable state that renders the empty state. **Do not invent openings:** a fabricated JobPosting is an honesty violation and, as structured data, a search-engine one. |
 | **OQ-8** | Privacy policy and terms-of-service text; jurisdiction. | Phase 7 | **Do not ship an AI-drafted privacy policy.** It is both an honesty-rule violation and a legal liability. If unsupplied, the two legal routes and the footer Legal column are omitted cleanly and this line is the record of why. |

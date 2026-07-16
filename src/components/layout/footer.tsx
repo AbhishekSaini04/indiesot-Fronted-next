@@ -42,6 +42,35 @@ export interface FooterProps {
  */
 const buildYear = new Date().getFullYear();
 
+/**
+ * `© 2026 IndieSoft` until `foundedYear` is configured — never `© 0–2026`.
+ *
+ * The earlier design rendered the unset sentinel deliberately, on the reasoning that
+ * visibly-wrong beats plausibly-wrong. Owner ruling, and it is the better call:
+ * **do not intentionally render invalid values.** The two options were never
+ * "invalid" versus "a guess" — a single-year notice is a third thing, and it is
+ * simply TRUE.
+ *
+ * `© 2026` asserts that this work is copyrighted in 2026, which is the actual year
+ * of publication and needs no owner input to be correct. Only the RANGE needs
+ * `foundedYear`, because only the range makes a claim about when the company began.
+ * So the fallback is not a placeholder standing in for the real thing — it is a
+ * narrower true statement, and it stops being narrower the moment the founding year
+ * arrives.
+ *
+ * TODO(owner): set `SITE.foundedYear` and this becomes `© {founded}–{buildYear}`
+ * automatically. See PROGRESS.md OQ-5. Tracked as config, not as a code change.
+ *
+ * `foundedYear < buildYear` rather than `!== 0`: a company founded this year would
+ * otherwise render "© 2026–2026", which is not wrong so much as silly. Both
+ * unconfigured (0) and founded-this-year collapse to the same single year, which is
+ * the correct output for both.
+ */
+function copyrightYears(foundedYear: number): string {
+  const hasRange = foundedYear > 0 && foundedYear < buildYear;
+  return hasRange ? `${foundedYear}–${buildYear}` : `${buildYear}`;
+}
+
 export function Footer({ columns, social, legalName, foundedYear }: FooterProps) {
   return (
     <footer className="border-t border-line">
@@ -67,7 +96,7 @@ export function Footer({ columns, social, legalName, foundedYear }: FooterProps)
 
           <div className="mt-12 flex flex-col-reverse items-start justify-between gap-4 border-t border-line pt-8 sm:flex-row sm:items-center">
             <p className="text-caption text-ink-muted">
-              © {foundedYear}–{buildYear} {legalName}. All rights reserved.
+              © {copyrightYears(foundedYear)} {legalName}. All rights reserved.
             </p>
 
             {/* Renders nothing while `social` is empty — the handles are

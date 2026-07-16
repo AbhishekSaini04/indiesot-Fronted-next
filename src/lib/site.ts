@@ -65,9 +65,18 @@ export const SITE = {
   url: resolveSiteUrl(),
   locale: 'en',
   /**
-   * [OWNER INPUT REQUIRED] — blocks the footer copyright range. 0 is a deliberate
-   * sentinel: it renders visibly wrong rather than plausibly wrong, so it cannot
-   * ship unnoticed. See PROGRESS.md (OQ-5).
+   * 0 = NOT YET CONFIGURED. It is never rendered.
+   *
+   * TODO(owner): set the year IndieSoft was founded. Until then the footer prints
+   * `© {buildYear} {legalName}` — the publication year alone, which is true without
+   * this value. Setting it widens the notice to `© {founded}–{buildYear}`
+   * automatically; no code changes. See PROGRESS.md (OQ-5).
+   *
+   * An earlier design rendered this 0 on purpose, so that `© 0–2026` would be
+   * visibly wrong and could not ship unnoticed. Owner ruling, and it is right: **do
+   * not intentionally render invalid values.** The sentinel was answering the wrong
+   * question — the choice was never "invalid or a guess", because the single-year
+   * notice is neither. `footer.tsx` owns the fallback.
    */
   foundedYear: 0,
   ogImage: '/opengraph-image',

@@ -75,14 +75,27 @@ export const footerColumns: readonly FooterColumn[] = [
 ];
 
 /**
- * `copyrightHolder` is [OWNER INPUT REQUIRED] — it is the LEGAL ENTITY, which is
- * not necessarily the brand string "IndieSoft". See PROGRESS.md (OQ-5).
+ * `copyrightHolder` — the name in the footer's copyright notice.
  *
- * The brand name is used as the interim value, and the honesty of that rests
- * entirely on `SITE.foundedYear` being `0`: the footer renders "© 0–2026 IndieSoft",
- * which is visibly, unmissably wrong and therefore cannot ship unnoticed. The
- * sentinel is what makes a plausible-looking placeholder safe here — remove it and
- * this line becomes a quiet false claim about who owns the copyright.
+ * TODO(owner): confirm the registered legal entity, which may not be the bare string
+ * "IndieSoft". See PROGRESS.md (OQ-5).
+ *
+ * The brand name stands on its own merits here rather than as a placeholder, and the
+ * distinction matters because the previous justification is gone. It used to read:
+ * this is only safe because `foundedYear: 0` makes the footer visibly broken. The
+ * footer no longer renders that (owner ruling — do not intentionally render invalid
+ * values), so that argument had to be replaced or this line had to go.
+ *
+ * It replaces cleanly. `© 2026 IndieSoft` is a copyright notice in a **trade name**,
+ * which is ordinary practice and not a misrepresentation — "IndieSoft" is the name
+ * this company trades under, it is on every page, and it is sourced from four
+ * documents. It is LESS PRECISE than the registered entity, not false. That is a
+ * refinement the owner can make, not a correction of a claim we should never have
+ * shipped.
+ *
+ * The line that would NOT be safe is a guessed suffix — "IndieSoft Ltd",
+ * "IndieSoft Technologies Pvt Ltd". Those assert a legal form and a jurisdiction,
+ * and inventing either is exactly what the honesty rule forbids.
  *
  * `social` is empty: no document contains a single handle (OQ-9). The footer
  * renders no social row rather than an invented one.
