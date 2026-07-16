@@ -5,32 +5,72 @@ import type { SiteConfig } from '@/types/site';
  * codebase permitted to read `process.env`. That is the concrete, enforceable
  * meaning of PART8's "Keep environment variables centralized."
  *
- * Why this throws at module scope in production rather than falling back to a
- * default domain: a silent fallback ships `http://localhost:3000` canonicals, OG
- * URLs and sitemap entries to Google. That is an SEO incident no test catches —
- * every unit test passes, every page renders, Lighthouse is green, and the damage
- * surfaces weeks later in Search Console. A *guessed* domain is worse: silently
- * wrong rather than obviously wrong, so nothing ever surfaces it. Failing
- * `next build` is loud, immediate and one line to fix.
+ * WHY A REAL PRODUCTION BUILD THROWS rather than falling back to a default domain:
+ * a silent fallback ships `http://localhost:3000` canonicals, OG URLs and sitemap
+ * entries to Google. That is an SEO incident no test catches — every unit test
+ * passes, every page renders, Lighthouse is green, and the damage surfaces weeks
+ * later in Search Console. A *guessed* domain is worse: silently wrong rather than
+ * obviously wrong, so nothing ever surfaces it. Failing `next build` is loud,
+ * immediate and one line to fix.
  *
- * The localhost fallback is scoped strictly to non-production so `npm run dev`
- * works on a clean clone.
+ * THE SAFETY VALVE — resolution order, first match wins:
+ *   1. NEXT_PUBLIC_SITE_URL — the explicit, authoritative origin. Always validated.
+ *      On a correctly-configured deploy this is the only branch that runs.
+ *   2. Vercel NON-production builds (VERCEL_ENV of 'preview' or 'development') with
+ *      no explicit origin derive it from the deployment's own VERCEL_URL. A preview
+ *      that canonicalises to its OWN url is self-consistent and harmless — previews
+ *      are noindex and never compete with production in Search. This is what lets a
+ *      branch/PR deploy build green without anyone hand-setting the domain.
+ *   3. Local (`NODE_ENV !== 'production'`) falls back to localhost so a clean clone
+ *      runs `npm run dev`.
+ *   4. Everything else — a REAL production deployment (VERCEL_ENV === 'production',
+ *      or a bare `next build`) with no explicit origin — still throws. The core
+ *      guarantee survives untouched: production can never ship a guessed canonical.
+ *
+ * The VERCEL_* fallbacks are server-only (not NEXT_PUBLIC_, so not inlined into
+ * client bundles). That is safe because `SITE` is imported exclusively by Server
+ * Components and server-only modules — `resolveSiteUrl()` never runs in the browser.
+ * If SITE is ever imported by a `'use client'` module, revisit this: the fallback
+ * would read `undefined` client-side. (`NEXT_PUBLIC_SITE_URL`, tier 1, is inlined
+ * and stays correct client-side — only the VERCEL_URL fallback is server-bound.)
  */
 function resolveSiteUrl(): string {
   // Full static member expression — required for Next.js build-time inlining of NEXT_PUBLIC_*.
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicit) {
+    return validateExplicitOrigin(explicit);
+  }
 
-  if (!raw) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error(
-        'NEXT_PUBLIC_SITE_URL is required in production. ' +
-          'Canonical URLs, the sitemap, Open Graph tags and JSON-LD are all derived from it. ' +
-          'See .env.example.',
-      );
+  // Vercel injects VERCEL_ENV / VERCEL_URL at build time (System Environment
+  // Variables, enabled by default). VERCEL_URL is the deployment host with no
+  // protocol, e.g. `indiesoft-git-master-team.vercel.app`; Vercel serves it https.
+  const vercelEnv = process.env.VERCEL_ENV;
+  if (vercelEnv && vercelEnv !== 'production') {
+    const vercelHost = process.env.VERCEL_URL?.trim();
+    if (vercelHost) {
+      return new URL(`https://${vercelHost}`).origin;
     }
+  }
+
+  if (process.env.NODE_ENV !== 'production') {
     return 'http://localhost:3000'; // development only — never a production domain
   }
 
+  throw new Error(
+    'NEXT_PUBLIC_SITE_URL is required for a production deployment. ' +
+      'Canonical URLs, the sitemap, Open Graph tags and JSON-LD are all derived from it. ' +
+      'Vercel Preview builds fall back to VERCEL_URL automatically; only Production requires it. ' +
+      'See .env.example.',
+  );
+}
+
+/**
+ * Validates and normalises an explicitly-configured origin. `.origin` strips any
+ * trailing slash, path, query and hash -> canonical-safe by construction. NOTE: if
+ * the site is ever served from a subpath, this and absoluteUrl() must be revisited
+ * together — .origin would silently drop it.
+ */
+function validateExplicitOrigin(raw: string): string {
   let parsed: URL;
   try {
     parsed = new URL(raw);
@@ -44,9 +84,6 @@ function resolveSiteUrl(): string {
     );
   }
 
-  // .origin strips any trailing slash, path, query and hash -> canonical-safe by
-  // construction. NOTE: if the site is ever served from a subpath, this and
-  // absoluteUrl() must be revisited together — .origin would silently drop it.
   return parsed.origin;
 }
 
