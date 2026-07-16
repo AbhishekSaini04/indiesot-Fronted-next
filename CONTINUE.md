@@ -1,12 +1,11 @@
 # CONTINUE.md
 
-**Phase 4 is complete and committed.** `/products` and all three `/products/[slug]` routes ship,
-statically generated, with SoftwareApplication + BreadcrumbList JSON-LD. Working tree clean, all
-gates pass.
+**Phase 5 is complete and committed.** `/services` ships — one static route, six groups, a zero-JS
+sticky anchor nav. Working tree clean, all gates pass.
 
-**Phase 5 (Services) has not been started.**
+**Phase 6 (Careers) has not been started.**
 
-Delete this file once Phase 5 is committed.
+Delete this file once Phase 6 is committed.
 
 ---
 
@@ -21,135 +20,122 @@ Delete this file once Phase 5 is committed.
 
 | Route | First Load JS |
 | --- | --- |
-| `/` | 107 kB |
-| `/products` · `/products/[slug]` ×3 | 107 kB |
+| `/` · `/products` · `/products/[slug]` ×3 · `/services` | 107 kB |
 | `/dev/kitchen-sink` | 111 kB |
 
-**Client budget: 9 slots, 5 used** — unchanged since Phase 2. Every route in Phases 3–4 ships
+**Client budget: 9 slots, 5 used** — unchanged since Phase 2. Every route in Phases 3–5 ships
 **zero route-specific client JS**.
 
-**Read PROGRESS.md § "Phase 4 — Products"** for the seven deviations and the verification record.
+**Read PROGRESS.md § "Phase 5 — Services"** for the nine deviations and the verification record.
 
 ---
 
-## The one thing to decide before launch
+## Next — Phase 6, Careers
 
-**Every product page renders 3 of PDG's 11 sections: Hero (with the code-built preview) · CTA,
-plus Breadcrumb and JSON-LD.** That is honest and it may not be *enough*. PDG's Final Principle
-is "Every product page should feel like a polished SaaS website" — three sections probably does
-not, and **the right call may be to hold these three routes back from launch until content
-arrives**, rather than ship thin pages. That is an owner decision, not an engineering one; the
-routes work either way.
+`IMPLEMENTATION_ORDER.md` Phase 6. Read only: `IMPLEMENTATION_PLAN.md` §11.6 (the `/careers` tree,
+line ~1524), §12.6 (`careers/` inventory), `PART5` (Careers, Career Detail), `PART3`. Grep for the
+section; the plan is ~500 KB.
 
-The eight missing sections are not a bug and not an oversight. `content/products.ts` carries the
-complete `TODO(owner)` ledger, field by field, with the PDG section each one blocks:
-
-```
-TODO(owner): description   PDG §2 · PART11: ≤120 words before features
-TODO(owner): overview      PDG §2
-TODO(owner): features      PDG §4 · each must answer what/why/who
-TODO(owner): stack         PDG §7 · a reason per item
-TODO(owner): roadmap       PDG §9 · Now/Next/Future, no dates unless confirmed
-TODO(owner): faqs          PDG §10
-```
-
-Plus PDG §3 Key Benefits, §6 Technical Architecture, §8 Use Cases — not even typed, because
-adding three more empty optionals would be shape without substance.
-
-**Where this lives, per PART9 §Repository Principles:** *"This repository… is NOT the codebase for
-Dairy360, Print360 or Nexora. Each product lives in its own repository."* Those repos are not
-present here or beside this one. The unblock is **access**, not authorship.
-
-**When content arrives, populate all three products together.** §15.3's real objection to optional
-fields was "some products render this section and some don't". Today all three lack the same
-fields, so the pages are consistent. Filling one product's `roadmap` and not the others' is the
-day that stops being true — do it deliberately or not at all.
-
-**A false lead, so nobody chases it twice:** `PostgreSQL`/`Prisma` appear in PART13 and
-INTEGRATION.md — both describe a *future backend for this website* — and in a blog title whose
-premise §14.3.10 already flags as unconfirmed. Neither is a claim about any product's stack.
-
----
-
-## Next — Phase 5, Services
-
-`IMPLEMENTATION_ORDER.md` Phase 5. Read only: `IMPLEMENTATION_PLAN.md` §11.5 (the `/services`
-tree), §12.4 (`marketing/` inventory), §14.3.5–6 (the six groups + Industries),
-`PART5` (Services Page), `PART3`. Grep for the section; the plan is ~500 KB.
-
-**It is one route.** PART5: *"Services Page — One page only. Anchor navigation. Editorial
-layout."* Six groups + an Industries section at the bottom.
+**Two routes:** `/careers` and `/careers/[slug]`, plus a mock application form.
 
 Already decided, so you do not re-litigate:
 
-- **Zero client JS.** `AnchorNav` is plain `<a href="#id">` + `scroll-margin-top` +
-  `scroll-behavior: smooth`. **There is no scroll-spy and no active-section indicator** — neither
-  PART5 nor FIGMA asks for one (§13.3, §24.4). PART4's "Active link" is the *navbar's*, and it is
-  pathname-based.
-- **The six anchor ids already ship on the homepage** — `product-engineering`, `web`, `mobile`,
-  `desktop`, `cloud-devops`, `ai`. `serviceSummaries` in `content/services.ts` has `id`, `name`,
-  `overview` and `capabilities` for all six, PART5 verbatim where it matters.
-- **`AlternatingSections` is built** and is what the homepage already uses for these.
+- **`id="internships"` on `/careers` is load-bearing** — it is the homepage Careers CTA's target.
+  **Phase 6 must uncomment `'/careers#internships'` in `LIVE_TARGETS` (`content/cta.ts`) once the
+  anchor id exists.** Until then the "Internships" button renders as nothing. That mechanism exists
+  precisely because a missing anchor fails *silently*; do not uncomment it before the id ships.
+- **`JobCard` is ONE component**, not Job + Internship — `Career.type: 'job' | 'internship'`
+  (§12.6, PART4: *"Never create page-specific cards if composition works"*).
+- **PART4's "Hiring Process Timeline", "Benefits Grid" and "Application Form" justify no new
+  files** — they are `marketing/timeline.tsx`, `marketing/feature-grid.tsx` and
+  `forms/apply-form.tsx`. `Timeline` is already built and used on `/`; `/careers` is its second use
+  and `/careers/[slug]` its third.
+- **`careers.ts` is `[]` and that is a legitimate shippable state** (OQ-7). `JobList` takes a
+  **required** `emptyState`; `EmptyState` is already built. Zero roles → `/careers/[slug]`
+  generates zero static paths and `JobPosting` JSON-LD never renders — **the route must still
+  build**. Do not invent openings: a fabricated JobPosting is an honesty violation *and*, as
+  structured data, a search-engine one.
 
-**What blocks it**, and it is the same shape as Phase 4's blocker:
-
-- `ServiceGroup` additionally requires **`deliverables`** (PART5 names the section, supplies no
-  content) and **`technologies`** (a checkable claim about IndieSoft's stack — §14.3.10 says the
-  stack is unconfirmed). `serviceGroups` is `[]` for that reason.
-- **`industries` is `[]`.** PART5 says "Industries section at bottom" and no document names one.
-  Dairy and K–12 are *inferable* from the products, but "industries we serve" is a claim about the
-  client base.
-
-Under the same owner ruling as Phase 4 — **mark unknowns `TODO(owner)` and proceed** — Phase 5 is
-buildable now: split or relax `ServiceGroup` exactly as `Product` was, populate from
-`serviceSummaries`, and let the Deliverables/Technologies/Industries sections render only when
-their content exists.
+**What is new in Phase 6, and it is the first of its kind:** `ApplyForm` is a **Client Component** —
+the first route-specific client JS since Phase 2. It comes out of the 9-slot budget (5 used). PART5:
+*"Mock application form"*; §11.6 wires it to `careerRepository.apply()`, which already exists.
 
 ---
 
 ## Things that will bite you
 
-- **Count elements, not strings.** Next serialises the entire tree into the RSC flight payload, so
-  **any raw string appears twice in the HTML**. A "renders once" assertion on a caption fails on
-  every page. `(html.match(/<figure/g) ?? []).length` is a preview count; `Illustrative preview`
-  is not.
-- **My own audit assertions go stale.** Two inverted this phase: `verify-shell` asserted "no
-  ld+json on the shell", which was *correct for Phase 2* and became the wrong test the moment
-  Phase 4 emitted Organization. When behaviour changes deliberately, change the check with it —
-  a green suite testing last phase's contract is worse than no suite.
-- **The gates are green on wrong output. Four phases running.** `w-64` compiled to nothing;
-  literal U+2028s; `aria-haspopup` silently dropped; two `<main>` landmarks on `/` since Phase 2.
-  **After building anything, serve it and parse the HTML.**
-- **TypeScript does not type-check hyphenated JSX attributes.** `<X aria-expanded={y} />` against
-  a props interface that never declared it compiles, lints, builds — and silently drops it.
-  Declare `aria-*`/`data-*` props you intend to forward.
-- **`cn()` rejects `ReactNode &&` chains** — `item.media && 'class'` can yield `0n`. Use
-  `Boolean(...)`.
+- **Tailwind v4 scans raw source text, COMMENTS INCLUDED.** A comment in `alternating-sections.tsx`
+  arguing against *"reaching for `scroll-mt-[136px]`"* **compiled `.scroll-mt-[136px]` into the
+  production stylesheet**. Prose creates utilities. Do not name an arbitrary utility in a comment
+  to illustrate why not to use one — describe it instead.
+- **The spacing sweep below has two blind spots.** It matches `scroll-mt-32` but **not
+  `scroll-mt-[136px]`** — bracketed arbitrary values, the exact escape hatch the closed scale
+  exists to close, are invisible to it. It also cannot tell code from comments (its `w-64` hit is
+  inside a comment saying `w-64` would not compile). **An arbitrary value compiles regardless of
+  the scale**; an off-scale bare number fails loudly by rendering nothing. The silent one is worse.
 - **The closed spacing scale fails SILENTLY.** `0 1 2 3 4 5 6 8 10 12 16 20 24 28 32`; 44px is
   `--touch-target-min`, named as `h-(--touch-target-min)`. Sweep after adding a component:
   ```bash
   ALLOWED=" 0 1 2 3 4 5 6 8 10 12 16 20 24 28 32 "
   grep -rhoE '\b(p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|w|h|size|min-w|min-h|max-w|max-h|top|right|bottom|left|inset|scroll-mt)-[0-9]+\b' src/components src/app \
     | sort -u | while read -r u; do n="${u##*-}"; case "$ALLOWED" in *" $n "*) ;; *) echo "OFF-SCALE: $u";; esac; done
+  # ...and the part the sweep misses:
+  grep -rn 'scroll-mt-\[\|w-\[\|h-\[\|p-\[\|gap-\[' src/components src/app
   ```
+- **Grep the COMPILED CSS with fixed strings, not patterns.** Tailwind escapes `md:` as a literal
+  backslash (`.md\:h-12{…}`), so `grep "\.md\\:h-12"` returns nothing on a utility that is
+  present. Seven false negatives in one run this phase. Use `grep -F '.md\:h-12{'`.
+- **Count elements, not strings.** Next serialises the tree into the RSC flight payload, so **any
+  raw string appears twice in the HTML**. `(html.match(/<figure/g) ?? []).length` is a count;
+  `Illustrative preview` is not.
+- **The gates are green on wrong output. Five phases running.** `w-64` compiled to nothing;
+  literal U+2028s; `aria-haspopup` silently dropped; two `<main>` landmarks on `/`; a comment that
+  emitted CSS. **After building anything, parse the emitted HTML and the compiled CSS.**
+- **My own audit assertions go stale.** `verify-shell` asserted "no ld+json on the shell", correct
+  for Phase 2 and wrong the moment Phase 4 emitted Organization. When behaviour changes
+  deliberately, change the check with it.
+- **`/services`' sticky stack is coupled arithmetic.** `Navbar` `h-20` (80px) + `AnchorNav`
+  `md:h-12` (48px, border-box) = 128px = `md:scroll-mt-32`, the **last step on the scale**. Change
+  either height and every anchor lands under the nav, with no gate to catch it. Both files say so.
+- **TypeScript does not type-check hyphenated JSX attributes.** `<X aria-expanded={y} />` against a
+  props interface that never declared it compiles, lints, builds — and silently drops it.
+- **`cn()` rejects `ReactNode &&` chains** — `item.media && 'class'` can yield `0n`. Use
+  `Boolean(...)`.
 - **Never stack a weight/tracking utility on a `text-*` step** — it already sets family, size,
   weight and letter-spacing; a second `font-weight` is decided by CSS source order (no
-  tailwind-merge, ADR-003).
+  tailwind-merge, ADR-003). **The same rule kills `cn`-appending a conflicting `[--var:…]`.**
 - **A Server Component cannot pass a function to a DOM handler.** `Button`, `IconButton`,
   `ErrorState` are Server-**safe**, not Server.
 - **`<h1>` is banned inside `components/` (A-3) — except `Hero`**, which renders once per route.
-  The constraint is a placement rule: **no route may render two Heroes.** `EmptyState`/
-  `ErrorState` take `level`, defaulting to 2.
+  The constraint is a placement rule: **no route may render two Heroes.**
 - **Never `hover:shadow-md` on a card** (ADR-008). **Never set focus styles on a component** —
-  globals.css §5 owns `:focus-visible`.
-- **No raw hex (F9), no hardcoded domain (F8). F9 does not police CSS files** — derive from a
-  token via `color-mix`, as the drawer backdrop does. `https://schema.org` is the one exemption,
-  in `constants/schema.ts`.
-- **U+2028/U+2029 must stay escape sequences** in `utils/serialize-json-ld.ts` — a literal passes
-  every gate and breaks the first time a formatter tidies the file. Byte-scan **after** formatting.
+  globals.css §5 owns `:focus-visible`. **A horizontal scroll container clips that ring** —
+  `overflow-x: auto` computes `overflow-y` to `auto`. It is why `/services`' nav wraps rather than
+  scrolls.
+- **No raw hex (F9), no hardcoded domain (F8). F9 does not police CSS files.**
+  `https://schema.org` is the one exemption, in `constants/schema.ts`.
+- **U+2028/U+2029 must stay escape sequences** in `utils/serialize-json-ld.ts`. Byte-scan **after**
+  formatting.
 - **Every new `ui/` primitive goes in the kitchen sink** (22 sections). `marketing/` compositions
-  are exercised by the real routes instead.
+  are exercised by the real routes instead — which is why `AnchorNav` has no specimen.
 - `npm run build` needs `NEXT_PUBLIC_SITE_URL`.
+
+---
+
+## A live defect, found in Phase 5, deliberately NOT fixed
+
+**Phase 4's loading skeletons render at zero height.** `h-64` and `w-40` are off the closed scale,
+so they emit **no CSS at all** — verified against the stylesheet, not inferred.
+
+| File | Utility | Effect |
+| --- | --- | --- |
+| `app/products/loading.tsx:29` | `h-64` | three skeleton cards, **zero height** |
+| `app/products/[slug]/loading.tsx:14,16` | `w-40`, `h-64` | no width; preview block **zero height** |
+
+It does not block Phase 5, so it was left alone under *"do not modify previous phases"*. Impact is
+low today — §10.3's comment says these rarely paint while the routes are static — but **they are
+the first thing to paint the day the repositories move behind an API**, which is the exact scenario
+they were written for. Two lines. Someone should own it.
 
 ---
 
@@ -158,8 +144,12 @@ their content exists.
 Nothing has been looked at. **A-16 is why this is not optional: Lighthouse scores ≥95 with a
 completely broken focus trap.**
 
-**Phase 4:** do the product pages read as finished or unfinished? Print360's `device`-frame
-preview at `size="large"` in the hero column. Rich Results Test (blocked on OQ-4).
+**Phase 5:** the sticky stack at 768–1024px — click all six anchors and confirm the heading clears
+the nav; **the `md` boundary at exactly 768px**, where a wrapping label grows the nav past 48px and
+breaks every offset; the wrap-to-static nav at 320px; the focus ring on a stuck nav link;
+`prefers-reduced-motion` on an anchor click (A-14's vestibular trigger fires on this route).
+**Phase 4:** do the product pages read as finished or unfinished? Print360's `device`-frame preview
+at `size="large"`. Rich Results Test (blocked on OQ-4).
 **Phase 3:** do the ecosystem connectors land on the node edges — **especially at 320px**, where a
 wrapping product name breaks the row equality the geometry depends on? Does the hero entrance run
 at all (`both` fill mode holds `opacity: 0` until it does)? The alternating flip; the sticky
@@ -176,22 +166,30 @@ hydration warnings.
 
 ## Known-incomplete, by design
 
-- **Product pages render 3 of 11 sections** — see above. Not a bug; a content gap with a ledger.
+- **Product pages render 3 of PDG's 11 sections.** Not a bug; a content gap with a ledger in
+  `content/products.ts`. **The unblock is OQ-6 — access, not authorship.** PART9: *"This
+  repository… is NOT the codebase for Dairy360, Print360 or Nexora."* When content arrives,
+  **populate all three together** (§15.3).
+- **`/services` renders 2 of PART5's 5 per-category fields** — Overview and Capabilities.
+  `deliverables`, `technologies` and the per-category `cta` are `TODO(owner)` in
+  `content/services.ts`; `serviceGroups` is `[]` for that reason. **Populate all six groups
+  together**, same rule.
+- **Industries is absent.** §14.3.6: *"No document names a single industry."* Dairy and K–12 are
+  inferable from the products, but "industries we serve" is a claim about the **client base**.
+  `industries` is `[]`. Not wired even conditionally — `FeatureGrid` needs an `icon` per entry and
+  `Industry` has none, so the mapping is not exact (unlike Phase 4's `overview → Prose`).
 - **Case Studies is missing from the homepage.** PART5 mandates exactly two, each with an
-  **Outcome**; §14.3.8: an outcome "is not writeable under any circumstance" — it is a metric and
-  PART5 says "No fake metrics". **[OWNER INPUT REQUIRED] ×2.**
-- **`serviceGroups` and `industries` are `[]`** — Phase 5's blocker, above.
-- **`Organization` omits `logo`, `sameAs`, `contactPoint`** (OQ-9, OQ-5). Omitted, never invented;
-  `sameAs` is never emitted empty because that claims no presence anywhere.
+  **Outcome**; §14.3.8: an outcome *"is not writeable under any circumstance"* — it is a metric and
+  PART5 says *"No fake metrics"*. **[OWNER INPUT REQUIRED] ×2.**
+- **`Organization` omits `logo`, `sameAs`, `contactPoint`** (OQ-9, OQ-5). `sameAs` is never emitted
+  empty — that claims no presence anywhere.
 - **`operatingSystem` omitted for Dairy360 and Nexora** — "Web" is inference, not fact (§18.5).
 - **The footer renders `© 2026 IndieSoft`** — the publication year alone, true without
-  `foundedYear`. Set `SITE.foundedYear` to widen it to a range. `TODO(owner)` markers at both
-  config points.
+  `foundedYear`. Set `SITE.foundedYear` to widen it to a range.
 - **The logo is a text wordmark** (OQ-9). **No `global-error.tsx`.** **`use-reveal` is not built.**
-- **The navbar links to `/services`, `/careers`, `/blog`, `/about`, `/contact`** — scheduled
-  routes that 404 loudly into `not-found.tsx` until their phase lands. Phase 12 validates links.
-- **The "Internships" CTA does not render** — its `/careers#internships` anchor lands in Phase 6,
-  which must uncomment it in `content/cta.ts`.
+- **The navbar links to `/careers`, `/blog`, `/about`, `/contact`** — scheduled routes that 404
+  loudly into `not-found.tsx` until their phase lands. Phase 12 validates links.
+- **The "Internships" CTA does not render** — Phase 6, above.
 
 ---
 
@@ -207,14 +205,14 @@ copyright (`© 2026 IndieSoft` until configured).
 - **OQ-6 — access to the three product repositories**, or their READMEs/architecture docs pasted
   across. Unblocks 8 of 11 sections on three routes. The largest item on this list.
 - **Two case-study outcomes.** Unblocks the homepage's Case Studies section.
-- **Service `technologies` + `deliverables`, and Industries.** Phase 5 can ship without them under
-  the TODO(owner) ruling, but thinner.
+- **OQ-7 — are there real open roles?** Phase 6 ships either way; `[]` renders the empty state.
+- **Service `deliverables` + `technologies` + a per-category CTA destination, and Industries.**
+  `/services` shipped without them; it is thinner for it.
 - **OQ-4 — the production domain.** Blocks the Rich Results Test and all of Phase 9. Ten seconds.
 - **OQ-5** — legal entity, founded year, address, email. Blocks `/contact` (Phase 7).
 - **OQ-9** — logo assets and social handles. Blocks the real logo, the footer social row, and
   `Organization.logo`/`sameAs`.
-- **Confirm `operatingSystem` for Dairy360 and Nexora** — one word each, adds a property to their
-  SoftwareApplication schema.
+- **Confirm `operatingSystem` for Dairy360 and Nexora** — one word each.
 
 ---
 

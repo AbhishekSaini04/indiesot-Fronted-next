@@ -38,6 +38,19 @@ export interface AlternatingItem {
 }
 
 /**
+ * PART5 (Services Page): "Anchor navigation." FIGMA: "Sticky anchor navigation."
+ *
+ * `id` and `label` rather than `href`: the component owns the `#` and the caller
+ * cannot accidentally pass a cross-page URL to an in-page nav. It is also the shape
+ * `AlternatingItem` already has half of — `/services` maps one array into both, so
+ * the nav and the sections it jumps to cannot disagree about an id.
+ */
+export interface AnchorItem {
+  readonly id: string;
+  readonly label: string;
+}
+
+/**
  * PART4 (Timeline): "Sequential process. Accessible ordered list."
  *
  * No `step` number field: the position IS the number, and an `<ol>` supplies it.

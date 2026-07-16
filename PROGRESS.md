@@ -769,6 +769,172 @@ shipped software, which no type makes safe.
 
 ---
 
+## Phase 5 — Services ✅
+
+`/services`, one static route. PART5: *"One page only. Anchor navigation. Editorial layout."* Six
+groups + a zero-JS sticky anchor nav. **Renders 2 of PART5's 5 per-category fields** — Overview and
+Capabilities. Typical Deliverables, Technologies and the per-category CTA need content that exists
+in no document; each is a `TODO(owner)` in `content/services.ts`. **Industries is absent.**
+
+### Gates
+
+| Gate | Result |
+| --- | --- |
+| `npm run build` | ✅ exit 0 — `/services` prerendered ○ Static |
+| `npm run lint` | ✅ exit 0 |
+| `npx tsc --noEmit` | ✅ exit 0 |
+| `npx prettier --check .` | ✅ clean |
+
+| Route | Size | First Load JS |
+| --- | --- | --- |
+| `/services` | 815 B | 107 kB |
+
+**Client budget: 9 slots, 5 used — unchanged.** `/services` ships **zero route-specific client
+JS**, which is the whole point of the AnchorNav ruling: the nav is `<a href="#id">`, the stickiness
+is `position: sticky`, the smooth scroll is `scroll-behavior` from globals.css §5, and §9 disables
+it under `prefers-reduced-motion`. Every part is CSS.
+
+### The arithmetic §11.5 got wrong, and it would have shipped
+
+§11.5: *"`scroll-margin-top` on each `<section id>` clears the sticky header."* **It accounts for
+the header and not for the AnchorNav** — which §11.5 itself makes sticky in the same paragraph. A
+jump link would have landed every heading underneath the nav that sent you there.
+
+The fix is arithmetic, and the two numbers are now coupled in code and named in both files:
+
+| | | |
+| --- | --- | --- |
+| `Navbar` | `h-20` | 80px |
+| `AnchorNav` | `md:h-12`, sticky at `md:top-20` | 48px (border-box — the border is *inside*) |
+| **sticky stack** | | **128px** |
+| the six `<article id>` | `md:scroll-mt-32` | **128px** ✅ exact |
+
+`scroll-mt-32` is the **last step on the closed spacing scale**, so there is no slack: change
+`md:h-12` and the anchors break with no gate to catch it. Verified against the emitted CSS, not
+assumed — `--spacing-20: 5rem`, `--spacing-12: 3rem`, `--spacing-32: 8rem`.
+
+### Deviations from the plan, and why
+
+1. **`AlternatingSections` gained `anchorOffset`** (`'header'` | `'header-and-nav'`) — the fix
+   above. A closed union over a `Record`, like `Section`'s backgrounds; it is not a spacing knob.
+   Defaults to `'header'`, so **every existing call site is byte-identical**.
+2. **`AlternatingSections` gained `headingLevel`** (`2 | 3`, default `3`). §11.5 specifies
+   `Heading level={2}` per group; the component hardcoded `<h3>`. On `/services` the six groups
+   ARE the top-level sections under the hero's `<h1>`, so `h3` would skip a level (PART4:
+   *"Maintain heading hierarchy"*). **It moves the tag, never the size** — `text-h2` either way,
+   the same decoupling `Heading`'s `as` prop exists for. The homepage still renders `<h3>`.
+3. **Mobile recomposes rather than shrinks.** Below `md` the nav is **not sticky** and the items
+   **wrap**; above it, sticky and one row. Six labels wrap to three rows at 320px, and a 132px bar
+   pinned over a 568px viewport is a quarter of the screen. PART3: *"Never simply shrink desktop
+   layouts. Recompose layouts where needed."* This is why `anchorOffset` resolves to
+   `scroll-mt-20` below `md` — nothing extra is sticky there.
+   **The one-row-with-`overflow-x-auto` alternative was rejected on focus, not taste:** a
+   horizontal scroll container computes `overflow-y` to `auto`, clipping the 2px-offset focus ring
+   globals.css §5 owns — on a nav whose entire purpose is keyboard-reachable jump links.
+4. **`serviceBlocks` and `serviceAnchors` now live in `content/services.ts`; `app/page.tsx` imports
+   the first instead of mapping inline.** *This edits Phase 3, and deliberately.* Phase 5 is the
+   moment the second call site appears, and the alternative was a second copy of the same six-line
+   adapter — the drift §12.8 exists to prevent, where `/` and `/services` start describing the same
+   service differently. It is the shape `content/cta.ts` already uses. **Rendered output is
+   identical**, verified: the homepage still emits six `<article>`s with `scroll-mt-20` and nine
+   `<h3>`s. `serviceAnchors` is derived from the same array the sections render, so the nav's ids
+   cannot drift from their targets — a link that silently scrolls nowhere is invisible to every gate.
+5. **Industries is not wired even conditionally — a deliberate departure from Phase 4's
+   `overview` precedent.** That field was wired-but-empty because *the mapping was exact* and
+   `Prose` existed. Here it is not: §11.5 sends Industries to `FeatureGrid`, which requires a
+   `FeatureItem` per entry, which requires an **`icon` that `Industry` does not have**. Wiring it
+   means choosing an icon per industry — inventing the presentation of content that does not exist,
+   to exercise a path nobody can test. §14.3.6: *"No document names a single industry."*
+6. **No per-group Deliverables / Technologies / CTA sections** (§11.5 lists all three).
+   `TODO(owner)`; `TechnologyList` remains unbuilt, the same call as Phase 4 §5. The page closes
+   with the shared `contactCta` band — PART5 gives each category a CTA and names no destination for
+   one, and PART4 says *"No page-specific copy"*.
+7. **No `ServiceRepository`, and this is not a deviation** — worth recording because it looks like
+   one. `types/repositories.ts` declares four repositories (Product, Career, Blog, Contact); the
+   plan names no fifth. The repositories are the seam for *entity collections that will come from
+   an API*. Service copy is marketing content, and `/` already imports `serviceSummaries` from
+   `content/` directly, as it does `principles`, `processSteps` and `cta`. `/services` follows the
+   established pattern rather than inventing a seam PART13 never asked for.
+8. **No `loading.tsx`** — unlike `/products`. That boundary exists on the product routes because
+   they `await` a repository. `/services` awaits nothing, so there is no async boundary to suspend
+   and a skeleton would be unreachable code. It lands if services ever move behind the seam.
+9. **No JSON-LD.** §11.5's tree emits none. `Service` needs an `areaServed`, which is
+   [OWNER INPUT REQUIRED] for the same reason `industries` is empty. Organization ships from the
+   root layout on this route as on every other. Phase 9 audits the set.
+
+### Verifications performed
+
+All against the **emitted HTML and the compiled CSS**, never the source.
+
+- **1 `<main>`, 1 `<h1>`, 0 `<h3>`** — `headingLevel={2}` took effect; the outline is h1 → h2 with
+  no skip.
+- **Six `<a href="#…">` match six `<article id="…">` exactly.** Diffed, not eyeballed; the only
+  extra fragment on the page is the skip link's `#main`.
+- **All 23 capabilities render**, per group: 4 · 4 · 4 · 3 · 4 · 4 — PART5's counts exactly.
+- **`Cloud &amp; DevOps` escaped correctly** in both the `<h2>` and the `<meta name="description">`.
+  §11.5 calls `/services` *"the route where the serialization bug bites"* — **it does not bite
+  here**, and the reason is in the page header: that ruling governs `JSON.stringify` inside a
+  `<script type="application/ld+json">`, and this route emits no JSON-LD. React escapes the meta
+  attribute.
+- **Every utility compiled**, checked by fixed-string match against the stylesheet:
+  `md:h-12`, `md:top-20`, `md:sticky`, `md:flex-nowrap`, `md:scroll-mt-32`, `scroll-mt-20/32`,
+  `h-(--touch-target-min)`. **The first attempt at this check produced seven false negatives** —
+  Tailwind escapes the `md:` colon as a literal backslash, and the grep pattern did not. A
+  "❌ MISSING" that is really a quoting bug is exactly how a real one gets waved through.
+- **1 `ld+json` script element** (Organization). The *string* appears twice — RSC flight payload.
+  **Count elements, not strings**, per Phase 4's note.
+- **No duplicate ids. Preflight resets `ul` markers** (`menu,ol,ul{list-style:none}`), so the nav
+  needs no `list-none` — matching Phase 2's `NavLinks`.
+- **Byte-scan for literal U+2028/U+2029 across `src/`: none.** Run after Prettier.
+- **Regression:** the homepage is unchanged by deviation 4 — six `<article>`s, `scroll-mt-20`,
+  nine `<h3>`s, one `<h1>`.
+
+### Two findings the sweep did not catch, and one it cannot
+
+1. **My own comment compiled into the stylesheet.** The first draft of `anchorOffset`'s doc block
+   argued against *"reaching for `scroll-mt-[136px]`"* — and **Tailwind v4 scans raw source text,
+   comments included**, so the prose emitted a real `.scroll-mt-[136px]{scroll-margin-top:136px}`
+   rule into the production CSS. The comment created the escape hatch it forbade. Caught by parsing
+   the CSS; fixed; the file now carries a warning not to illustrate the point that way again.
+   **An arbitrary value compiles regardless of the closed scale** — that is what makes this class of
+   mistake silent, and why it is worse than an off-scale `w-64`, which at least fails loudly by
+   rendering nothing.
+2. **The CONTINUE.md sweep has two blind spots.** Its regex matches `scroll-mt-32` but not
+   `scroll-mt-[136px]` — **bracketed arbitrary values, the exact thing the closed scale exists to
+   prevent, are invisible to it**. It also cannot tell code from comments: its `w-64` hit is inside
+   a `card-specimens.tsx` comment that says `w-64` would not compile. Both are recorded in
+   CONTINUE.md with the wider pattern.
+
+### A live defect in Phase 4, found and NOT fixed
+
+**`h-64` and `w-40` emit no CSS at all.** The scale is closed, so `--spacing-64` and
+`--spacing-40` do not exist and the utilities are dropped silently — verified: no rule of any form
+for either appears in the stylesheet. Two files use them:
+
+| File | Utility | Effect |
+| --- | --- | --- |
+| `app/products/loading.tsx:29` | `h-64` | the three skeleton cards have **zero height** |
+| `app/products/[slug]/loading.tsx:14,16` | `w-40`, `h-64` | the bar has no width; the preview block has **zero height** |
+
+**It does not block Phase 5 and was left alone under "do not modify previous phases".** Impact is
+low — §10.3's own comment says these boundaries rarely paint while the routes are static — but they
+are the first thing to paint the day the repositories move behind an API, which is precisely what
+they were written for. **This is the `w-64` failure CONTINUE.md already warns about, still live.**
+Two lines to fix; someone should own it.
+
+### Browser verification still outstanding — NOT claimed
+
+| Check | Why |
+| --- | --- |
+| **The sticky stack at `md`, 768–1024px** | The 80 + 48 = 128px arithmetic is verified in the CSS and unverified in a viewport. Click each of the six links and confirm the heading clears the nav. |
+| **The `md` boundary itself (768px)** | Six labels on one row must fit 720px of container. Calculated to ≈557px; if a label wraps at exactly 768px the nav grows past 48px and every anchor lands short. |
+| **The wrap-to-static nav at 320px** | Three rows, not sticky. Confirm it does not dominate the viewport and that the tap targets stay 44px. |
+| **Focus ring on the nav links while stuck** | The ring is 2px at 2px offset on a 44px link in a 48px bar. No overflow container clips it *by construction*; unconfirmed by eye. |
+| **`prefers-reduced-motion` on an anchor click** | globals.css §9 sets `scroll-behavior: auto`. A-14 calls smooth-scroll a documented vestibular trigger — this is the route where it fires. |
+| **Does two sections per group read as "editorial"?** | PART5 asks for an editorial layout. Overview + capabilities, six times, with no media column is honest — whether it reads as finished is a judgement only a person can make. Same question the product pages carry. |
+
+---
+
 ## Open owner questions
 
 Every one of these is a fact no document in the 27-document set contains. None can be

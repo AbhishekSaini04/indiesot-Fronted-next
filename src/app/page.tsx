@@ -17,11 +17,10 @@ import { careersCta, contactCta } from '@/content/cta';
 import { ecosystemCaption, ecosystemNodes, ecosystemRoot, hero } from '@/content/hero';
 import { processSteps } from '@/content/process';
 import { allProductsCta, productSummaries } from '@/content/products';
-import { serviceSummaries } from '@/content/services';
+import { serviceBlocks } from '@/content/services';
 import { ROUTES } from '@/constants/routes';
 import { buildMetadata } from '@/lib/metadata';
 import { SITE } from '@/lib/site';
-import type { AlternatingItem } from '@/types/marketing';
 
 /**
  * NO `title`. The root layout declares `title.default`, and `template` applies to
@@ -33,22 +32,6 @@ export const metadata: Metadata = buildMetadata({
   description: SITE.description,
   path: ROUTES.home,
 });
-
-/**
- * The six service groups as alternating blocks. PART3: "Alternating content
- * blocks"; FIGMA: "6 service groups in alternating split layouts."
- *
- * `capabilities` become the bullets — PART5 supplies them verbatim. No `media`: the
- * homepage's services section is editorial, and a code-built visual per service group
- * is `/services`' job in Phase 5. An empty media column would be a hole, not a split
- * (see alternating-sections.tsx).
- */
-const serviceBlocks: readonly AlternatingItem[] = serviceSummaries.map((group) => ({
-  id: group.id,
-  title: group.name,
-  body: group.overview,
-  bullets: group.capabilities,
-}));
 
 /**
  * `/` — PART5's Homepage Blueprint, in its order.

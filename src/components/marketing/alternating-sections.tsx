@@ -1,10 +1,51 @@
+import type { ElementType } from 'react';
+
 import { Eyebrow } from '@/components/ui/eyebrow';
 import { FeatureList } from '@/components/ui/feature-list';
 import type { AlternatingItem } from '@/types/marketing';
 import { cn } from '@/utils/cn';
 
+/**
+ * WHICH STICKY THINGS AN ANCHOR JUMP HAS TO CLEAR. Not a spacing knob — the two
+ * values are the two sticky stacks that exist on this site, and both are arithmetic:
+ *
+ * - `header` — the 80px `Navbar` (`h-20`) alone. Every route but `/services`.
+ * - `header-and-nav` — `/services`, where a 48px `AnchorNav` sticks under the header
+ *   at `md:` and up. 80 + 48 = 128px = `scroll-mt-32`. Below `md` that nav is static
+ *   (see anchor-nav.tsx), so there is nothing extra to clear and the offset drops
+ *   back to the header's 80px.
+ *
+ * `scroll-mt-32` is the LAST step on the closed spacing scale. If a third sticky bar
+ * ever appears, this map cannot express it and that is the correct outcome — it
+ * forces the conversation rather than an arbitrary scroll-margin value.
+ *
+ * DO NOT WRITE AN ARBITRARY UTILITY INTO THIS COMMENT to illustrate the point. The
+ * first draft of this block named one as the thing not to reach for, and Tailwind
+ * v4 scans raw source text — comments included — so the prose COMPILED it into the
+ * production stylesheet. An arbitrary value emits regardless of the closed scale,
+ * so the escape hatch this paragraph argues against became real, unused, shipped,
+ * and invisible to the sweep in CONTINUE.md, whose regex only matches bare numbers.
+ */
+export type AnchorOffset = 'header' | 'header-and-nav';
+
+const ANCHOR_OFFSET_STYLES: Record<AnchorOffset, string> = {
+  header: 'scroll-mt-20',
+  'header-and-nav': 'scroll-mt-20 md:scroll-mt-32',
+};
+
 export interface AlternatingSectionsProps {
   readonly items: readonly AlternatingItem[];
+  /**
+   * The item title's SEMANTIC level. Visually every title is the h2 step either way —
+   * this changes the tag, not the size, so it cannot be used to make a heading bigger.
+   *
+   * Defaults to 3, which is what the homepage needs: its blocks sit under a section
+   * `<h2>`. `/services` passes 2, because there the six groups ARE the page's
+   * top-level sections under the hero's `<h1>` and 3 would skip a level (PART4:
+   * "Maintain heading hierarchy"). §11.5 specifies `Heading level={2}` per group.
+   */
+  readonly headingLevel?: 2 | 3;
+  readonly anchorOffset?: AnchorOffset;
   readonly className?: string;
 }
 
@@ -32,18 +73,27 @@ export interface AlternatingSectionsProps {
  * the property that makes `order` safe here and dangerous when it reorders
  * interactive content.
  *
- * `id` on each `<article>` is the anchor target the Phase 5 `/services` AnchorNav
- * jumps to; `scroll-mt-20` clears the sticky header (globals.css §5 does this for
+ * `id` on each `<article>` is the anchor target the `/services` AnchorNav jumps to;
+ * `anchorOffset` clears whatever is sticky above it (globals.css §5 does this for
  * `:target`, and this makes it work for a same-page anchor too).
  */
-export function AlternatingSections({ items, className }: AlternatingSectionsProps) {
+export function AlternatingSections({
+  items,
+  headingLevel = 3,
+  anchorOffset = 'header',
+  className,
+}: AlternatingSectionsProps) {
+  // `h2` | `h3`. Assigned to a Capitalized binding because JSX reads a lowercase tag
+  // as a literal DOM element, not as a variable.
+  const HeadingTag: ElementType = `h${headingLevel}`;
+
   return (
     <div className={cn('flex flex-col gap-16 md:gap-24', className)}>
       {items.map((item, index) => {
         const mediaFirst = index % 2 === 1;
 
         return (
-          <article key={item.id} id={item.id} className="scroll-mt-20">
+          <article key={item.id} id={item.id} className={ANCHOR_OFFSET_STYLES[anchorOffset]}>
             {/* Two columns ONLY when there is a second thing to put in one. Applying
                 `lg:grid-cols-2` unconditionally would leave a half-width empty
                 column beside every text-only block — a hole, not a split. */}
@@ -58,7 +108,11 @@ export function AlternatingSections({ items, className }: AlternatingSectionsPro
             >
               <div className={cn(mediaFirst && 'lg:order-2')}>
                 {item.eyebrow ? <Eyebrow className="mb-3">{item.eyebrow}</Eyebrow> : null}
-                <h3 className="text-h2 text-ink">{item.title}</h3>
+                {/* `text-h2` regardless of the tag: PART3's ten-step scale is the
+                    only sanctioned source of a font size, and Heading's `as` prop
+                    exists for exactly this decoupling. The level moves the outline;
+                    it must not move the design. */}
+                <HeadingTag className="text-h2 text-ink">{item.title}</HeadingTag>
                 <p className="mt-4 text-body text-ink-muted">{item.body}</p>
                 {item.bullets && item.bullets.length > 0 ? (
                   <FeatureList items={item.bullets} variant="checklist" className="mt-6" />
