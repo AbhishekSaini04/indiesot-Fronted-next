@@ -1,8 +1,14 @@
 import { SCHEMA_CONTEXT } from '@/constants/schema';
 import { SITE } from '@/lib/site';
 import { absoluteUrl } from '@/lib/url';
+import type { BlogPost } from '@/types/blog';
 import type { FAQ } from '@/types/faq';
-import type { FAQPageSchema, OrganizationSchema, SoftwareApplicationSchema } from '@/types/json-ld';
+import type {
+  BlogPostingSchema,
+  FAQPageSchema,
+  OrganizationSchema,
+  SoftwareApplicationSchema,
+} from '@/types/json-ld';
 import type { Product } from '@/types/product';
 
 /**
@@ -131,5 +137,55 @@ export function buildFaqPageSchema(faqs: readonly FAQ[], id: string): FAQPageSch
       name: faq.question,
       acceptedAnswer: { '@type': 'Answer', text: faq.answer },
     })),
+  };
+}
+
+/**
+ * PART5 §Blog; PART6. Emitted per article on `/blog/[slug]`.
+ *
+ * ═══ `author` POINTS AT THE ORGANIZATION, NOT A PERSON ═════════════════════════
+ *
+ * `types/json-ld.ts` types it as a `SchemaRef` with the reason on the field:
+ * "→ Organization. **Avoids inventing a person.**" Schema.org permits an
+ * organisation as an author, and §14.4.2 lists "Blog author identity (name + role)"
+ * as an owner fact — so a `Person` here would be a machine-readable claim that a
+ * named human wrote something.
+ *
+ * NOTE THE ASYMMETRY, because it looks like a bug and is not: the VISIBLE byline
+ * (`PostMeta`) renders `post.author.name` and `.role`, which are required fields on
+ * `BlogPost` and therefore owner-supplied before a post can exist at all. The schema
+ * still refs the Organization. Both are honest: the page attributes the article to
+ * the person who wrote it, and the structured data attributes it to the company that
+ * published it. The schema is the conservative half.
+ *
+ * `image` IS REQUIRED BY THE TYPE and resolves to `SITE.ogImage` — `/opengraph-image`,
+ * **which does not ship until Phase 9**. A post landing before then would emit an
+ * image URL that 404s. That is not a reason to invent an image field on `BlogPost`;
+ * it is a reason Phase 9 and the first article must not be separated. Recorded in
+ * PROGRESS.md.
+ *
+ * `dateModified` is omitted rather than defaulted to `datePublished`. They mean
+ * different things, and claiming an article was modified the day it was published —
+ * when nobody has touched it — is a small, machine-readable, pointless untruth.
+ */
+export function buildBlogPostingSchema(post: BlogPost): BlogPostingSchema {
+  const url = absoluteUrl(`/blog/${post.slug}`);
+
+  return {
+    '@context': SCHEMA_CONTEXT,
+    '@type': 'BlogPosting',
+    '@id': `${url}#post`,
+    // The type caps this at ≤110 chars because Google truncates. The three launch
+    // titles are all well inside it; a future one that is not should be shortened
+    // here rather than silently cut by the SERP.
+    headline: post.title,
+    description: post.description,
+    datePublished: post.publishedAt,
+    ...(post.updatedAt !== undefined ? { dateModified: post.updatedAt } : {}),
+    author: { '@id': ORGANIZATION_ID },
+    publisher: { '@id': ORGANIZATION_ID },
+    image: absoluteUrl(SITE.ogImage),
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    articleSection: post.category,
   };
 }

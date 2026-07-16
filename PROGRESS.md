@@ -1295,6 +1295,140 @@ Against the emitted HTML and compiled CSS, never the source.
 
 ---
 
+## Phase 8 — Blog ✅
+
+`/blog` and `/blog/[slug]`, `PostCard`/`PostMeta`/`RelatedPosts`, and `BlogPosting` JSON-LD.
+**`posts` is `[]`**, so `/blog` renders its empty state and `/blog/[slug]` generates zero pages.
+**Not one of PART5's three launch articles was written**, and that is the honest output — three
+independent blockers stand, any one of which is sufficient.
+
+### Gates
+
+| Gate | Result |
+| --- | --- |
+| `npm run build` | ✅ exit 0 — `/blog` static; `[slug]` prerenders 0 pages |
+| `npm run lint` | ✅ exit 0 |
+| `npx tsc --noEmit` | ✅ exit 0 |
+| `npx prettier --check .` | ✅ clean |
+
+| Route | Size | First Load JS |
+| --- | --- | --- |
+| `/blog` | 831 B | 107 kB |
+| `/blog/[slug]` | 1.27 kB | 107 kB |
+
+**Client budget: 9 slots, 8 used.** `ScrollProgress` is the eighth — built in Phase 1 and, until
+now, with **no call site anywhere**. It costs so little that `/blog/[slug]` still rounds to 107 kB:
+a hook, a rAF read and a `transform`. `/blog` ships zero route-specific client JS.
+
+### Why no article was written
+
+| # | Title | Blocked by |
+| --- | --- | --- |
+| 1 | Building a Multi-Tenant Dairy ERP | **OQ-6** — needs owner technical detail |
+| 2 | Offline-first Thermal Printing in React Native | **OQ-6** — same |
+| 3 | Why We Chose PostgreSQL + Prisma | **Its premise may be false** |
+
+Plus one that blocks all three: **author identity and publish dates are [OWNER INPUT REQUIRED]**
+(§14.4.2). `BlogPost` requires `author` (name + role) and `publishedAt`, so a post **cannot be
+constructed**. An invented byline is a claim that a named human wrote something; an invented date
+is machine-readable and lands in `datePublished`.
+
+**Articles 1 and 2 need MATERIAL.** §14.4.1 scopes them as *"Needs owner technical detail as input,
+but the writing is ours"* — the same OQ-6 access gap as the product pages. PART5 demands *"400–600
+words. Honest. Technical. **No AI filler.**"* **A 500-word technical article about a system nobody
+here can read IS AI filler** — that is the definition of the thing PART5 bans, not a near miss.
+Multi-tenancy has a dozen plausible implementations; picking one and describing it convincingly is
+fabrication with citations.
+
+**Article 3 needs PERMISSION, and that is a different kind of blocked.** §14.3.10: *"the title
+asserts a real decision by real people. The only corroboration anywhere is PART13, which is a
+blueprint for a **future** backend that does not exist in v1."* No amount of owner-supplied detail
+fixes it if the answer is "we do not use Prisma" — **the article is then retitled or replaced, a
+content decision rather than a writing task.** `content/posts.ts` carries the full ledger and
+re-records the false lead: `PostgreSQL`/`Prisma` in PART13 and INTEGRATION.md describe **this
+website's** future backend, not any product's stack.
+
+### Deviations from the plan, and why
+
+1. **The body stays `string`; `PostBlock` is not built. THE PLAN CONTRADICTS ITSELF HERE.** §11.8's
+   tree says the body is *"`readonly PostBlock[]`, not a string"* and §12.7 repeats it — but
+   **`PostBlock` is defined nowhere**: not in §15, not in the type inventory, not in the codebase.
+   §15's own `BlogPost` says `readonly body: string`, and that is what Phase 0 shipped.
+   Left standing deliberately: **the right representation cannot be chosen without a real article.**
+   A 400–600 word technical piece may want headings, code blocks and figures — or four paragraphs.
+   Inventing a block union to serve content that does not exist is a type, a renderer and a switch
+   with zero call sites. `Prose`'s selectors are already descendant (`[&_p]`, not `[&>p]`) precisely
+   so a future block renderer that wraps content in `<figure>`/`<section>` keeps working — §12.7
+   anticipated it. **Whoever writes the first article resolves this, with the article in front of
+   them.**
+2. **No category filter, and its route shape is genuinely unresolved.** §11.8 draws
+   *"`/blog?category=…` **or** `/blog/category/[slug]` (route shape per §4)"* — and §4 does not
+   resolve it; nor does the route table. It cannot be settled by picking one:
+   `/blog/category/foo` matches `DynamicRoute`'s `` `/blog/${string}` `` and **collides with
+   `/blog/[slug]`**, and `?category=` reads `searchParams`, opting the route out of static
+   rendering. With zero posts there are zero categories, so it renders nothing under either shape.
+   **It lands with the posts**, when the collision can be judged against real slugs.
+3. **`RelatedPosts` returns `null` when empty and takes no `emptyState` — the opposite of
+   `JobList`.** The two look like the same problem and are not. Zero open roles is **information**:
+   a candidate came to find out. Zero related posts is **not**: nobody arrives at an article wanting
+   to know what resembles it, and "No related posts" answers a question they never asked while
+   implying the archive is thin.
+4. **`/blog/[slug]` does not use `Hero`.** Hero's `primaryCta` is **required**, and an article has
+   none — its opening is a title, a byline and text. Routing it through Hero would mean inventing a
+   call to action for a piece of writing. The `<h1>` is still the page's.
+5. **No table of contents** (§12.12: *"a placeholder is a placeholder"*). The headings are not
+   structured data until the body is — the TOC and deviation 1 are the same decision.
+6. **`BlogPosting.author` refs the Organization while the visible byline names the person.** This
+   looks like a bug and is the point: `types/json-ld.ts` types it as a ref "to avoid inventing a
+   person". The page attributes the article to whoever wrote it; the structured data attributes it
+   to the company that published it. The schema is the conservative half.
+7. **`dateModified` is omitted rather than defaulted to `datePublished`.** They mean different
+   things, and claiming an article was modified the day it was published — when nobody touched it —
+   is a small, machine-readable, pointless untruth. Verified on both fixtures.
+
+### Verifications performed
+
+`/blog/[slug]` renders **zero pages**, so nothing about it is provable from the shipped build. It
+was exercised under **two temporary fixture posts** — added, built, parsed, **removed before
+commit**; the real content was restored from a copy taken beforehand. Same method as Phase 6.
+
+**Shipping state:**
+
+- `/blog`: **1 `<main>`, 1 `<h1>`**, empty state rendering. **No `BlogPosting` emitted** with zero
+  posts — verified by grep, since the absence is the claim.
+- `[slug]` emits **no HTML files at all**.
+- Off-scale sweep **CLEAN** (held from Phase 7). Bracketed-arbitrary: none. Email literals: none.
+  Hardcoded domains: none.
+
+**Under the fixtures:**
+
+- **1 `<main>`, 1 `<h1>`, one `<article id="post">`**, three `ld+json` (BlogPosting +
+  BreadcrumbList + Organization).
+- **`BlogPosting` is complete and correct**: `@id`, headline, description, `datePublished`,
+  `author`→Organization, `publisher`→Organization, image, `mainEntityOfPage`, `articleSection`.
+  **No `Person` in any schema on the page** — the property the ref exists to guarantee.
+- **`dateModified` present on the fixture WITH `updatedAt`, absent on the one without.** The
+  conditional works and does not default.
+- **`<time dateTime="2026-07-16">` agrees with the schema's `datePublished`** — same fact, two
+  renderings, neither reformatted. Rendered "July 16, 2026" from an explicit locale and UTC.
+- **`ScrollProgress` renders** — its first call site since Phase 1.
+- **`RelatedPosts` resolved the authored `relatedSlugs`** through `getRelated(slug, 3)`.
+- **The featured post is NOT duplicated in the grid below it.**
+- **One grep false negative worth recording:** `<time dateTime>` searched as lowercase `datetime`
+  returned zero on markup that was correct — React emits the camelCase attribute and HTML parses it
+  case-insensitively. Same class as Phase 5's `md\:` escaping. **A zero from a grep is a claim about
+  the grep until proven otherwise.**
+
+### Browser verification still outstanding — NOT claimed
+
+| Check | Why |
+| --- | --- |
+| **`ScrollProgress` while scrolling** | Its first call site ever. `transform: scaleX()` with no transition, driven by rAF — confirm it tracks rather than smears, and that it does not repaint on the compositor's behalf. |
+| **`/blog` empty state** | The route a visitor reaches from the navbar. Does "No posts yet" read as honest restraint or as an unfinished site? |
+| **The reading measure at `narrow`** | 42rem ≈ 70ch. Unverifiable without a real article. |
+
+---
+
 ## Open owner questions
 
 Every one of these is a fact no document in the 27-document set contains. None can be
