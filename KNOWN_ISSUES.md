@@ -1,12 +1,16 @@
 # KNOWN_ISSUES.md
 
-**IndieSoft website — open issues at the Phase 10 release-candidate audit, 2026-07-16.**
-Companion to `RELEASE_CHECKLIST.md`.
+**IndieSoft website — open issues.** Phase 10 release-candidate audit (2026-07-16), updated by the
+**final visual/UX audit (2026-07-16)** — the first pass to *render and look at* every route.
+Companion to `RELEASE_CHECKLIST.md` and `VISUAL_REVIEW.md`.
 
-**Only real issues.** Nothing here is speculative, and nothing that was fixed during the audit is
-listed as open — those are in PROGRESS.md § "Phase 10". Deliberate omissions (`serviceGroups: []`,
-absent Case Studies, no `JobPosting`) are **not issues**: they are content gaps with ledgers, and
-they appear here only where they change what a visitor or a crawler experiences.
+**Only real issues.** Nothing here is speculative, and nothing that was fixed is listed as open —
+fixes are in PROGRESS.md. Deliberate omissions (`serviceGroups: []`, absent Case Studies, no
+`JobPosting`) are **not issues**: they are content gaps with ledgers, listed only where they change
+what a visitor or crawler experiences.
+
+**Visual-audit findings carry a `-V` id** (e.g. M-V1) and cross-reference `VISUAL_REVIEW.md`. Where a
+visual finding restates an existing one, both ids are given.
 
 | Severity | Meaning |
 | --- | --- |
@@ -16,7 +20,8 @@ they appear here only where they change what a visitor or a crawler experiences.
 | **Low** | Correct today, will bite later |
 | **Cosmetic** | Untidy; no functional impact |
 
-**Open: 2 Critical · 4 High · 4 Medium · 3 Low · 2 Cosmetic.**
+**Open: 2 Critical · 4 High · 6 Medium · 4 Low · 2 Cosmetic.**
+**Closed by the visual audit: 1** (H-V3, the AlternatingSections empty-column layout).
 
 ---
 
@@ -148,6 +153,42 @@ recorded), but the failure mode is **unverified**.
 - **Fix:** none until submissions reach a human — **then revisit `<form action>` first.**
 - **Verify:** `RELEASE_CHECKLIST.md` §4 item 4.
 
+### M-V1 — No-visual heroes leave ~40% dead space on the right (6 routes)
+
+`/products`, `/services`, `/careers`, `/about`, `/contact`, `/blog` pin the hero to a `max-w-narrow`
+column on the **left**, leaving the right ~40% of the most valuable above-the-fold space empty. The
+homepage hero (with its ecosystem visual) is balanced; these look comparatively unfinished on load.
+
+- **Impact:** weaker first impression on every content route.
+- **Not changed — deliberate.** `hero.tsx` documents the choice ("a half-empty grid is not a split,
+  it is a gap") and left-aligned heroes are a valid premium pattern. Reversing it site-wide is a
+  visual-identity change needing design sign-off, and centering would misalign against the
+  left-aligned breadcrumbs on `/products` and the detail routes.
+- **Fix (owner/design call):** center the no-visual hero (reconcile breadcrumbs) **or** give these
+  heroes a light code-built visual. See `VISUAL_REVIEW.md` M-V1.
+
+### M-V2 — Homepage featured product cards: a void and an orphan
+
+The shorter featured card (Print360) stretches to match the taller (Dairy360), opening a ~150px
+empty gap before its CTA; and three products in a 2-column grid orphans the third (Nexora) alone.
+
+- **Impact:** the void reads as a rendering bug; the orphan unbalances the centerpiece.
+- **Not changed — trade-off.** The `mt-auto` + `items-stretch` that causes the void is a documented
+  choice to **align CTAs** across the row; removing it misaligns them. A 3-up featured layout is a
+  redesign. See `VISUAL_REVIEW.md` M-V2.
+- **Fix (consider):** a shared min-height on the three dashboard previews shrinks the void (validate
+  per product, as it touches preview specs).
+
+### M-V3 — The `/services` sticky anchor nav has low prominence
+
+The six-item anchor nav is a thin row of muted text with a hairline border — it reads as a caption,
+not navigation, and is the only wayfinding on a long single page.
+
+- **Impact:** users may miss the in-page navigation.
+- **Not changed:** resting-state prominence is a subjective styling call better made with the
+  anchor-scroll seen live. The "no scroll-spy / no active indicator" part is deliberate (zero-JS).
+- **Fix:** a subtle resting/hover/`:target` treatment, no JS added. See `VISUAL_REVIEW.md` M-V3.
+
 ---
 
 ## LOW
@@ -177,6 +218,22 @@ Retained because it is **PART6's own value**. The sitemap omits `/legal/*` becau
 exist (OQ-8), not because the number is wrong.
 
 - **Fix:** it becomes live the day the legal routes ship. Leave it.
+
+### L-V1 — Ecosystem connector lines are plain
+
+The hero visualization's branch connectors are thin flat lines — the least-refined part of an
+otherwise standout element.
+
+- **Impact:** marginal; the element still reads well. **Fix:** optional subtle gradient/heavier
+  spine stroke (~1h). Not changed — it works and is on-brand.
+
+### L-V2 — AlternatingSections still has far-right whitespace after the H-V3 fix
+
+The capability checklists are short (3–4 items), so the far-right ~20% stays empty even in the new
+two-column layout.
+
+- **Impact:** marginal — now reads as intentional spacing, not emptiness. **Fix:** lands with the
+  per-service `deliverables`/`technologies` content (OQ), which that column is designed to hold.
 
 ---
 
@@ -213,3 +270,9 @@ Recorded here so they are not re-reported. Detail in PROGRESS.md § "Phase 10".
 | `/products` heading order skipped **h1 → h3** | High | Phase 4 |
 | `/dev/kitchen-sink` emitted **three `<h1>`** | Medium | Phase 1 |
 | `SITEMAP_PRIORITY` was dead while `sitemap.ts` hardcoded the same PART6 numbers inline — two sources of truth | Medium | Phase 9 |
+
+## Closed by the final visual audit
+
+| Was | Severity | Live since |
+| --- | --- | --- |
+| **H-V3** — `AlternatingSections` with no media stacked six blocks left with the **right ~45% of the viewport empty** on `/`, `/services` and `/about`. Fixed by moving the existing capability checklist into a right-hand column (presentational; no content invented). | **High** | Phase 3 |

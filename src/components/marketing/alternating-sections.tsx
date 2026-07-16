@@ -91,36 +91,53 @@ export function AlternatingSections({
     <div className={cn('flex flex-col gap-16 md:gap-24', className)}>
       {items.map((item, index) => {
         const mediaFirst = index % 2 === 1;
+        const hasBullets = Boolean(item.bullets && item.bullets.length > 0);
+
+        // THE RIGHT COLUMN. A media visual when there is one; otherwise the
+        // capability checklist, which fills the space a text-only block would
+        // otherwise leave empty on the right at `lg`. The original objection this
+        // component carried — "lg:grid-cols-2 unconditionally leaves a half-width
+        // empty column, a hole not a split" — was about an EMPTY column; the
+        // checklist is content, so it is a split, not a hole. A block with neither
+        // media nor bullets stays a single column. (Phase 10 UI polish: the
+        // text-only path previously stacked all six service blocks left with the
+        // right half empty on `/`, `/services` and `/about`.)
+        const aside = item.media ?? (hasBullets ? item.bullets : null);
+        const split = Boolean(aside);
+
+        // The media case keeps its documented left/right ALTERNATION (the rhythm the
+        // component is named for). The checklist-aside case does NOT alternate: the
+        // headings stay left-aligned so a six-group list scans cleanly, and the
+        // checklist always sits on the right. Reading order is unaffected either way
+        // — the DOM is always heading → body → aside.
+        const flip = Boolean(item.media) && mediaFirst;
 
         return (
           <article key={item.id} id={item.id} className={ANCHOR_OFFSET_STYLES[anchorOffset]}>
-            {/* Two columns ONLY when there is a second thing to put in one. Applying
-                `lg:grid-cols-2` unconditionally would leave a half-width empty
-                column beside every text-only block — a hole, not a split. */}
-            {/* `Boolean(...)`, not `item.media && ...`: ReactNode includes bigint,
-                so the bare `&&` can yield `0n`, which `cn`'s deliberately narrow
-                ClassValue rejects. The narrow signature doing its job. */}
-            <div
-              className={cn(
-                'grid items-center gap-8',
-                Boolean(item.media) && 'lg:grid-cols-2 lg:gap-16',
-              )}
-            >
-              <div className={cn(mediaFirst && 'lg:order-2')}>
+            {/* `Boolean(...)`, not `aside && ...`: ReactNode includes bigint, so the
+                bare `&&` can yield `0n`, which `cn`'s deliberately narrow ClassValue
+                rejects. The narrow signature doing its job. */}
+            <div className={cn('grid items-center gap-8', split && 'lg:grid-cols-2 lg:gap-16')}>
+              <div className={cn(flip && 'lg:order-2')}>
                 {item.eyebrow ? <Eyebrow className="mb-3">{item.eyebrow}</Eyebrow> : null}
                 {/* `text-h2` regardless of the tag: PART3's ten-step scale is the
                     only sanctioned source of a font size, and Heading's `as` prop
                     exists for exactly this decoupling. The level moves the outline;
                     it must not move the design. */}
                 <HeadingTag className="text-h2 text-ink">{item.title}</HeadingTag>
-                <p className="mt-4 text-body text-ink-muted">{item.body}</p>
-                {item.bullets && item.bullets.length > 0 ? (
-                  <FeatureList items={item.bullets} variant="checklist" className="mt-6" />
+                <p className="mt-4 max-w-narrow text-body text-ink-muted">{item.body}</p>
+                {/* When media IS the aside, the checklist stays under the body in the
+                    text column (its original place). When the checklist is itself the
+                    aside, it is not repeated here. */}
+                {item.media && hasBullets ? (
+                  <FeatureList items={item.bullets ?? []} variant="checklist" className="mt-6" />
                 ) : null}
               </div>
 
-              {item.media ? (
-                <div className={cn(mediaFirst && 'lg:order-1')}>{item.media}</div>
+              {aside ? (
+                <div className={cn(flip && 'lg:order-1')}>
+                  {item.media ?? <FeatureList items={item.bullets ?? []} variant="checklist" />}
+                </div>
               ) : null}
             </div>
           </article>

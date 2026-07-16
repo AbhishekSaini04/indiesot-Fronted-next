@@ -1712,6 +1712,75 @@ issues before continuing"*, and the issues a browser will surface have not been 
 
 ---
 
+## Final visual / UX audit ✅
+
+The first pass to **render and look at** every route — headless Chrome at 1440px desktop, the
+kitchen sink's simultaneous light/dark panes, and numeric WCAG contrast from the tokens. Every prior
+phase verified by parsing HTML/CSS; **this is the first time anyone saw the pixels.** Deliverable:
+`VISUAL_REVIEW.md`, plus the finding updates in `KNOWN_ISSUES.md`.
+
+### Gates
+
+| Gate | Result |
+| --- | --- |
+| `npm run build` | ✅ exit 0 — 19 static pages + 5 artifacts |
+| `npm run lint` | ✅ exit 0, zero warnings |
+| `npx tsc --noEmit` | ✅ exit 0 |
+
+**Client budget: 9 slots, 8 used — unchanged.** No component added.
+
+### Verdict
+
+**It reads as a premium software company** — clears the freelancer-portfolio / agency-template /
+Bootstrap bar comfortably, and sits in the Linear/Clerk tier on hero, dark-mode craft, type and
+component discipline. **The code-built dashboard previews are a genuine signature strength.**
+**Contrast is AA across both themes, verified numerically** (the only sub-3:1 value is the
+explicitly decorative border, WCAG-exempt). Where it falls short is **emptiness, not craft** —
+owner-blocked content on the product and blog routes, and one layout pattern that left half the
+viewport empty (fixed).
+
+### The one fix — H-V3, the only implementable Critical/High
+
+**`AlternatingSections` with no media stacked six blocks hard-left with the right ~45% of the
+viewport empty**, on `/` (services), all of `/services`, and `/about` (how we build) — the least
+premium pattern on the site, and a large share of the homepage. The component was built to
+"alternate" a media side; with media owner-blocked it never split, so it stacked.
+
+The blocks already carried a **capability checklist that stacked under the body**. Moved it into a
+right-hand column → a genuine two-column split (description left, capabilities right). **Fills the
+space with existing content — nothing invented** — and breaks the monotony. The original code
+objected only to an *empty* right column ("a hole, not a split"); a checklist is content, so it is a
+split. Presentational only: the media path, reading order and DOM order are unchanged. **Verified
+rendered on all three surfaces.** ~15 lines, one file.
+
+### Everything else — documented, not changed, and why
+
+The other Critical/High findings are **not implementable without inventing content or reversing a
+documented design decision**, so they are documented in `VISUAL_REVIEW.md` and left for the owner:
+
+- **C-1 — `/contact` looks fully functional and goes nowhere.** The polish makes it *worse*: a
+  complete-looking form that persists nothing (mock, OQ-5) with no fallback address. The one surface
+  that actively misleads; the true launch blocker.
+- **H-V1 / H-V2 — product detail pages (3 of 11 sections) and `/blog` (empty) render as unfinished.**
+  Content-blocked (OQ-6); cannot invent product facts or articles.
+- **M-V1 — no-visual heroes leave ~40% dead space** on 6 routes. **Deliberate and documented** in
+  `hero.tsx` ("a half-empty grid is not a split, it is a gap"); reversing it is a visual-identity
+  change needing sign-off, and would misalign against the left-aligned breadcrumbs. Left alone.
+- **M-V2 — homepage featured cards: a void + an orphan.** The void comes from the documented
+  `mt-auto`/`items-stretch` CTA-alignment choice; fixing it misaligns the CTAs. Left alone.
+- **M-V3 — `/services` anchor nav low prominence;** L-V1 plain ecosystem connectors; L-V2 residual
+  far-right whitespace (lands with service content). All documented.
+
+**Discipline held: the audit tooling lied twice more, and neither became a finding.** A 390px
+screenshot showed the *desktop* navbar inside a 390px frame (headless `--window-size` doesn't
+emulate a phone) — so **no mobile finding is claimed as eyes-on**, and mobile QA stays a browser task
+(C-2). And a post-build capture came back completely unstyled — a FOUC artifact from grabbing the
+dev server mid-recompile after `npm run build` clobbered its CSS chunk (the dev-vs-build cache
+collision from the runtime-recovery task), not a regression. Re-captured clean. **No browser
+verification is claimed anywhere in this review.**
+
+---
+
 ## Open owner questions
 
 Every one of these is a fact no document in the 27-document set contains. None can be
