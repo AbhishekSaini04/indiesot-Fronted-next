@@ -22,7 +22,7 @@ console errors. Then update this file. Then commit using Conventional Commits.
 | 0 — Project Bootstrap | ✅ Complete | 2026-07-15 |
 | 1 — Design System | ✅ Complete | 2026-07-16 |
 | 2 — Application Shell | ✅ Complete | 2026-07-16 |
-| 3 — Homepage | ⬜ Not started | |
+| 3 — Homepage | ✅ Complete (8 of 9 sections; Case Studies blocked) | 2026-07-16 |
 | 4 — Products | ⬜ Blocked (OQ-6) | |
 | 5 — Services | ⬜ Not started | |
 | 6 — Careers | ⬜ Blocked (OQ-7) | |
@@ -491,6 +491,145 @@ Carried forward and added to. See CONTINUE.md.
 | **Body scroll lock** while the drawer is open | Needs a real scroll on a real touch device. |
 | Navigation at 320 / 375 / 768 / 1024 / 1280 / 1536 | Phase 2's stated exit criterion. Cannot be judged from markup. |
 | Zero console errors / hydration warnings | React logs mismatches to the browser console only. |
+
+---
+
+## Phase 3 — Homepage ✅
+
+Eight of PART5's nine sections. **Case Studies is absent and blocked** — see below; it is the
+one section no amount of engineering unblocks.
+
+### Gates
+
+| Gate | Result |
+| --- | --- |
+| `npm run build` | ✅ exit 0 |
+| `npm run lint` | ✅ exit 0 |
+| `npm run typecheck` | ✅ exit 0 |
+| `npx prettier --check .` | ✅ clean |
+
+### First Load JS
+
+| Route | Size | First Load JS |
+| --- | --- | --- |
+| `/` | 815 B | **107 kB** (was 103 kB) |
+| `/dev/kitchen-sink` | 1.78 kB | 111 kB |
+
+**`/` gained an entire homepage for 4 kB, and none of it is the icons.** Verified rather than
+assumed: 68 inline `<svg>`s are server-rendered into the HTML, and grepping every client chunk
+for `Factory`/`Printer`/`GraduationCap`/`Boxes`/`ShieldCheck` returns nothing. The 4 kB is
+`next/link`'s router chunks for a page that now carries many links. The client budget is
+untouched — still **5 of 9**, and `/` ships **zero route-specific client JavaScript** (§13.5).
+
+### The type split — the finding that unblocked this phase
+
+**§15.3 and §11.2 disagree, and the disagreement is load-bearing.** §15.3 makes every `Product`
+field required and justifies the strictness on the grounds that *"Phase 4 is deferred rather than
+stubbed"* — but §11.2 puts **ProductCard ×3 on the homepage in Phase 3**, and §14.3.4 supplies
+every field a *card* needs (slug, status, summary, highlights and cta.label all verbatim). The
+homepage was blocked not by missing content but by a type that could not express *"enough for a
+card, not yet enough for a page"*.
+
+Resolved by splitting rather than weakening:
+
+- **`ProductSummary`** — slug, name, status, summary, highlights, `dashboard`, cta, icon.
+  Populated for all three products. Consumed by `ProductCard`, `ProductGrid`.
+- **`Product extends ProductSummary`** — description, overview, features, stack, roadmap, faqs.
+  **Still `[]`.** Every one is OQ-6, every one is product-page content, and a half-populated
+  product page remains unrepresentable — which was §15.3's entire purpose.
+- Same split for **`ServiceGroupSummary`** / **`ServiceGroup`**: `technologies` is a checkable
+  claim about IndieSoft's stack, and §14.3.10 establishes the stack is unconfirmed (the same fact
+  that makes the "Why We Chose PostgreSQL + Prisma" post unwriteable). `deliverables` is unstated
+  by any document. The homepage needs neither.
+
+`dashboard` was added to `ProductSummary` because §15.3's own section table lists it as page
+section 5 and its prose says the field was made required — **but the interface it prints never
+grew it.** The dashboard specs moved from Phase 1's kitchen-sink fixtures to
+`content/products.ts`, which §12.10 names as their real home.
+
+**Known gap handed to Phase 4:** §15.3's table also names `benefits`, `architecture` and
+`useCases` as page sections 3, 6 and 8, and its prose says the OQ-1 compromise that made them
+optional *"is now removed"* — yet the printed interface has none of them. Phase 4 must reconcile
+the table against the interface. Not added now: Phase 3 does not consume them, and inventing a
+shape for content nobody has is the speculative abstraction PART9 forbids.
+
+### Deviations from the plan, and why
+
+1. **Case Studies is not built.** PART5 mandates "Exactly two" with Problem / Solution /
+   Architecture / Technology / **Outcome**. §14.3.8 rules `outcome` *"is not writeable under any
+   circumstance"* — an outcome is a metric and PART5's own Why IndieSoft section says *"No fake
+   metrics."* `CaseStudy` requires it, `caseStudies` is `[]`, and MASTER_PROMPT's escape hatch
+   governs: omit cleanly, document, never leave a placeholder. **[OWNER INPUT REQUIRED] ×2.**
+2. **`LIVE_TARGETS` reinterpreted, and the mechanism's rule rewritten in the file.** Read
+   literally — only routes built *so far* are live — Phase 3 would filter every action off both
+   CTA bands, deleting two mandated sections and leaving a "CTA banner" with no CTA. It is also
+   incoherent with the codebase: Phase 2's navbar links to all six scheduled routes and the
+   hero's own "Explore products" links to `/products`. A rule the navbar and hero ignore but the
+   CTA band obeys is not a rule. The set's own two named cases are the anchor
+   (`/careers#internships` — **fails silently**) and PDG's aspirational CTAs (*"none of which have
+   a v1 destination"*). So: **a target is live when it resolves in v1.** Scheduled routes fail
+   loudly into `not-found.tsx`; the anchor and the never-CTAs do not. The six routes are now
+   live; the anchor stays out until Phase 6 builds it.
+3. **`Hero` renders the `<h1>`** — the one sanctioned exception to A-3's ban on `<h1>` inside
+   `components/`. The rule exists to stop two H1s when a component repeats within a page; Hero
+   renders exactly once per route, at the top, and its title IS the page's H1. The binding
+   constraint becomes a placement rule: **no route may render two Heroes.**
+4. **`TimelineStep` has no `icon`.** PART5 renders the process as "1 Discovery / 2 Planning / …" —
+   the numeral is the marker, so an icon beside it is a second marker for the same thing (PART3:
+   "No decorative icon overload"). Deleted rather than left unused. `FeatureItem` keeps its icon
+   because a principle has no number to carry it.
+5. **The ecosystem's connector paths are derived, not literal.** §12.9 prints six `d` strings for
+   a geometry that assumes specific row heights. Deriving them from the same constants the layout
+   uses (`RAIL_X`, `NODE_X`, `NODE_CENTERS`) is what makes "geometry-locked to the node grid" true
+   rather than aspirational. Seven segments (4 stubs + 3 rails), interleaved so the entrance draws
+   top-down in reading order.
+6. **The ecosystem grid has NO `gap`, deliberately.** `grid-rows-4` with uniform node heights puts
+   the centres at exactly 12.5 / 37.5 / 62.5 / 87.5 — deterministic, no measurement. Add a gap and
+   the centres become `n(h+g) + h/2`, which depends on a ratio no CSS value here knows: the lines
+   would render slightly off every node at every breakpoint. Separation comes from padding
+   **inside** each row. §12.9's anti-mind-map rule 4 (uniform node size) is therefore also
+   load-bearing for the connectors.
+
+### Verifications performed
+
+- **A REAL PHASE 2 BUG FOUND AND FIXED.** `app/page.tsx` still carried the Phase 0 placeholder's
+  own `<main id="main">` while the Phase 2 layout added one too — so **`/` shipped two `<main>`
+  landmarks and two elements with `id="main"` from Phase 2 until now.** A 1.3.1 violation and
+  invalid HTML. Phase 2's audit missed it because the regex matched `<main id="main"
+  tabindex="-1"` specifically, which only the layout's has. Phase 3 replaces the file; the
+  homepage audit now asserts `count(<main>) === 1` and `count(id="main") === 1` rather than
+  matching a variant.
+- **40 assertions against the production server's HTML**, all passing: one `<main>`, one `<h1>`
+  and it is the hero title; all four section ids; the hero eyebrow, supporting paragraph and both
+  CTAs verbatim; PART5's "View all products" terminator.
+- **Ecosystem (§12.9), parsed:** `preserveAspectRatio="none"` + `non-scaling-stroke` present; the
+  SVG is `aria-hidden` with an `sr-only` figcaption carrying the meaning; **no `<text>` anywhere
+  in the SVG** (§12.9 bans it outright); stroke is `var(--line)`, not a literal; exactly 7
+  `.eco-line` segments and 4 `.eco-node`s; the root is not a link.
+- **Products:** three cards, three dashboard previews each with an "Illustrative preview…"
+  caption, statuses rendered as text (never colour alone), and Nexora's CTA is the honest "View
+  roadmap" rather than "Explore Nexora".
+- **The live-target filter works:** "View careers" renders, **"Internships" does not**, and
+  `/careers#internships` appears nowhere in the document.
+- **The entrance is CSS (§22.3):** `.hero-item` present, the H1 text is in the server HTML, and
+  **no inline `opacity: 0` anywhere** — the blank-page failure mode a JS-animated hero ships.
+- **Emitted-CSS audit:** `@keyframes hero-enter`, `.hero-item`, `@keyframes eco-draw`,
+  `.eco-line { transform-box: fill-box }`, `.eco-node`, `max-w-sm`, and the reduced-motion kill
+  all present. Off-scale spacing sweep clean. Phase 1's CSS invariants re-checked — no regression.
+- **No icon leak:** grepped every client chunk for the product/principle icons — zero hits.
+
+### Browser verification still outstanding — NOT claimed as done
+
+New in Phase 3, on top of everything carried from Phases 1–2 (see CONTINUE.md):
+
+| Check | Why it needs a browser |
+| --- | --- |
+| **The ecosystem connectors actually land on the node edges** | The geometry is deterministic *if* the rows are equal — which holds only while the four nodes render at the same height. Longest product name is "Print360"; nothing should wrap. **Unverified at 320px**, where wrapping would break the alignment. |
+| **The hero entrance runs and the H1 is not invisible** | `both` fill mode holds `opacity: 0` until the animation starts. If the keyframes fail to match, the LCP element is blank. The CSS is in the emitted stylesheet; nobody has watched it play. |
+| **The alternating flip reads correctly at `lg`** | `order` is visual-only and DOM order is always text-then-media, so reading order is safe by construction — but whether it *looks* alternating is not checkable from markup. |
+| **`EditorialTwoColumn`'s sticky rail** | `lg:sticky` + `self-start`; a sticky element as tall as its container silently does nothing. |
+| **The Timeline at 7 steps × 4 columns** | Wraps to two rows by design. Whether that reads as a sequence is a judgement call. |
+| **The dark band (Careers CTA)** | `.surface-inverse` re-points every token in the subtree. The primary button inside it carries `--accent-ink-inverse` — the ADR-018 near-black label. Worth looking at once. |
 
 ---
 

@@ -15,6 +15,7 @@ import {
   CheckboxSpecimens,
   FormFieldSpecimens,
 } from '@/app/dev/kitchen-sink/sections/form-field-specimens';
+import { FeatureListSpecimens } from '@/app/dev/kitchen-sink/sections/feature-list-specimens';
 import { FormSpecimens } from '@/app/dev/kitchen-sink/sections/form-specimens';
 import {
   BreadcrumbSpecimens,
@@ -122,6 +123,13 @@ const SECTIONS: readonly SectionEntry[] = [
     description:
       'Correctly invisible. The point is that the text stays in the accessibility tree — display:none would look identical and be broken.',
     Specimens: VisuallyHiddenSpecimens,
+  },
+  {
+    id: 'feature-list',
+    title: 'FeatureList',
+    description:
+      'A real <ul>, so it announces as a list. Every item carries its own icon because list-style:none strips the list role in Safari + VoiceOver.',
+    Specimens: FeatureListSpecimens,
   },
   {
     id: 'prose',

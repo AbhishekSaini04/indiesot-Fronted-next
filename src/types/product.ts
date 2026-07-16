@@ -1,6 +1,7 @@
 import type { PRODUCT_STATUSES } from '@/constants/product-status';
 import type { CallToAction, Icon } from '@/types/common';
 import type { FAQ } from '@/types/faq';
+import type { DashboardPreviewSpec } from '@/types/preview';
 
 /**
  * FROZEN UNION. PART9 (Product Lifecycle), verbatim: "Do not invent additional
@@ -63,8 +64,57 @@ export interface RoadmapPhaseGroup {
 }
 
 /**
- * Field order mirrors PRODUCT_DESIGN_GUIDELINES' page section order, so the
- * interface reads top-to-bottom as the page renders.
+ * WHAT A LISTING NEEDS. Split out in Phase 3, and the split is the point.
+ *
+ * `Product` is deliberately strict — §15.3: "every field above is required… A
+ * product cannot ship a page until it has all eleven sections' worth of material."
+ * That is correct and stays correct. But §15.3 justifies the strictness on the
+ * grounds that "Phase 4 is deferred rather than stubbed", and it does not notice
+ * that §11.2 puts **ProductCard ×3 on the homepage in Phase 3** — a surface whose
+ * every field IS supplied today (§14.3.4: slug, status, summary, highlights and
+ * cta.label are all verbatim; the dashboard spec is §12.10's sanctioned
+ * illustrative sample data).
+ *
+ * So the homepage was blocked not by missing content but by a type that could not
+ * express "enough for a card, not yet enough for a page". This interface is that
+ * distinction. Nothing is weakened: `Product extends ProductSummary` and still
+ * demands all eleven sections, so a half-populated product page remains
+ * unrepresentable — which was the whole purpose.
+ *
+ * Consumers: `ProductCard`, `ProductGrid`, `EcosystemVisualization`. Every one is a
+ * listing. The product PAGE consumes `Product`.
+ */
+export interface ProductSummary {
+  readonly slug: string;
+  readonly name: string;
+  readonly status: ProductStatus;
+  /** CONTENT_DATABASE one-line summary. */
+  readonly summary: string;
+  /** PART5 (Products) — the homepage card, verbatim. */
+  readonly highlights: readonly string[];
+  /**
+   * PART3: "Dashboard previews are handcrafted using HTML/CSS. No screenshots."
+   * §11.2 renders one on every home card. Every figure inside is invented
+   * illustrative sample data (§12.10) and must never be framed as a metric.
+   *
+   * §15.3's table lists `dashboard` as page section 5 and its prose says the field
+   * was made required — but the interface in that section never grew it. Added here.
+   */
+  readonly dashboard: DashboardPreviewSpec;
+  readonly cta: CallToAction;
+  readonly icon: Icon;
+  /** PRODUCT_DESIGN_GUIDELINES (Product Identity) — "may have". */
+  readonly accent?: string;
+}
+
+/**
+ * THE FULL PRODUCT-PAGE RECORD. Field order mirrors PRODUCT_DESIGN_GUIDELINES' page
+ * section order, so the interface reads top-to-bottom as the page renders.
+ *
+ * Every field below is [OWNER INPUT REQUIRED] (OQ-6) and every one is required.
+ * That is why `src/content/products.ts` exports `productSummaries` (populated) and
+ * `products` (empty): the homepage ships, the product pages do not, and the type
+ * system says exactly that rather than a comment hoping someone reads it.
  *
  * `highlights` and `features` are deliberately separate, not redundant: PART5
  * gives flat highlight strings for the homepage card, while PDG demands each
@@ -72,27 +122,23 @@ export interface RoadmapPhaseGroup {
  *
  * `problem` and `solution` are NOT here — they are case-study furniture and live
  * on `CaseStudy`, which is where PART4 puts them.
+ *
+ * KNOWN GAP FOR PHASE 4: §15.3's own section table names `benefits`,
+ * `architecture` and `useCases` as page sections 3, 6 and 8, and its prose says the
+ * OQ-1 compromise that made them optional "is now removed" — but the interface it
+ * prints never grew them. They are not added here because Phase 3 does not consume
+ * them and inventing a shape for content nobody has is the speculative abstraction
+ * PART9 forbids. Phase 4 must reconcile the table against the interface.
  */
-export interface Product {
-  readonly slug: string;
-  readonly name: string;
-  readonly status: ProductStatus;
-  /** CONTENT_DATABASE one-line summary. */
-  readonly summary: string;
+export interface Product extends ProductSummary {
   /** PART11: "Do not exceed 120 words before feature lists." */
   readonly description: string;
-  /** PART5 (Products) — the homepage card. */
-  readonly highlights: readonly string[];
   readonly overview: string;
   readonly features: readonly ProductFeature[];
   readonly stack: readonly TechStack[];
   readonly roadmap: readonly RoadmapPhaseGroup[];
   /** PART5/PART9: an FAQ on every product page. */
   readonly faqs: readonly FAQ[];
-  readonly cta: CallToAction;
-  readonly icon: Icon;
-  /** PRODUCT_DESIGN_GUIDELINES (Product Identity) — "may have". */
-  readonly accent?: string;
 }
 
 /**

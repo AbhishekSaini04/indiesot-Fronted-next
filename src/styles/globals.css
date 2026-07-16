@@ -639,3 +639,89 @@
     opacity: 0;
   }
 }
+
+/* -----------------------------------------------------------------------------
+   11. HOMEPAGE ENTRANCE — Phase 3
+
+   Two one-shot entrance sequences, both CSS, both zero JavaScript.
+   ANIMATION_SYSTEM: "A single entrance sequence on first load", "Avoid autoplay
+   loops", "Never animate purely for decoration."
+   -------------------------------------------------------------------------- */
+
+/* HERO ENTRANCE — §22.3, and it is the keystone of the no-Framer-Motion ruling.
+
+   The <h1> is the LCP element on `/` — there are no raster hero images anywhere on
+   this site, so the LCP element is text on essentially every route. This CSS paints
+   it from the SSR HTML at its final geometry and animates on the compositor before
+   any JavaScript has been parsed. LCP is measured on paint, not on
+   animation-complete, so the entrance costs nothing.
+
+   Contrast the library version, which emits style="opacity:0" into the HTML and
+   NEEDS JavaScript to ever become visible: on a hydration failure, with JS
+   disabled, or for a non-JS crawler, that hero is a blank page. This is not a
+   compromise for a missing dependency — it is strictly better.
+
+   `both` fill mode holds the pre-delay hidden state without a separate initial
+   rule. Under reduced motion the animation is removed entirely, so `both` stops
+   applying and the element renders at its natural state — no opacity:0 can
+   survive. That is the property that makes the reduced-motion branch safe rather
+   than merely polite. */
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-item {
+  animation: hero-enter var(--duration-medium) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 100ms);
+}
+
+/* ECOSYSTEM ENTRANCE — §12.9.
+
+   `scale()` is a TRANSFORM. The obvious way to draw a line is stroke-dashoffset,
+   which is neither opacity nor transform, fails PART7's "Animate Only" rule and
+   DESIGN_QA's "✓ Transform/opacity only", and animates off the compositor. Scaling
+   each axis-aligned segment from its origin yields the same line-draw inside the
+   rule.
+
+   `transform-box: fill-box` is load-bearing and easy to omit: without it the
+   transform-origin of an SVG child resolves against the nearest viewport rather
+   than the element's own box, and every segment scales from the wrong corner. */
+@keyframes eco-draw {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.eco-line {
+  transform-box: fill-box;
+  transform-origin: top left;
+  animation: eco-draw var(--duration-medium) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+.eco-node {
+  animation: hero-enter var(--duration-medium) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+/* The §9 backstop already collapses every duration to 1ms, which is enough. This
+   removes the animations outright so `both` stops applying and nothing can hold a
+   transform: scale(0) — a segment stuck at zero scale is an invisible line, and
+   "invisible" is a worse failure than "not animated". */
+@media (prefers-reduced-motion: reduce) {
+  .hero-item,
+  .eco-line,
+  .eco-node {
+    animation: none;
+  }
+}

@@ -1,37 +1,104 @@
 import { ROUTES } from '@/constants/routes';
+import type { CtaBannerContent } from '@/types/marketing';
 
 /**
- * Routes and anchors that exist in the SHIPPED build.
+ * Targets that resolve in the v1 build.
  *
- * This is a ten-line mechanism that converts a whole class of cross-phase dead
- * links into a reviewable fact. The homepage Careers CTA (Phase 3) specifies an
- * "Internships" button whose only legal target is `/careers#internships` — an
- * anchor that does not exist until Phase 6. Shipped naively, Phase 3 ships a button
- * that scrolls nowhere.
+ * WHAT THIS SET IS FOR, restated in Phase 3 because the original phrasing ("exist in
+ * the SHIPPED build" + "uncommented as each route ships") reads two ways and one of
+ * them is untenable.
  *
- * `CtaBanner` filters its actions through this set and renders nothing for a target
- * that is not live. The alternative — remembering to add the button in Phase 6 — is
- * how dead links ship.
+ * Read literally — only routes built *so far* are live — Phase 3 would filter every
+ * action off both homepage CTA bands, because `/careers` and `/contact` land in
+ * Phases 6 and 7. That deletes two sections PART5 mandates and leaves a "CTA banner"
+ * with no CTA. It is also incoherent with what the codebase already does: Phase 2's
+ * navbar links to all six scheduled routes, and the hero's own "Explore products"
+ * button links to `/products`. A rule that the navbar and the hero ignore but the
+ * CTA band obeys is not a rule.
  *
- * The same set governs the footer Legal column and PRODUCT_DESIGN_GUIDELINES'
- * aspirational "Request a demo" / "Join the waitlist" / "Explore documentation"
- * CTAs, none of which have a v1 destination.
+ * The mechanism's own two named cases say what it is really for, and neither is a
+ * scheduled route:
  *
- * Phase 6 adds '/careers#internships'. Phase 7 adds the legal routes.
+ * 1. **`/careers#internships`** — the motivating example. An anchor lands on a real
+ *    page and **silently does not scroll** if the id is missing. That is invisible
+ *    in review and invisible to the user, who just thinks the button is broken.
+ * 2. **PDG's aspirational CTAs** — "Request a demo", "Join the waitlist", "Explore
+ *    documentation" — *"none of which have a v1 destination"*. They never resolve.
+ *
+ * So the rule is: **a target is live when it resolves in v1.** A scheduled route
+ * fails LOUDLY today (Phase 2's `not-found.tsx`, which exists and offers a way
+ * back) and resolves before launch. A missing anchor fails silently. A CTA to
+ * nowhere never resolves at all. Only the last two are this set's business.
+ *
+ * `/legal/*` stays out on the second ground, not the first: PART9's escape hatch is
+ * explicit that if the owner supplies no policy text, **the legal routes are omitted
+ * cleanly** — so they may genuinely never exist in v1. That is also why the footer
+ * uses the empty-column mechanism rather than this one.
+ *
+ * Phase 6 adds '/careers#internships' once `<section id="internships">` exists.
+ * Phase 7 adds the legal routes if the text arrives.
  */
 export const LIVE_TARGETS: ReadonlySet<string> = new Set<string>([
   ROUTES.home,
-  // Phase 3 onward — uncommented as each route ships:
-  // ROUTES.products,
-  // ROUTES.services,
-  // ROUTES.careers,
-  // ROUTES.about,
-  // ROUTES.contact,
-  // ROUTES.blog,
-  // '/careers#internships',   <- Phase 6, with the anchor id in place
-  // ROUTES.privacy,           <- Phase 7
-  // ROUTES.terms,             <- Phase 7
+  ROUTES.products,
+  ROUTES.services,
+  ROUTES.careers,
+  ROUTES.about,
+  ROUTES.contact,
+  ROUTES.blog,
+  // '/careers#internships',   <- Phase 6, WITH the anchor id in place. Not before:
+  //                              this is the silent failure the set exists to catch.
+  // ROUTES.privacy,           <- Phase 7, if the policy text arrives at all.
+  // ROUTES.terms,             <- Phase 7, same.
 ]);
 
-/** True when a CTA's target exists in the shipped build. */
+/** True when a CTA's target resolves in v1. */
 export const isLiveTarget = (href: string): boolean => LIVE_TARGETS.has(href);
+
+/**
+ * PART4 (CTA Banner): "Large, reusable. **No page-specific copy**."
+ *
+ * That rule is why these records exist here rather than inline in `app/page.tsx`.
+ * The naive build writes `CareersCta`, `ContactCta` and `ProductCta` components with
+ * the copy baked in; §12.8 names that as one of the duplications the reuse map
+ * exists to prevent — `CtaBanner` is reused across 7+ sites.
+ */
+
+/**
+ * PART5 §Homepage/Careers CTA — the headline is verbatim.
+ *
+ * NOTE THE ONE-WORD DRIFT, flagged rather than resolved: PART5's homepage band says
+ * "…software that matters." while CONTENT_DATABASE's `/careers` page hero says
+ * "…software that lasts." §14.3.11 rules these are two surfaces with two headlines
+ * and both are satisfiable — but they differ by one word, which is a drift risk for
+ * editorial review. If the owner wants one line, the homepage band defers to
+ * CONTENT_DATABASE.
+ *
+ * The "Internships" action is present in the data and **renders as nothing today** —
+ * its target is the anchor that does not exist until Phase 6. That is the mechanism
+ * working: the button appears the moment the anchor does, and nobody has to remember.
+ */
+export const careersCta: CtaBannerContent = {
+  id: 'careers-cta',
+  title: 'Join us in building software that matters.',
+  description:
+    'We are a small engineering team that ships products and maintains them. If that is the work you want to do, we would like to hear from you.',
+  actions: [
+    { label: 'View careers', href: ROUTES.careers, variant: 'primary' },
+    { label: 'Internships', href: '/careers#internships', variant: 'secondary' },
+  ],
+};
+
+/**
+ * PART5 §Homepage/Contact CTA, in full: "Simple. No sales jargon."
+ *
+ * Both words are constraints. No urgency, no "let's transform your business", none
+ * of PART3's banned vocabulary. It says what happens next and stops.
+ */
+export const contactCta: CtaBannerContent = {
+  id: 'contact-cta',
+  title: 'Start a project',
+  description:
+    'Tell us what you are building and what it has to do. We will tell you honestly whether we are the right team for it.',
+  actions: [{ label: 'Start a project', href: ROUTES.contact, variant: 'primary' }],
+};
