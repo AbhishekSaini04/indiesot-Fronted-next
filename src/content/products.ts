@@ -1,4 +1,4 @@
-import { Factory, GraduationCap, Printer } from 'lucide-react';
+import { Factory, Printer } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes';
 import type { Product, ProductSummary } from '@/types/product';
