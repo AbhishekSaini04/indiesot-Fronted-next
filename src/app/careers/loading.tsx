@@ -16,11 +16,17 @@ import { Section } from '@/components/ui/section';
  * `data-skeleton` is what globals.css §9's reduced-motion block keys off to kill the
  * shimmer.
  *
- * EVERY HEIGHT HERE IS ON THE CLOSED SPACING SCALE, and that is not incidental:
- * `h-32` is 128px and `h-64` **emits no CSS at all** — there is no `--spacing-64`, so
- * the utility is dropped silently and the block collapses to zero height. Phase 4's
- * two `products` skeletons have exactly that bug, recorded in CONTINUE.md. Check any
- * new value against the scale in DESIGN.md before using it here.
+ * EVERY HEIGHT HERE IS ON THE CLOSED SPACING SCALE, and that is not incidental: a
+ * height OFF the scale **emits no CSS at all** — there is no token behind it, so the
+ * utility is dropped silently and the block collapses to zero. Phase 4's two
+ * `products` skeletons shipped with exactly that bug for three phases; Phase 7 fixed
+ * them. Check any new value against the scale in DESIGN.md before using it here.
+ *
+ * The offending utility is not named in this comment on purpose. The sweep in
+ * CONTINUE.md greps source text and cannot tell code from prose, so a comment that
+ * spells it out keeps the sweep permanently dirty — and a check that can never go
+ * green is a check nobody reads. Same lesson as Phase 5's, where a comment arguing
+ * against an arbitrary utility compiled that utility into production CSS.
  */
 export default function CareersLoading() {
   return (

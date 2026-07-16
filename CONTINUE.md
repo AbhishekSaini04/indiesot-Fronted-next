@@ -1,11 +1,11 @@
 # CONTINUE.md
 
-**Phase 6 is complete and committed.** `/careers` and `/careers/[slug]` ship, with the mock apply
-form. Working tree clean, all gates pass.
+**Phase 7 is complete and committed.** `/about` and `/contact` ship, with the FAQ, FAQPage JSON-LD
+and the mock contact form. Working tree clean, all gates pass.
 
-**Phase 7 (Company — `/about`, `/contact`) has not been started.**
+**Phase 8 (Blog) has not been started.**
 
-Delete this file once Phase 7 is committed.
+Delete this file once Phase 8 is committed.
 
 ---
 
@@ -20,148 +20,151 @@ Delete this file once Phase 7 is committed.
 
 | Route | First Load JS |
 | --- | --- |
-| `/` · `/products` · `/products/[slug]` ×3 · `/services` · `/careers` | 107 kB |
-| `/careers/[slug]` | 109 kB — `ApplyForm`, the only client component outside the shell |
+| `/` · `/products` · `/products/[slug]` ×3 · `/services` · `/careers` · `/about` | 107 kB |
+| `/careers/[slug]` · `/contact` | 110 kB — the two forms, the only client code outside the shell |
 | `/dev/kitchen-sink` | 111 kB |
 
-**Client budget: 9 slots, 6 used.** Phase 6 spent the first one since Phase 2.
+**Client budget: 9 slots, 7 used.**
 
-**Read PROGRESS.md § "Phase 6 — Careers"** for the eight deviations and the verification record.
+**Read PROGRESS.md § "Phase 7 — Company"** for the eight deviations and the verification record.
 
 ---
 
-## Next — Phase 7, Company
+## ⚠ Two routes should not launch as they are
 
-`IMPLEMENTATION_ORDER.md` Phase 7. Read only: `IMPLEMENTATION_PLAN.md` §11.7 (the `/about` and
-`/contact` trees, line ~1558), §14.4.2 (the owner ledger — **read this before writing any copy**),
-`PART5` (About, Contact, FAQ), `PART3`. Grep for the section; the plan is ~500 KB.
+Neither is a bug. Both are content gaps with a ledger, and both are **owner decisions**:
 
-**Two routes:** `/about` and `/contact`, plus the FAQ (embedded on `/contact`, per PART5).
+1. **`/contact` has no contact details and its form persists nothing.** No document contains an
+   email, phone, address or response time (OQ-5). The page is correct and **has no destination** —
+   nobody can currently reach anyone through it. **A form is not a contact method.** Answer OQ-5,
+   populate `contact.details`, and the info column appears with no code change.
+2. **`/products/[slug]` ×3 render 3 of PDG's 11 sections** (OQ-6). PDG's Final Principle is "every
+   product page should feel like a polished SaaS website"; three sections probably does not.
+
+---
+
+## Next — Phase 8, Blog
+
+`IMPLEMENTATION_ORDER.md` Phase 8. Read only: `IMPLEMENTATION_PLAN.md` §11.8 (the `/blog` trees,
+line ~1586), §12.7 (`blog/` inventory), §14.3.10 (**the blog content ruling — read this first**),
+§14.4.2, `PART5` (Blog). Grep for the section; the plan is ~500 KB.
+
+**Two routes:** `/blog` and `/blog/[slug]`, plus related posts.
 
 Already decided, so you do not re-litigate:
 
-- **`FaqAccordion` is a SERVER component using native `<details>`/`<summary>`** (§12.4, settled).
-  Two riders: **FAQPage JSON-LD requires the answers in the DOM**, and `<details>` keeps them there
-  when collapsed — a JS accordion that unmounts them silently invalidates the schema. And animate
-  with `grid-template-rows: 0fr → 1fr`, a **documented** deviation from PART7's "avoid animating
-  height" (a shift within 500ms of an interaction is excluded from CLS by definition).
-- **`ContactForm` is a Client Component and calls `contact.mock.ts` DIRECTLY** — no Server Action.
-  That file imports no content, so it carries no `server-only` guard. **This is the deliberate
-  exception**; `career.mock.ts` needed `lib/actions/careers.ts` only because it imports content.
-  Do not add a content import to `contact.mock.ts`.
-- **`lib/validation.ts` already exists** (Phase 6). Add `validateContact` beside
-  `validateApplication`; `errorFor` is already there. One rule, two call sites, no drift.
-- **`/about` §Open Source stays in** even though FIGMA omits it — PART5 asks for it, and absence
-  elsewhere is not deletion (CRITIQUE §0.2). *"Nothing yet"* is a legitimate owner answer that
-  **removes the section**, and §14.4.2 lists it as exactly that question.
+- **`BlogRepository` has a third method — `getRelated(slug, limit)`.** `limit` is **required**; no
+  implicit default (§12.7). It is already declared in `types/repositories.ts` and implemented in
+  `blog.mock.ts`.
+- **The post body is `readonly PostBlock[]`, NOT a string** (§11.8). `Prose` wraps the block
+  renderer. Do not reach for `dangerouslySetInnerHTML` or a markdown dependency.
+- **`ScrollProgress` is a Client Component** on `/blog/[slug]` — it is **already built**
+  (`ui/scroll-progress.tsx`, with `hooks/use-scroll-progress.ts`). It costs the 8th of 9 budget
+  slots when the route wires it.
+- **`PostCard` has `variant: 'default' | 'featured'`** — one component. FIGMA's "featured post +
+  grid of remaining" is a variant, not a second card (§12.7).
+- **The category filter is plain `<a>` links**, not client state (§11.8).
+- **Defer the TOC heading-extraction logic** — ship the typed component and the slot, or omit
+  cleanly (§12.7).
+- `/blog` renders `EmptyState` when a category is empty. PART11 supplies the copy verbatim:
+  **"No blog posts found in this category."**
 
-**What blocks it — and `/contact` is the worst-blocked route on the site:**
+**What blocks it — and read §14.3.10 before writing a word:**
 
-- **`/contact` is the only route where a contact address is unavoidable, and NO DOCUMENT CONTAINS
-  ONE.** §11.7 says so outright. Email, phone, address, response time — all OQ-5. A contact page
-  with an invented address is worse than no contact page.
-- **`/about` §Story is "Company story / founding narrative" — §14.4.2, owner.** Mission, Vision,
-  How We Build, Engineering Principles and Future Direction are write-fresh (§14.4.1: "Approach,
-  not history"). **Story is history.** That is the line.
-- The `/contact` hero copy IS sourced — §14.3.11, CONTENT_DATABASE verbatim: *"Let's build
-  something meaningful."* / *"Tell us about your goals and we'll review your requirements."*
-  The form is fully specified too: subjects `Sales / Support / Careers / General`; fields
-  `Name / Email / Company (optional) / Subject / Message`; "Client-side validation."
-- **FAQ answers are write-fresh** (§14.4.1, ~15 of them) across five categories — Company,
-  Products, Services, Careers, Support. But an answer that states a price, an SLA, a team size or
-  a turnaround **is an owner fact wearing a question mark.** That is the trap on this route.
+- **Article 3, "Why We Chose PostgreSQL + Prisma", may have a FALSE PREMISE.** It asserts a real
+  technical decision by real people, and **§14.3.10 says the stack is unconfirmed**. The only
+  corroboration anywhere is PART13 — a blueprint for a **future backend that does not exist in v1**.
+  §14.4.2 lists "Is PostgreSQL + Prisma actually our stack?" as an owner question. **Do not write
+  the post, and do not write its meta description, until the owner confirms the stack.** A false
+  lead already burned one phase: `PostgreSQL`/`Prisma` in PART13 and INTEGRATION.md describe this
+  website's future backend, not any product's stack.
+- **Blog author identity (name + role) and publish dates are [OWNER INPUT REQUIRED]** (§14.4.2).
+  `BlogPosting` JSON-LD requires `datePublished`, and `author` is typed as a **`@id` ref to
+  Organization** precisely to avoid inventing a person (`types/json-ld.ts`). An invented byline is
+  a claim about a real human; an invented date is machine-readable.
+- **`BlogPostingSchema.image` is REQUIRED** by the type. Check what that resolves to before wiring
+  it — `SITE.ogImage` exists, `/opengraph-image` does not ship until Phase 9.
+- Articles 1 and 2 are writeable per §14.4.1 — *"Needs owner technical detail as input, but the
+  writing is ours"*. That input is OQ-6, the same blocker as the product pages. **400–600 words,
+  honest, technical, no AI filler** (PART5).
 
-**The pattern Phases 4–6 all followed:** build the route, render only the sections whose content
-exists, leave the rest a `TODO(owner)` ledger in `src/content/`. `/contact` may be the first route
-where the honest answer is *"do not launch this until OQ-5 is answered"* — a form is not a contact
-method.
+**The likely honest outcome:** `posts: []`, `/blog` renders the empty state, `/blog/[slug]`
+generates zero pages — the same shape as `/careers/[slug]`. **Verify that segment under a temporary
+fixture post**, exactly as Phase 6 did; a route that renders zero pages cannot be verified by
+building it.
 
 ---
 
 ## Things that will bite you
 
-- **Tailwind v4 scans raw source text, COMMENTS INCLUDED.** A comment in `alternating-sections.tsx`
-  arguing against *"reaching for `scroll-mt-[136px]`"* **compiled `.scroll-mt-[136px]` into the
-  production stylesheet** (Phase 5). Prose creates utilities. Never name an arbitrary utility in a
-  comment to illustrate why not to use one — describe it instead.
-- **The spacing sweep below has two blind spots.** It matches `scroll-mt-32` but **not
-  `scroll-mt-[136px]`** — bracketed arbitrary values, the exact escape hatch the closed scale
-  exists to close, are invisible to it. It also cannot tell code from comments (its `w-64` hit is
-  inside a comment saying `w-64` would not compile). **An arbitrary value compiles regardless of
-  the scale**; an off-scale bare number fails loudly by rendering nothing. The silent one is worse.
-- **The closed spacing scale fails SILENTLY.** `0 1 2 3 4 5 6 8 10 12 16 20 24 28 32`; 44px is
-  `--touch-target-min`, named as `h-(--touch-target-min)`. Sweep after adding a component:
+- **DO NOT NAME A FORBIDDEN UTILITY, CLASS, DOMAIN OR ADDRESS IN A COMMENT.** Describe it. Three
+  incidents now:
+  1. Phase 5 — a comment arguing against `scroll-mt-[136px]` **compiled that utility into the
+     production stylesheet**. Tailwind v4 scans raw source text, comments included.
+  2. Phase 6/7 — comments warning about the off-scale height kept the off-scale sweep permanently
+     dirty, because it greps source and cannot tell code from prose. A check that can never go green
+     is a check nobody reads.
+  3. Phase 7 — a plausible email in a comment hardcoded a domain (F8) and false-positived the
+     invented-contact-info sweep, the one audit protecting `/contact`.
+- **The sweeps are CLEAN as of Phase 7 — keep them that way.** A green run is now trustworthy for
+  the first time; the moment one comment re-dirties it, every future run needs eyeballing again.
   ```bash
   ALLOWED=" 0 1 2 3 4 5 6 8 10 12 16 20 24 28 32 "
   grep -rhoE '\b(p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|w|h|size|min-w|min-h|max-w|max-h|top|right|bottom|left|inset|scroll-mt)-[0-9]+\b' src/components src/app \
     | sort -u | while read -r u; do n="${u##*-}"; case "$ALLOWED" in *" $n "*) ;; *) echo "OFF-SCALE: $u";; esac; done
-  # ...and the part the sweep misses:
-  grep -rn 'scroll-mt-\[\|w-\[\|h-\[\|p-\[\|gap-\[' src/components src/app
+  grep -rn 'scroll-mt-\[\|w-\[\|h-\[\|p-\[\|gap-\[' src/components src/app     # the blind spot: bracketed values
+  grep -rnoE '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}' src/ | grep -v example.com   # invented contact info
+  grep -rnoE 'https?://[a-zA-Z0-9.-]+' src/ | grep -v 'schema.org\|localhost\|w3.org'      # F8 hardcoded domains
   ```
+- **The closed spacing scale fails SILENTLY.** `0 1 2 3 4 5 6 8 10 12 16 20 24 28 32`; 44px is
+  `--touch-target-min`, named as `h-(--touch-target-min)`. An off-scale value emits **no CSS at
+  all** — Phase 4 shipped zero-height skeletons on that for three phases. **An arbitrary
+  (bracketed) value compiles regardless of the scale**, which is why it is the worse mistake: it
+  fails silently rather than loudly.
+- **CONTENT CAN SHIP BEFORE ITS SURFACE, AND NO GATE CAN SEE COPY.** `contact.mock.ts` promised "a
+  reply within two business days" from Phase 0 — an invented SLA that sat invisible for six phases
+  because no form rendered it. When you build a surface, **read the strings it will display**, not
+  just the code that displays them.
 - **Grep the COMPILED CSS with fixed strings, not patterns.** Tailwind escapes `md:` as a literal
-  backslash (`.md\:h-12{…}`), so `grep "\.md\\:h-12"` returns nothing on a utility that is
-  present. Seven false negatives in one run. Use `grep -F '.md\:h-12{'`.
+  backslash (`.md\:h-12{…}`). Use `grep -F '.md\:h-12{'` — seven false negatives in one run once.
 - **Count elements, not strings.** Next serialises the tree into the RSC flight payload, so **any
-  raw string appears twice in the HTML**. `grep -c 'No open positions'` returns 2 for one element.
-- **The gates are green on wrong output. Six phases running.** `w-64` compiled to nothing; literal
+  raw string appears twice in the HTML**.
+- **The gates are green on wrong output. Seven phases running.** Zero-height skeletons; literal
   U+2028s; `aria-haspopup` silently dropped; two `<main>` landmarks on `/`; a comment that emitted
-  CSS. **After building anything, parse the emitted HTML and the compiled CSS.**
+  CSS; an invented SLA. **After building anything, parse the emitted HTML and the compiled CSS.**
 - **A route that renders zero pages cannot be verified by building it.** `/careers/[slug]` was
-  exercised under a **temporary fixture role** added to `content/careers.ts`, built, parsed, then
-  removed (Phase 6). If you touch that segment, do the same — the shipped build proves nothing
-  about it. Back the real content up first; `grep -rni fixture src/` before committing.
-- **A Server Action is a public HTTP endpoint.** Next gives it an ID and anything can POST to it.
-  Client-side validation is a courtesy that saves a round trip, never a control — `lib/actions/`
-  re-runs `lib/validation.ts` for that reason. Every export from a `'use server'` module becomes an
-  endpoint, so do not export helpers from one.
-- **`server-only` is a MODULE-level guard.** `career.mock.ts` imports content, so *all* of it —
-  including `apply()` — is server-only, which is why the client form goes through a Server Action.
-  `contact.mock.ts` imports nothing and is the deliberate exception. **The difference is the
-  content import, not the domain.**
-- **`/services`' sticky stack is coupled arithmetic.** `Navbar` `h-20` (80px) + `AnchorNav`
-  `md:h-12` (48px, border-box) = 128px = `md:scroll-mt-32`, the **last step on the scale**. Change
-  either height and every anchor lands under the nav, with no gate to catch it.
+  exercised under a **temporary fixture role** — built, parsed, removed before commit. `/blog/[slug]`
+  will need the same. Back the real content up first; `grep -rni fixture src/` before committing.
+- **FAQPage JSON-LD is only valid while every answer is in the DOM.** `FaqAccordion` uses native
+  `<details>`, which keeps collapsed answers in the document. **A JS accordion that unmounted them
+  would silently invalidate the schema on four routes and the page would look identical.** Same
+  class of trap as `BlogPosting` — the schema and the markup must agree.
+- **A Server Action is a public HTTP endpoint.** Client-side validation is a courtesy that saves a
+  round trip, never a control — `lib/actions/` re-runs `lib/validation.ts`. Every export from a
+  `'use server'` module becomes an endpoint.
+- **`server-only` is a MODULE-level guard.** `career.mock.ts` imports content → all of it is
+  guarded → `ApplyForm` needs a Server Action. `contact.mock.ts` imports none → `ContactForm` calls
+  it directly. **The difference is the content import, not the domain.** `blog.mock.ts` imports
+  content, so a client component may not touch it.
+- **`/services`' sticky stack is coupled arithmetic.** Navbar `h-20` (80px) + AnchorNav `md:h-12`
+  (48px, border-box) = 128px = `md:scroll-mt-32`, the **last step on the scale**.
 - **TypeScript does not type-check hyphenated JSX attributes.** `<X aria-expanded={y} />` against a
   props interface that never declared it compiles, lints, builds — and silently drops it.
-- **`cn()` rejects `ReactNode &&` chains** — `item.media && 'class'` can yield `0n`. Use
-  `Boolean(...)`.
-- **Never stack a weight/tracking utility on a `text-*` step** — it already sets family, size,
-  weight and letter-spacing; a second `font-weight` is decided by CSS source order (no
-  tailwind-merge, ADR-003). **The same rule kills `cn`-appending a conflicting `[--var:…]`.**
-- **A Server Component cannot pass a function to a DOM handler.** `Button`, `IconButton`, `Input`,
-  `Textarea`, `Select`, `FormField`, `ErrorState` are Server-**safe**, not Server. A form becomes
-  client at the one component that owns the state — keep that boundary at a leaf.
-- **`<h1>` is banned inside `components/` (A-3) — except `Hero`**, which renders once per route.
-  `EmptyState` takes `level`, defaulting to 2; `not-found.tsx` passes 1.
+- **`cn()` rejects `ReactNode &&` chains** — use `Boolean(...)`.
+- **Never stack a weight/tracking utility on a `text-*` step** — source order decides (no
+  tailwind-merge, ADR-003).
+- **A Server Component cannot pass a function to a DOM handler.** `Button`, `Input`, `Textarea`,
+  `Select`, `FormField`, `ErrorState` are Server-**safe**, not Server.
+- **`<h1>` is banned inside `components/` (A-3) — except `Hero`.** `EmptyState` takes `level`.
 - **Never `hover:shadow-md` on a card** (ADR-008). **Never set focus styles on a component** —
-  globals.css §5 owns `:focus-visible`. **A horizontal scroll container clips that ring** —
-  `overflow-x: auto` computes `overflow-y` to `auto`.
-- **`Badge`'s union is closed** to product status / blog category / technology tags. A fourth use
-  "is a spec violation, not a design choice" — Phase 6 wanted one for employment type and used text.
-- **No raw hex (F9), no hardcoded domain (F8).** `https://schema.org` is the one exemption.
+  globals.css §5 owns `:focus-visible`. **`overflow-x: auto` clips that ring.**
+- **`Badge`'s union is closed** to product status / blog category / technology tags. `/blog` is the
+  `category` variant's first real use.
 - **U+2028/U+2029 must stay escape sequences** in `utils/serialize-json-ld.ts`. Byte-scan **after**
   formatting.
-- **Every new `ui/` primitive goes in the kitchen sink** (22 sections). `marketing/`, `careers/` and
+- **Every new `ui/` primitive goes in the kitchen sink.** `marketing/`, `careers/`, `blog/` and
   `forms/` compositions are exercised by the real routes instead.
 - `npm run build` needs `NEXT_PUBLIC_SITE_URL`.
-
----
-
-## A live defect, found in Phase 5, still NOT fixed
-
-**Phase 4's loading skeletons render at zero height.** `h-64` and `w-40` are off the closed scale,
-so they emit **no CSS at all** — verified against the stylesheet.
-
-| File | Utility | Effect |
-| --- | --- | --- |
-| `app/products/loading.tsx:29` | `h-64` | three skeleton cards, **zero height** |
-| `app/products/[slug]/loading.tsx:14,16` | `w-40`, `h-64` | no width; preview block **zero height** |
-
-Left alone across two phases under *"do not modify previous phases"*. Impact is low today —
-§10.3's comment says these rarely paint while the routes are static — but **they are the first
-thing to paint the day the repositories move behind an API**, which is the exact scenario they were
-written for. Phase 6's two `careers` skeletons use `h-32` and are correct; copy from those, not
-from the `products` pair. Two lines. Someone should own it.
 
 ---
 
@@ -170,54 +173,54 @@ from the `products` pair. Two lines. Someone should own it.
 Nothing has been looked at. **A-16 is why this is not optional: Lighthouse scores ≥95 with a
 completely broken focus trap.**
 
-**Phase 6:** the apply form end to end — submit empty → four errors announce **at once** under
-NVDA/VoiceOver (`role="alert"` vs `role="status"` is the entire design); submit valid → the form is
-replaced by the success banner. **With JS disabled it does not work, by design** — confirm it fails
-visibly rather than appearing to submit. `/careers` at 320px. Does a page of empty states read as
-honest or as broken?
-**Phase 5:** the sticky stack at 768–1024px — click all six anchors and confirm the heading clears
-the nav; **the `md` boundary at exactly 768px**, where a wrapping label grows the nav past 48px and
-breaks every offset; the wrap-to-static nav at 320px; `prefers-reduced-motion` on an anchor click
-(A-14's vestibular trigger fires on this route).
-**Phase 4:** do the product pages read as finished or unfinished? Print360's `device`-frame preview
-at `size="large"`. Rich Results Test (blocked on OQ-4).
-**Phase 3:** do the ecosystem connectors land on the node edges — **especially at 320px**? Does the
-hero entrance run at all (`both` fill mode holds `opacity: 0` until it does)? The alternating flip;
-the sticky editorial rail; the timeline at 7 steps; the dark band.
-**Phase 2:** header fade vs its solid-always fallback (ADR-019); the `<dialog>` exit transition in
-Safari/Firefox; focus entering the drawer and returning to the trigger; Escape not swallowed by the
-backdrop; the skip link end-to-end; body scroll lock.
-**Phase 1:** the 44×44 overlay at 320px; the focus-ring 3:1 sweep on `--bg`/`--surface`/`--accent`.
-**All phases:** navigation at 320 / 375 / 768 / 1024 / 1280 / 1536; zero console errors and
-hydration warnings.
+**Phase 7:** the accordion's `0fr → 1fr` transition (the documented PART7 deviation) — confirm
+`min-h-0` is doing its job, or the row never closes; **`<details name>` exclusive grouping in
+Safari/Firefox**, the newest feature on the site — confirm it degrades to independent toggles
+rather than breaking; the contact form end to end under NVDA/VoiceOver; the native `<select>`'s OS
+picker on iOS/Android (the entire argument for native-over-custom); `/about` at 320px.
+**Phase 6:** the apply form end to end — submit empty → four errors announce **at once**. **With JS
+disabled it does not work, by design** — confirm it fails visibly. `/careers` at 320px.
+**Phase 5:** the sticky stack at 768–1024px; **the `md` boundary at exactly 768px**, where a
+wrapping label grows the nav past 48px and breaks every offset; `prefers-reduced-motion` on an
+anchor click (A-14's vestibular trigger fires there).
+**Phase 4:** do the product pages read as finished or unfinished? Rich Results Test (blocked OQ-4).
+**Phase 3:** the ecosystem connectors at 320px — **now on two routes**; the hero entrance (`both`
+fill mode holds `opacity: 0` until it runs); the timeline at 7 steps; the dark band.
+**Phase 2:** header fade vs its solid-always fallback (ADR-019); the `<dialog>` exit transition;
+focus entering the drawer and returning to the trigger; the skip link; body scroll lock.
+**Phase 1:** the 44×44 overlay at 320px; the focus-ring 3:1 sweep.
+**All phases:** 320 / 375 / 768 / 1024 / 1280 / 1536; zero console errors and hydration warnings.
 
 ---
 
 ## Known-incomplete, by design
 
-- **Product pages render 3 of PDG's 11 sections.** Ledger in `content/products.ts`. **The unblock
-  is OQ-6 — access, not authorship.** When content arrives, **populate all three together** (§15.3).
-- **`/services` renders 2 of PART5's 5 per-category fields.** `deliverables`, `technologies` and
-  the per-category `cta` are `TODO(owner)`; `serviceGroups` is `[]`. **Populate all six together.**
-- **Industries is absent** (§14.3.6: "No document names a single industry" — a claim about the
-  client base). Not wired even conditionally: `FeatureGrid` needs an `icon` per entry and
-  `Industry` has none, so the mapping is not exact.
-- **`/careers` omits Hiring process and Benefits** — §14.4.2, owner facts by name. `types/career.ts`
-  declares no field for either, deliberately: an optional field invites invention.
+- **`/contact` has no contact details** (OQ-5) and its form persists nothing. See the warning above.
+- **`/about` omits Story and Open Source** — §14.4.2, owner. §14.4.1's line is *"Approach, not
+  history"*: a story is history. "Nothing yet" for Open Source **removes** the section.
+- **Product pages render 3 of PDG's 11 sections.** Ledger in `content/products.ts`. **OQ-6 —
+  access, not authorship.** When content arrives, **populate all three together** (§15.3).
+- **`/services` renders 2 of PART5's 5 per-category fields.** `serviceGroups` is `[]`. **Populate
+  all six together.** Industries absent (§14.3.6 — a claim about the client base).
+- **`/careers` omits Hiring process and Benefits** — §14.4.2. `types/career.ts` declares no field
+  for either, deliberately.
 - **`/careers/[slug]` generates ZERO pages** (`openRoles: []`, OQ-7). The segment builds; every
-  `/careers/*` request 404s through its own `not-found.tsx`. Do not invent openings.
-- **No JobPosting JSON-LD**, and not because roles are missing — `types/json-ld.ts` blocks it in
-  full: `hiringOrganization` needs the legal name and `jobLocation` an address (OQ-5), and **the
-  apply form is a mock**. Wire it when applications reach a human AND OQ-5 is answered.
-- **Case Studies is missing from the homepage.** PART5 mandates exactly two, each with an
-  **Outcome**; §14.3.8: an outcome *"is not writeable under any circumstance"*. **[OWNER] ×2.**
-- **`Organization` omits `logo`, `sameAs`, `contactPoint`** (OQ-9, OQ-5). `sameAs` is never emitted
-  empty — that claims no presence anywhere.
-- **`operatingSystem` omitted for Dairy360 and Nexora** — "Web" is inference, not fact (§18.5).
-- **The footer renders `© 2026 IndieSoft`.** Set `SITE.foundedYear` to widen it to a range.
+  `/careers/*` request 404s through its own `not-found.tsx`.
+- **No JobPosting JSON-LD** — `types/json-ld.ts` blocks it in full: `hiringOrganization` needs the
+  legal name and `jobLocation` an address (OQ-5), and **the apply form is a mock**.
+- **No Tabs and no Modal components** — §21: *"no route needs either in v1. Reserve the tokens;
+  don't build the components."*
+- **No legal routes.** OQ-8 unanswered; PART9's escape hatch omits them cleanly and `LIVE_TARGETS`
+  already withholds the links. **Do not ship an AI-drafted privacy policy.**
+- **`content/company.ts` exports no `company` record** — `Company.contact.email` is required and
+  unconstructible without OQ-5. Nothing needs it yet.
+- **Case Studies is missing from the homepage.** §14.3.8: an outcome *"is not writeable under any
+  circumstance"*. **[OWNER] ×2.**
+- **`Organization` omits `logo`, `sameAs`, `contactPoint`** (OQ-9, OQ-5).
+- **`operatingSystem` omitted for Dairy360 and Nexora** — inference, not fact (§18.5).
+- **The footer renders `© 2026 IndieSoft`.** Set `SITE.foundedYear` to widen it.
 - **The logo is a text wordmark** (OQ-9). **No `global-error.tsx`.** **`use-reveal` is not built.**
-- **The navbar links to `/blog`, `/about`, `/contact`** — scheduled routes that 404 loudly into
-  `not-found.tsx` until their phase lands. Phase 12 validates links.
+- **The navbar links to `/blog`** — 404s loudly into `not-found.tsx` until Phase 8 lands.
 
 ---
 
@@ -230,19 +233,20 @@ copyright.
 
 **Open, by how much they block:**
 
-- **OQ-6 — access to the three product repositories.** Unblocks 8 of 11 sections on three routes.
-  The largest item on this list.
-- **OQ-5 — legal entity, founded year, registered address, contact email.** **Now the most urgent:
-  it blocks `/contact` outright** (Phase 7 — no document contains an address), plus
+- **OQ-5 — legal entity, founded year, registered address, contact email, response time.**
+  **The most urgent: `/contact` has no destination without it.** Also blocks
   `Organization.contactPoint` and any future JobPosting.
-- **Two case-study outcomes.** Unblocks the homepage's Case Studies section.
-- **OQ-7 — are there real open roles?** `/careers` ships either way; `[]` renders the empty state
-  and `[slug]` renders nothing at all.
-- **Hiring process steps · employee benefits · internship programme terms.** Three absent
-  `/careers` sections. Each is a section, not a paragraph.
-- **OQ-8 — privacy policy and terms text; jurisdiction.** Phase 7. **Do not ship an AI-drafted
-  privacy policy.**
+- **OQ-6 — access to the three product repositories.** Unblocks 8 of 11 sections on three routes,
+  **and blog articles 1 and 2** (§14.4.1: the technical detail is owner input, the writing is ours).
+- **"Is PostgreSQL + Prisma actually our stack?"** Blocks blog article 3 entirely — **its premise
+  may be false** (§14.3.10). Phase 8's first question.
+- **Blog author identity (name + role) and publish dates.** Blocks `BlogPosting` JSON-LD.
 - **Company story / founding narrative; open-source repos (or "none yet").** Two `/about` sections.
+- **Two case-study outcomes.** Unblocks the homepage's Case Studies section.
+- **OQ-7 — are there real open roles?** `/careers` ships either way.
+- **Hiring process steps · employee benefits · internship programme terms.** Three `/careers`
+  sections.
+- **OQ-8 — privacy policy and terms text; jurisdiction.**
 - **Service `deliverables` + `technologies` + a per-category CTA destination, and Industries.**
 - **OQ-4 — the production domain.** Blocks the Rich Results Test and all of Phase 9. Ten seconds.
 - **OQ-9 — logo assets and social handles.**

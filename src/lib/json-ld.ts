@@ -1,7 +1,8 @@
 import { SCHEMA_CONTEXT } from '@/constants/schema';
 import { SITE } from '@/lib/site';
 import { absoluteUrl } from '@/lib/url';
-import type { OrganizationSchema, SoftwareApplicationSchema } from '@/types/json-ld';
+import type { FAQ } from '@/types/faq';
+import type { FAQPageSchema, OrganizationSchema, SoftwareApplicationSchema } from '@/types/json-ld';
 import type { Product } from '@/types/product';
 
 /**
@@ -96,5 +97,39 @@ export function buildSoftwareApplicationSchema(product: Product): SoftwareApplic
     applicationCategory: 'BusinessApplication',
     ...(operatingSystem !== undefined ? { operatingSystem } : {}),
     publisher: { '@id': ORGANIZATION_ID },
+  };
+}
+
+/**
+ * PART5 §FAQ: "Use FAQPage schema." PART6. Built from the SAME array the accordion
+ * renders — one source, two renderers, no drift. That is the same property
+ * `Breadcrumb` buys by emitting `BreadcrumbList` from its own `items`.
+ *
+ * THE RULE THAT MAKES THIS VALID, and it is easy to break from the other side:
+ * **every answer must be in the DOM.** `FaqAccordion` uses native `<details>`, which
+ * keeps collapsed answers in the document; a JS accordion that unmounted them would
+ * leave this schema advertising questions whose answers Google cannot find. The page
+ * would look identical. See faq-accordion.tsx.
+ *
+ * Returns `null` for an empty list rather than an empty `mainEntity`: an FAQPage with
+ * no questions is not a degraded rich result, it is a malformed one, and Search
+ * Console reports it as an error. The caller renders no `<script>` at all — the same
+ * shape as `Organization.sameAs`, which is omitted rather than emitted empty.
+ *
+ * `text` carries the answer as authored. No HTML: schema.org permits limited markup
+ * here, `content/faq.ts` contains none, and `serializeJsonLd` escapes what it must.
+ */
+export function buildFaqPageSchema(faqs: readonly FAQ[], id: string): FAQPageSchema | null {
+  if (faqs.length === 0) return null;
+
+  return {
+    '@context': SCHEMA_CONTEXT,
+    '@type': 'FAQPage',
+    '@id': id,
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+    })),
   };
 }

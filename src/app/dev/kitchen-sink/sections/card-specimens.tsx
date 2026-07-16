@@ -23,9 +23,11 @@ export function CardSpecimens() {
   return (
     <SpecimenStack>
       <SpecimenRow title="variants">
-        {/* Sized by the grid, not by the card. A fixed `w-64` would not compile —
-            the spacing scale is closed at 32 — and it would also be a lie: every
-            card on the real site takes its width from the grid that holds it. */}
+        {/* Sized by the grid, not by the card. A fixed width off the scale would not
+            compile at all — the spacing scale is closed at 32 — and it would also be
+            a lie: every card on the real site takes its width from the grid that
+            holds it. (The utility is not named here; the CONTINUE.md sweep greps
+            source text and would flag this prose as a real off-scale use.) */}
         <div className="grid w-full gap-4 sm:grid-cols-3">
           {VARIANTS.map((variant) => (
             <Specimen key={variant} label={variant}>

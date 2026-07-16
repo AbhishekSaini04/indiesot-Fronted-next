@@ -26,7 +26,7 @@ export default function ProductsLoading() {
           <div className="h-8 w-full max-w-narrow rounded-md bg-surface-hover" />
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2].map((card) => (
-              <div key={card} className="h-64 rounded-lg border border-line bg-surface" />
+              <div key={card} className="h-32 rounded-lg border border-line bg-surface" />
             ))}
           </div>
         </div>

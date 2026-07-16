@@ -725,3 +725,29 @@
     animation: none;
   }
 }
+
+/* -----------------------------------------------------------------------------
+   12. FAQ ACCORDION — Phase 7
+   A DOCUMENTED DEVIATION from PART7's "Avoid animating: height", recorded here and
+   in DESIGN.md rather than violated silently.
+
+   The justification is precise, not a shrug: a layout shift within 500ms of a user
+   interaction is EXCLUDED FROM CLS BY DEFINITION, so the metric PART7's rule exists
+   to protect is not at risk. The alternative — animating `height` to a measured
+   pixel value — requires JavaScript, and `FaqAccordion` is a Server Component on
+   four routes precisely so it ships none (§12.4).
+
+   `grid-template-rows: 0fr -> 1fr` is the only way to transition to intrinsic
+   content height in pure CSS. The child element MUST carry `min-h-0`, or it refuses
+   to shrink below its content and the row stays open. §9 already collapses
+   --duration-normal to 1ms under reduced motion, so this needs no separate override.
+   -------------------------------------------------------------------------- */
+
+.faq-answer {
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-normal) var(--ease-out);
+}
+
+details[open] > .faq-answer {
+  grid-template-rows: 1fr;
+}

@@ -11,9 +11,9 @@ export default function ProductLoading() {
             <div className="h-6 w-24 rounded-sm bg-surface-hover" />
             <div className="mt-4 h-12 w-full rounded-md bg-surface-hover" />
             <div className="mt-5 h-16 w-full rounded-md bg-surface-hover" />
-            <div className="mt-8 h-(--touch-target-min) w-40 rounded-md bg-surface-hover" />
+            <div className="mt-8 h-(--touch-target-min) w-32 rounded-md bg-surface-hover" />
           </div>
-          <div className="h-64 rounded-2xl border border-line bg-surface" />
+          <div className="h-32 rounded-2xl border border-line bg-surface" />
         </div>
       </Container>
     </Section>

@@ -1110,6 +1110,191 @@ button now renders and its target resolves.
 
 ---
 
+## Phase 7 — Company ✅
+
+`/about` and `/contact`, the FAQ with FAQPage JSON-LD, and the contact form. **`/about`
+renders 6 of PART5's 8 sections** — Story and Open Source are owner facts. **`/contact` has no
+contact details**, because no document contains one, and that is the defining fact about the route.
+
+**Also fixed: Phase 4's zero-height loading skeletons, live since Phase 4.**
+
+### Gates
+
+| Gate | Result |
+| --- | --- |
+| `npm run build` | ✅ exit 0 — both routes static |
+| `npm run lint` | ✅ exit 0 |
+| `npx tsc --noEmit` | ✅ exit 0 |
+| `npx prettier --check .` | ✅ clean |
+
+| Route | Size | First Load JS |
+| --- | --- | --- |
+| `/about` | 828 B | 107 kB |
+| `/contact` | 1.75 kB | **110 kB** |
+
+**Client budget: 9 slots, 7 used.** `ContactForm` is the seventh. `/about` ships zero
+route-specific client JS; the FAQ accordion is a Server Component on both.
+
+### The bug fix, and the sweep that could never go green
+
+**`h-64` and `w-40` emitted no CSS at all** — off the closed scale, so the utilities were dropped
+silently and Phase 4's skeleton blocks had **zero height**. Three lines, two files, `h-32`/`w-32`.
+Verified: both now compile.
+
+Then the sweep still showed `h-64`. **All remaining hits were comments warning about it** —
+including two I wrote in Phase 6. The sweep greps source text and cannot tell code from prose, so
+naming the trap kept its own detector permanently dirty: a green run was impossible, every run
+needed eyeballing, and a check nobody can trust is a check nobody reads. Three comments
+genericised. **The off-scale sweep is now CLEAN for the first time in the project.**
+
+This is Phase 5's lesson in its milder form — there, a comment arguing against an arbitrary
+utility *compiled it into production CSS*. The general rule, now applied three times: **do not name
+the forbidden thing in a comment.** Describe it.
+
+### The response time that shipped by accident
+
+`contact.mock.ts`'s success message read **"We will reply within two business days."** since Phase
+0. That is not microcopy — **a response time is contact information**, it is OQ-5, and no document
+states one. It survived six phases because **no form existed to render it**, and Phase 7 is the
+phase that would have put an invented SLA on screen.
+
+Corrected to a message that is true of a mock: it says we have the message, not that anyone will
+reply or when. `ContactDetails.responseTime` now exists as an owner field, so the next person to
+want one has somewhere honest to put it.
+
+**Content can ship before its surface does, and no gate can see copy.** That is the finding.
+
+### `/contact` has no contact details, and that is the route
+
+§11.7: *"`/contact` is the only route where a contact address is unavoidable, and **no document
+contains one**."* Email, phone, address and response time are all OQ-5. So the two-column split
+§11.7 draws renders as **one column**, and `contact.details` is optional and absent.
+
+Every alternative is an invented, checkable, publishable fact: a guessed address bounces and the
+bounce is ours; a country read off the products' domain is inference; a reply-time is a commitment.
+
+**A FORM IS NOT A CONTACT METHOD.** `contactRepository.submit()` is a mock that persists nothing —
+PART6 mandates a mock for v1 and IMPLEMENTATION_ORDER Phase 7 asks for a "Mock submission flow", so
+the mock is correct and sanctioned. But the honest summary is that **the route works and has no
+destination.** Nobody can currently reach anyone through it.
+
+> **This is a launch decision, not an engineering one. `/contact` should not launch until OQ-5 is
+> answered.** The page is correct; it lacks a recipient. Populate `contact.details` and the info
+> column appears with no code change.
+
+### `/about` — 6 of PART5's 8 sections
+
+| Section | Status |
+| --- | --- |
+| Mission · Vision | ✅ **CONTENT_DATABASE verbatim** (§14.3.1) — the only supplied copy on the page |
+| How We Build | ✅ write-fresh (§14.4.1: *"Approach, not history"*) |
+| Engineering Principles | ✅ **reuses `content/company.ts`** — same six as the homepage |
+| Products | ✅ `EcosystemVisualization`'s second use (FIGMA: "About — Product Ecosystem") |
+| Future Direction | ✅ write-fresh — direction, never a roadmap or a date |
+| **Story** | ❌ §14.4.2, owner — **"Company story / founding narrative"** |
+| **Open Source** | ❌ §14.4.2, owner — *"or 'none yet'"* |
+
+**§14.4.1 draws the line in three words**: the writeable About sections are safe because they are
+*"Approach, not history"*. **A story is history.** "Two engineers who kept meeting the same
+problem…" is warm, plausible, and an invented fact about real people.
+
+Open Source is included in the design and omitted from the page: §11.7 is explicit that FIGMA
+omitting it is **not** evidence there is no open-source work (CRITIQUE §0.2). *"Nothing yet"* is a
+legitimate answer that **removes the section** — which is why the field is optional and the section
+is conditional rather than shipping "We believe in open source" over an empty list.
+
+### The FAQ, and the seven questions that are not asked
+
+§14.4.1 lists FAQ answers as write-fresh; §14.2 says PART5 supplies *"categories only, not one
+question or answer"*. Together those make `content/faq.ts` the easiest file in the codebase to
+fabricate in:
+
+> **An answer that states a price, an SLA, a turnaround, a headcount or a location is an owner fact
+> wearing a question mark.**
+
+So a question whose honest answer we do not have **is not asked** — a question with a hedged
+non-answer reads as evasion, where absence at least reads as absence. Ten questions ship across
+PART5's five categories. Seven are recorded in the file as deliberately absent: cost, turnaround,
+response time, location, team size, our stack (§14.3.10: unconfirmed), support contracts. **Support
+has one entry** because every "how do I reach you about X" needs a channel OQ-5 blocks; the one
+answerable question points at the form on the same page.
+
+**The list is short. That is the honest length. Do not pad it.**
+
+### Deviations from the plan, and why
+
+1. **No `Tabs` component, and the deliverable list asked for "tabs/select".** §21's client-boundary
+   table is explicit: *"`Modal`, `Tabs` — no route needs either in v1. **Reserve the tokens; don't
+   build the components.**"* The FAQ groups by category through `FaqAccordion groupByCategory`
+   (§11.7), and the subject chooser is `Select`, built in Phase 1 and native. Building Tabs would
+   have been a speculative abstraction with no call site — the same call made for `TechnologyList`
+   (Phase 4) and Industries (Phase 5).
+2. **`/contact` renders one column, not §11.7's two.** No details to put in the second. Same
+   reasoning as `AlternatingSections` splitting only when there IS a second thing: a half-empty
+   grid is a hole, not a split.
+3. **`ContactForm` imports `contact.mock.ts` DIRECTLY from a client component**, which looks like
+   the exact mistake `server-only` exists to prevent. It is the deliberate exception (INTEGRATION.md
+   §3): `server-only` is a **module-level** guard and `contact.mock.ts` imports no content, so there
+   is nothing to leak and no Server Action is needed. `career.mock.ts` imports content, so all of it
+   is guarded and `ApplyForm` needs `lib/actions/careers.ts`. **The difference is the content
+   import, not the domain.** It imports the concrete mock rather than `repositories/index.ts`
+   because that barrel also binds two `server-only` repositories.
+4. **`buildFaqPageSchema` returns `null` for an empty list.** An FAQPage with no `mainEntity` is not
+   a degraded rich result, it is a malformed one that Search Console reports as an error. Same shape
+   as `Organization.sameAs` — omitted, never emitted empty.
+5. **`AboutContent.principles` does not exist.** PART5 §About's "Engineering Principles" and PART5
+   §Why IndieSoft's six are the same six; `/about` reuses `content/company.ts`. A second copy is how
+   the homepage and `/about` start disagreeing about what we believe.
+6. **`validateContact` shares `EMAIL_PATTERN` and `isBlank` with `validateApplication`.** Two email
+   regexes in one codebase is how `/contact` starts accepting an address `/careers` rejects, and
+   nobody notices until someone reports that one form works and the other does not.
+7. **`company` is expected by §14.2's inventory but is still not exported.** `Company` requires
+   `contact: ContactDetails` with a **required** `email` — unconstructible without OQ-5. `/about`
+   reads `content/about.ts`; nothing needs the record yet. Not stubbed.
+8. **No legal routes.** IMPLEMENTATION_ORDER Phase 7 lists `/about` and `/contact` only; §11.8 files
+   `/legal/*` under "Phase 7, Milestone 8", and OQ-8 is unanswered. PART9's escape hatch is explicit
+   that with no policy text **the legal routes are omitted cleanly** — and `LIVE_TARGETS` already
+   withholds their links, so nothing dead-ends.
+
+### Verifications performed
+
+Against the emitted HTML and compiled CSS, never the source.
+
+- **`/about`: 1 `<main>`, 1 `<h1>`**, outline h1 → h2, no skip. Mission and vision present
+  **verbatim**. **Story and Open Source absent** from the markup.
+- **`/contact`: 1 `<main>`, 1 `<h1>`, 1 `<form>`, 10 `<details>`, 2 `ld+json`** (Organization +
+  FAQPage).
+- **THE LOAD-BEARING CHECK — every one of the 10 FAQPage answers is present in the DOM while
+  collapsed.** Parsed the emitted schema, then confirmed each `acceptedAnswer.text` appears in the
+  markup. This is the property the whole native-`<details>` ruling exists to protect: a JS accordion
+  that unmounted closed answers would leave the schema advertising questions Google cannot find, and
+  **the page would look identical**.
+- **No `<details>` carries `open`** — nothing pre-expanded. Exclusive grouping is per-category
+  (2/2/3/2/1 = 10), so opening a Products question does not close a Company one.
+- **The form is PART5's exactly:** name · email · company · subject · message. Every `<label for>`
+  resolves to a real control id. Four subjects, in PART5's order. **Four required markers — Company
+  is the one without**, and it is labelled "Optional." in words.
+- **INVENTED CONTACT INFO SWEEP — clean.** No email address, phone number, "based in", or reply-time
+  claim in the emitted HTML of either route. Repo-wide: **zero email literals, zero hardcoded
+  domains** (F8). The sweep initially hit a plausible address inside my own comment; genericised for
+  the same reason as the `h-64` comments.
+- **Accordion CSS compiled:** `.faq-answer{grid-template-rows:0fr}` and
+  `details[open]>.faq-answer{grid-template-rows:1fr}`.
+- **Off-scale sweep: CLEAN, project-wide, for the first time.** Bracketed-arbitrary sweep clean.
+  Byte-scan for literal U+2028/U+2029: none.
+
+### Browser verification still outstanding — NOT claimed
+
+| Check | Why |
+| --- | --- |
+| **The accordion's `0fr → 1fr` transition** | The documented PART7 deviation. Confirm it animates, that `min-h-0` is doing its job (without it the row never closes), and that reduced-motion flattens it via §9's 1ms collapse. |
+| **The exclusive accordion** | `<details name>` is the newest thing on the site. Safari/Firefox support for exclusive groups is recent — confirm it degrades to independent toggles rather than breaking. |
+| **The contact form end to end** | Submit empty → four errors announce at once; submit valid → the form is replaced by the banner. Under NVDA/VoiceOver, since `role="alert"` vs `role="status"` is the design. |
+| **The native `<select>` on iOS and Android** | The whole argument for native-over-custom is the OS picker. Nobody has seen it. |
+| **`/about` at 320px** | The ecosystem's second use — the connector geometry that Phase 3 never verified, now on a second route. |
+
+---
+
 ## Open owner questions
 
 Every one of these is a fact no document in the 27-document set contains. None can be

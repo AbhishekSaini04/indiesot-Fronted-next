@@ -8,7 +8,9 @@ import { Section } from '@/components/ui/section';
  * Mirrors the role hero: eyebrow, title, overview, CTA. No second column — unlike a
  * product page, a role hero carries no visual.
  *
- * Heights are on the closed spacing scale. `h-64` would emit nothing; see the sibling.
+ * Heights are on the closed spacing scale — an off-scale one emits nothing at all and
+ * collapses the block to zero height. See the sibling for why that trap is not spelled
+ * out by name here.
  */
 export default function CareerLoading() {
   return (

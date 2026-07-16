@@ -1,4 +1,4 @@
-import type { ApplicationSubmission, FieldError } from '@/types/forms';
+import type { ApplicationSubmission, ContactSubmission, FieldError } from '@/types/forms';
 
 /**
  * PART13: "Mirror validation on frontend." PART5: "Client-side validation."
@@ -51,6 +51,48 @@ export function validateApplication(submission: ApplicationSubmission): readonly
 
   if (isBlank(submission.phone)) {
     errors.push({ field: 'phone', message: 'Add a phone number we can reach you on.' });
+  }
+
+  return errors;
+}
+
+/**
+ * PART5 §Contact: "Client-side validation." The five fields are PART5's — Name,
+ * Email, Company (optional), Subject, Message.
+ *
+ * SHARES `EMAIL_PATTERN` AND `isBlank` WITH `validateApplication` RATHER THAN
+ * RESTATING THEM. Two email regexes in one codebase is how `/contact` starts
+ * accepting an address `/careers` rejects, and nobody notices until someone reports
+ * that one form works and the other does not.
+ *
+ * `company` IS DELIBERATELY UNVALIDATED. PART5 marks it optional, and "optional"
+ * means absent is fine AND blank is fine — a rule that rejected `"  "` would be
+ * inventing a requirement PART5 did not state.
+ *
+ * `subject` is checked for presence, not membership. The control is a native
+ * `<select>` over a closed union, so a value outside it cannot come from the form;
+ * a value outside it means the request did not come from the form, and that is the
+ * repository's problem to reject, not this function's to enumerate.
+ */
+export function validateContact(submission: ContactSubmission): readonly FieldError[] {
+  const errors: FieldError[] = [];
+
+  if (isBlank(submission.name)) {
+    errors.push({ field: 'name', message: 'Tell us your name.' });
+  }
+
+  if (isBlank(submission.email)) {
+    errors.push({ field: 'email', message: 'We need an email address to reply to.' });
+  } else if (!EMAIL_PATTERN.test(submission.email)) {
+    errors.push({ field: 'email', message: 'That does not look like an email address.' });
+  }
+
+  if (isBlank(submission.subject)) {
+    errors.push({ field: 'subject', message: 'Choose what this is about.' });
+  }
+
+  if (isBlank(submission.message)) {
+    errors.push({ field: 'message', message: 'Tell us what you are building.' });
   }
 
   return errors;
