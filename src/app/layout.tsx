@@ -5,9 +5,11 @@ import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
 import { SiteHeader } from '@/components/layout/site-header';
 import { ThemeProvider } from '@/components/layout/theme-provider';
+import { JsonLd } from '@/components/ui/json-ld';
 import { SkipLink } from '@/components/ui/skip-link';
 import { footer, navigation } from '@/content/navigation';
 import { inter, spaceGrotesk } from '@/lib/fonts';
+import { buildOrganizationSchema } from '@/lib/json-ld';
 import { SITE } from '@/lib/site';
 import '@/styles/globals.css';
 
@@ -52,13 +54,16 @@ export const viewport: Viewport = {
  * exporting it here applies ISR to every route on the site (§19.1). The footer's
  * copyright year is the thing that tempts you; it is computed at build instead.
  *
- * NO `<JsonLd schema={organizationSchema}>` YET. §11.1 puts Organization on the root
- * layout, but three of its fields are blocked on facts nobody has stated — `logo`
- * (OQ-9, no mark asset), and `sameAs`/`contactPoint` (no handles, no email). `logo`
- * is required by `OrganizationSchema`, so the block is total rather than partial.
- * Emitting it with an invented logo URL would be a machine-readable false claim on
- * every page of the site. Deferred to Phase 9 and recorded in PROGRESS.md —
- * MASTER_PROMPT's "omit it cleanly" rather than a placeholder.
+ * ORGANIZATION JSON-LD ON EVERY ROUTE — PART6, §11.1. Pulled forward from Phase 9 in
+ * Phase 4, because product schema needs it: `SoftwareApplication.publisher` is an
+ * `@id` reference, and with no Organization emitted anywhere it points at an entity
+ * nothing defines.
+ *
+ * Phase 2 deferred this on the grounds that `logo` was required and blocked on OQ-9.
+ * That was the type's mistake, not the schema's — schema.org does not require a logo.
+ * It is now optional and omitted, along with `sameAs` and `contactPoint`. An
+ * incomplete Organization is a degraded rich result; a missing one is no entity at
+ * all. See `lib/json-ld.ts`.
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -68,6 +73,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${inter.variable} ${spaceGrotesk.variable}`}
     >
       <body>
+        <JsonLd schema={buildOrganizationSchema()} />
         <ThemeProvider>
           {/* First focusable node in the document — 2.4.1 Bypass Blocks. */}
           <SkipLink />

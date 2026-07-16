@@ -102,3 +102,27 @@ export const contactCta: CtaBannerContent = {
     'Tell us what you are building and what it has to do. We will tell you honestly whether we are the right team for it.',
   actions: [{ label: 'Start a project', href: ROUTES.contact, variant: 'primary' }],
 };
+
+/**
+ * The product pages' closing CTA — PDG page section 11.
+ *
+ * PDG offers "Request a demo", "Contact us", "Explore documentation", "Join the
+ * waitlist" as EXAMPLES. Three of the four have **no v1 destination** — there is no
+ * demo booking, no docs site, no waitlist — and §14.2.1 names them as the class this
+ * whole live-target mechanism exists to catch. "Contact us" is the one that resolves,
+ * so it is the one that ships.
+ *
+ * Reused by all three product pages, which is the point: PART4 says "No
+ * page-specific copy", so this does not say "Start a Dairy360 project". A per-product
+ * variant would be three near-identical records to drift apart.
+ */
+export const productCta: CtaBannerContent = {
+  id: 'product-cta',
+  title: 'Interested in something like this?',
+  description:
+    'We build our own products and take on engineering work in the same areas. Tell us what you need and we will tell you whether we are the right team for it.',
+  actions: [
+    { label: 'Start a project', href: ROUTES.contact, variant: 'primary' },
+    { label: 'View all products', href: ROUTES.products, variant: 'secondary' },
+  ],
+};

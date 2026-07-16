@@ -4,26 +4,56 @@ import { ROUTES } from '@/constants/routes';
 import type { Product, ProductSummary } from '@/types/product';
 
 /**
- * THE HOMEPAGE'S PRODUCT CARDS. Every string here is supplied by a document
- * (§14.3.4) — `status` is agreed by all three, and `summary`, `cta.label` and
- * `highlights` are verbatim. Nothing below is invented except the icons, which are
- * a design choice, and the dashboard specs, which are covered by their own rule.
+ * THE THREE PRODUCTS. Every string here is supplied by a document (§14.3.4) —
+ * `status` is agreed by PART1, PART5 and CONTENT_DATABASE, and `summary`,
+ * `cta.label` and `highlights` are verbatim. Nothing below is invented except the
+ * icons, which are a design choice, and the dashboard specs, which are covered by
+ * their own rule.
  *
- * WHY THIS IS `ProductSummary` AND NOT `Product`. The full record demands
- * `overview`, `features` (each answering what/why/who), `stack` (a reason per
- * item), `roadmap` and `faqs` — all [OWNER INPUT REQUIRED] (OQ-6), and every one of
- * them *product-page* content. The homepage card needs none of it. See
- * `types/product.ts` for the split; `products` below stays empty and Phase 4 stays
- * deferred.
+ * ═══ THE TODO(owner) LEDGER — what each product is still missing ════════════════
  *
- * THE DASHBOARD SPECS ARE INVENTED ILLUSTRATIVE SAMPLE DATA, and that is sanctioned
- * rather than tolerated: §12.10 mandates code-built previews and rules that every
- * figure in them is UI sample data. Three enforcement rules apply and all three are
- * honoured here — obviously illustrative values, an explicitly descriptive caption,
- * and **no preview number may ever surface in marketing copy**. A reviewer who finds
- * one of these figures quoted in a heading has found a bug.
+ * These six fields are optional on `Product` and absent from all three records. Each
+ * is a PDG page section that therefore does not render. This is the complete list;
+ * there is nothing missing that is not named here.
+ *
+ *   TODO(owner): description  — PDG §2 sets it up; PART11: ≤120 words before features
+ *   TODO(owner): overview     — PDG page section 2
+ *   TODO(owner): features     — PDG page section 4. Each must answer what/why/who.
+ *                               PDG: "Do not list features without context."
+ *                               `highlights` CANNOT substitute — §15.3 is explicit
+ *                               that flat strings and contextual features are
+ *                               different fields for different surfaces.
+ *   TODO(owner): stack        — PDG page section 7. A REASON PER ITEM;
+ *                               PDG: "Avoid logo walls without explanation."
+ *   TODO(owner): roadmap      — PDG page section 9, Now/Next/Future.
+ *                               PDG: "Do not promise dates unless confirmed."
+ *   TODO(owner): faqs         — PDG page section 10. PART5/PART9: one per product.
+ *
+ * Also absent, and not even typed: PDG sections 3 (Key Benefits), 6 (Technical
+ * Architecture) and 8 (Use Cases). §15.3's table names them; its interface does not.
+ * Adding three more empty optionals would be shape without substance — the fields
+ * arrive with the content.
+ *
+ * WHERE THIS CONTENT LIVES, per PART9 §Repository Principles: "This repository is
+ * the public marketing website… It is NOT the codebase for Dairy360, Print360 or
+ * Nexora. Each product lives in its own repository." Those repos are not present
+ * here. The unblock is access to them — this is consolidation, not authorship.
+ *
+ * A FALSE LEAD, so nobody chases it twice: `PostgreSQL` and `Prisma` appear in
+ * PART13 and INTEGRATION.md, which describe a FUTURE BACKEND FOR THIS WEBSITE, and
+ * in a blog title whose premise §14.3.10 already flags as unconfirmed. Neither is a
+ * claim about any product's stack.
+ *
+ * ═══ THE DASHBOARD SPECS ═══════════════════════════════════════════════════════
+ *
+ * Invented illustrative sample data, and that is sanctioned rather than tolerated:
+ * §12.10 mandates code-built previews and rules that every figure in them is UI
+ * sample data. Three enforcement rules apply and all three are honoured — obviously
+ * illustrative values, an explicitly descriptive caption, and **no preview number may
+ * ever surface in marketing copy**. A reviewer who finds one of these figures quoted
+ * in a heading has found a bug.
  */
-export const productSummaries: readonly ProductSummary[] = [
+export const products: readonly Product[] = [
   {
     slug: 'dairy360',
     name: 'Dairy360',
@@ -168,59 +198,20 @@ export const productSummaries: readonly ProductSummary[] = [
   },
 ];
 
+/**
+ * A DERIVED VIEW, not a second array — `Product extends ProductSummary`, so the
+ * records above already satisfy it structurally.
+ *
+ * Phase 3 shipped these as two hand-maintained arrays, which was a duplication
+ * waiting to drift: a status changed in one and not the other would put the homepage
+ * card and the product page in disagreement about the same product. One array, two
+ * views, no drift.
+ *
+ * The annotation is what makes it a view rather than an alias: consumers of
+ * `productSummaries` see only the listing fields, so a card cannot quietly start
+ * depending on `overview` and break the day a product lacks one.
+ */
+export const productSummaries: readonly ProductSummary[] = products;
+
 /** PART5 §Products, verbatim — the section terminator on the homepage. */
 export const allProductsCta = { label: 'View all products', href: ROUTES.products } as const;
-
-/**
- * EMPTY BECAUSE THE SOURCE MATERIAL IS NOT IN THIS REPOSITORY — not because nobody
- * has looked.
- *
- * `productSummaries` above IS the consolidation. Every fact any file in this
- * repository states about Dairy360, Print360 and Nexora is already in it. The search
- * covered all 47 tracked documents, the full git history (nothing has ever been
- * deleted), and the parent directory. The complete inventory of what exists:
- *
- * | Field       | Source                                             |
- * |-------------|----------------------------------------------------|
- * | `name`      | PART1 · PART5 · CONTENT_DATABASE · MASTER_PROMPT    |
- * | `status`    | PART1 · PART5 · CONTENT_DATABASE — all three agree  |
- * | `summary`   | CONTENT_DATABASE §Product Inventory, verbatim       |
- * | `cta.label` | CONTENT_DATABASE §Product Inventory, verbatim       |
- * | `highlights`| PART5 §Products, verbatim                           |
- * | `slug`      | derived from `name` per PART8                       |
- *
- * That is the whole of it. There is no seventh row.
- *
- * WHY THERE IS NO MORE, and this is the load-bearing citation —
- * **PART9 §Repository Principles, verbatim:**
- *
- *   > "This repository is the public marketing website for IndieSoft.
- *   >  It is **not** the codebase for Dairy360, Print360 or Nexora.
- *   >  Each product lives in its own repository and is represented here through
- *   >  marketing pages."
- *
- * So there is no product code, no product README and no product architecture doc to
- * consolidate FROM. Those repositories are not present here or beside this one.
- *
- * `Product` additionally requires `description`, `overview`, `features` (each
- * answering what/why/who — PDG: "Do not list features without context"), `stack`
- * (a reason per item — PDG: "Avoid logo walls without explanation"), `roadmap` and
- * `faqs`. None of the six appears in any file in this repository. Writing them from
- * the six rows above would be inventing features for shipped software, which is the
- * one thing the honesty rule forbids outright.
- *
- * NOTE ON PostgreSQL + Prisma, because it looks like a lead and is not: those
- * strings appear in PART13 and INTEGRATION.md, which describe a **future backend for
- * this website**, and in a blog title. Neither is a claim about any product's stack.
- * §14.3.10 flags that title's premise as unconfirmed for exactly this reason.
- *
- * TO UNBLOCK, in order of directness:
- *   1. Point this repo at the three product repositories — their READMEs and
- *      architecture docs are, per PART9, where this content already lives.
- *   2. Or paste the equivalent material in, from whatever documents those repos hold.
- *
- * Either way it is consolidation, not authorship. Until then Phase 4's product PAGES
- * are blocked — though `/products`, the LISTING, needs only `productSummaries` and is
- * buildable today (ROADMAP Milestone 5's first item).
- */
-export const products: readonly Product[] = [];

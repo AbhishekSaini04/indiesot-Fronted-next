@@ -111,34 +111,60 @@ export interface ProductSummary {
  * THE FULL PRODUCT-PAGE RECORD. Field order mirrors PRODUCT_DESIGN_GUIDELINES' page
  * section order, so the interface reads top-to-bottom as the page renders.
  *
- * Every field below is [OWNER INPUT REQUIRED] (OQ-6) and every one is required.
- * That is why `src/content/products.ts` exports `productSummaries` (populated) and
- * `products` (empty): the homepage ships, the product pages do not, and the type
- * system says exactly that rather than a comment hoping someone reads it.
+ * EVERY FIELD BELOW IS OPTIONAL, AND THAT REVERSES §15.3. Recorded here rather than
+ * buried in a commit, because §15.3 argued the opposite at length:
+ *
+ *   > "Consequently every field above is required. The earlier draft carried
+ *   >  architecture / problem / solution / useCases / benefits / dashboard as
+ *   >  optional solely because OQ-1 was open… an optional field on a content type
+ *   >  means 'some products render this section and some don't', which is not what
+ *   >  PDG says — it specifies eleven sections for a product page, not eleven
+ *   >  candidates."
+ *
+ * That reasoning is sound and it lost to an owner ruling: **unknown information is
+ * marked TODO(owner)** rather than blocking the phase. The consequence is exactly
+ * what §15.3 predicted — a product page currently renders three of PDG's eleven
+ * sections — and the ruling accepts it knowingly. The alternative was inventing
+ * features for shipped software, which no type can make safe.
+ *
+ * WHAT PROTECTS THE ORIGINAL INTENT NOW THAT THE TYPE DOES NOT:
+ *
+ * 1. Every gap is a `TODO(owner)` in `content/products.ts`, named field by field.
+ * 2. The page renders a section ONLY when its content exists, so a missing field is
+ *    an absent section — never a heading over an empty div, never lorem, never a
+ *    placeholder. MASTER_PROMPT: "Omit it cleanly… Never leave broken placeholders."
+ * 3. All three products are missing the SAME fields, so the pages are consistent
+ *    with each other today. §15.3's real fear — one product rendering a section its
+ *    neighbour lacks — arrives the day ONE product's content lands. Populate all
+ *    three together, or accept that asymmetry deliberately.
  *
  * `highlights` and `features` are deliberately separate, not redundant: PART5
  * gives flat highlight strings for the homepage card, while PDG demands each
- * feature answer what/why/who. One field cannot serve both.
+ * feature answer what/why/who. One field cannot serve both — which is also why
+ * `highlights` cannot be promoted into a Feature Showcase to fill the gap.
  *
  * `problem` and `solution` are NOT here — they are case-study furniture and live
  * on `CaseStudy`, which is where PART4 puts them.
  *
- * KNOWN GAP FOR PHASE 4: §15.3's own section table names `benefits`,
- * `architecture` and `useCases` as page sections 3, 6 and 8, and its prose says the
- * OQ-1 compromise that made them optional "is now removed" — but the interface it
- * prints never grew them. They are not added here because Phase 3 does not consume
- * them and inventing a shape for content nobody has is the speculative abstraction
- * PART9 forbids. Phase 4 must reconcile the table against the interface.
+ * STILL UNRECONCILED: §15.3's own section table names `benefits`, `architecture`
+ * and `useCases` as page sections 3, 6 and 8, but the interface it prints has none
+ * of them. They are not added because no content exists for them either — adding
+ * three more empty optionals would be shape without substance. When the owner
+ * supplies that material, add the fields with it.
  */
 export interface Product extends ProductSummary {
-  /** PART11: "Do not exceed 120 words before feature lists." */
-  readonly description: string;
-  readonly overview: string;
-  readonly features: readonly ProductFeature[];
-  readonly stack: readonly TechStack[];
-  readonly roadmap: readonly RoadmapPhaseGroup[];
-  /** PART5/PART9: an FAQ on every product page. */
-  readonly faqs: readonly FAQ[];
+  /** PART11: "Do not exceed 120 words before feature lists." TODO(owner) — OQ-6. */
+  readonly description?: string;
+  /** TODO(owner) — OQ-6. PDG page section 2. */
+  readonly overview?: string;
+  /** TODO(owner) — OQ-6. PDG: each feature must answer what/why/who. */
+  readonly features?: readonly ProductFeature[];
+  /** TODO(owner) — OQ-6. PDG: "Avoid logo walls without explanation" → a reason per item. */
+  readonly stack?: readonly TechStack[];
+  /** TODO(owner) — OQ-6. PDG: "Do not promise dates unless confirmed." */
+  readonly roadmap?: readonly RoadmapPhaseGroup[];
+  /** PART5/PART9: an FAQ on every product page. TODO(owner) — OQ-6. */
+  readonly faqs?: readonly FAQ[];
 }
 
 /**

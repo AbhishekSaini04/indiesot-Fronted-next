@@ -46,10 +46,20 @@ export interface OrganizationSchema {
   /** `${SITE.url}/#organization` */
   readonly '@id': string;
   readonly name: 'IndieSoft';
-  /** BLOCKED — OQ-4, no production domain. */
+  /** Derived from `SITE.url`, which throws in production without a real domain. */
   readonly url: string;
-  /** BLOCKED — OQ-9, no mark asset. */
-  readonly logo: string;
+  /**
+   * OPTIONAL, reversing §18.2 — TODO(owner), OQ-9.
+   *
+   * schema.org does not require `logo` on Organization; Google's rich result wants
+   * one. Omitting it costs a rich-result enhancement. Typing it as required cost
+   * the ENTIRE schema, on every page of the site, because one asset does not exist
+   * — and it made `publisher: { '@id': … }` on SoftwareApplication a dangling
+   * reference to an entity nothing defined. An incomplete Organization is a
+   * degraded rich result; a missing one is no entity at all. Omit, do not invent a
+   * URL to an asset that isn't there.
+   */
+  readonly logo?: string;
   readonly description: string;
   readonly slogan: 'Crafting Digital Excellence';
   /**
@@ -70,8 +80,19 @@ export interface SoftwareApplicationSchema {
   readonly description: string;
   readonly url: string;
   readonly applicationCategory: 'BusinessApplication';
-  /** CONFIRM per product — Print360 is sourced as Android; the other two are inferred. */
-  readonly operatingSystem: string;
+  /**
+   * OPTIONAL, reversing §18.2 — TODO(owner) for Dairy360 and Nexora.
+   *
+   * §18.5 is explicit: Print360 → 'Android' is SOURCED (CONTENT_DATABASE: "built for
+   * Android devices"). Dairy360 → 'Web' and Nexora → 'Web' are **inferred** from
+   * "Multi-tenant" and "builds SaaS products" — inference, not fact, and §18.5 asks
+   * the owner to confirm the platform before emitting.
+   *
+   * So it is emitted for Print360 and omitted for the other two. Omitting a
+   * recommended property is a weaker rich result; emitting a guessed one is a
+   * machine-readable claim about what platform a product runs on.
+   */
+  readonly operatingSystem?: string;
   /** → Organization `@id`. */
   readonly publisher: SchemaRef;
   // offers / aggregateRating / review: DELIBERATELY ABSENT AND PERMANENTLY SO.

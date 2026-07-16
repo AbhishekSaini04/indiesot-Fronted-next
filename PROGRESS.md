@@ -23,7 +23,7 @@ console errors. Then update this file. Then commit using Conventional Commits.
 | 1 — Design System | ✅ Complete | 2026-07-16 |
 | 2 — Application Shell | ✅ Complete | 2026-07-16 |
 | 3 — Homepage | ✅ Complete (8 of 9 sections; Case Studies blocked) | 2026-07-16 |
-| 4 — Products | ⬜ Blocked (OQ-6) | |
+| 4 — Products | ✅ Complete — routes, JSON-LD, SSG; 3 of 11 sections pending content | 2026-07-16 |
 | 5 — Services | ⬜ Not started | |
 | 6 — Careers | ⬜ Blocked (OQ-7) | |
 | 7 — Company & Legal | ⬜ Blocked (OQ-5, OQ-8) | |
@@ -660,6 +660,112 @@ the year arrives.
   which asserts a legal form and a jurisdiction. That remains unwriteable.
 - The rendered-HTML audit inverted with it: it now asserts **no `© 0`** and **no range**, the
   latter because a range appearing would mean someone had invented a founding year.
+
+---
+
+## Phase 4 — Products ✅
+
+`/products` and `/products/[slug]` ×3, statically generated, with SoftwareApplication and
+BreadcrumbList JSON-LD. **Every product page renders 3 of PDG's 11 sections** — the other eight
+need content that exists in no file here, and each is a `TODO(owner)`.
+
+### Gates
+
+| Gate | Result |
+| --- | --- |
+| `npm run build` | ✅ exit 0 — 3 slugs prerendered via `generateStaticParams` |
+| `npm run lint` | ✅ exit 0 |
+| `npm run typecheck` | ✅ exit 0 |
+| `npx prettier --check .` | ✅ clean |
+
+| Route | Size | First Load JS |
+| --- | --- | --- |
+| `/products` | 821 B | 107 kB |
+| `/products/[slug]` ×3 | 821 B | 107 kB |
+
+### The ruling that unblocked this phase
+
+**Owner: "Unknown information should be marked TODO(owner)."** That reverses §15.3, which argued
+at length that every `Product` field must be required — *"an optional field on a content type
+means 'some products render this section and some don't', which is not what PDG says"*.
+
+That reasoning was sound and it lost to the ruling, knowingly. The predicted consequence is
+exactly what shipped: a three-section product page. The alternative was inventing features for
+shipped software, which no type makes safe.
+
+**What protects §15.3's intent now that the type doesn't:**
+
+1. Every gap is a `TODO(owner)` in `content/products.ts`, named field by field, with the PDG
+   section it blocks.
+2. **A section renders only when its content exists.** No heading over an empty div, no lorem, no
+   "coming soon" — verified against the emitted HTML on all four routes.
+3. All three products lack the *same* fields, so the pages are consistent today. §15.3's real
+   fear — one product rendering a section its neighbour lacks — arrives the day ONE product's
+   content lands. **Populate all three together, or accept that asymmetry deliberately.**
+
+### Deviations, and why
+
+1. **`Product`'s six page fields are now optional** — the ruling above. `description`,
+   `overview`, `features`, `stack`, `roadmap`, `faqs`.
+2. **`Organization` JSON-LD pulled forward from Phase 9.** Not ambition — necessity.
+   `SoftwareApplication.publisher` is an `@id` reference, and with no Organization emitted
+   anywhere it pointed at an entity nothing defined: broken structured data on all three product
+   pages. The Phase 2 deferral blamed OQ-9, but **that was the type's mistake, not the schema's**
+   — schema.org does not require `logo`. It is now optional and omitted, as are `sameAs`
+   (never emitted empty: an empty array claims the company has no presence anywhere) and
+   `contactPoint`. An incomplete Organization is a degraded rich result; a missing one is no
+   entity at all.
+3. **`operatingSystem` is optional and keyed by slug.** §18.5: Print360 → `Android` is SOURCED
+   (CONTENT_DATABASE: "built for Android devices"); Dairy360 and Nexora → "Web" is **inferred**,
+   and §18.5 asks the owner to confirm before emitting. So Print360 carries it and the other two
+   omit it. A `Record` rather than a default, because a default would silently give every future
+   product a platform nobody confirmed.
+4. **One preview per product page, not two.** §11.4 lists a `DashboardPreview` in the Hero AND a
+   standalone "Dashboard / UI Preview" section. There is one spec per product, so both means the
+   identical preview twice. PDG's Hero mandates a code-built preview by name, so the hero keeps
+   it. A second presentation needs a second spec, not a second render.
+5. **`TechnologyList` is not built**, though §11.3 puts it on the listing cards. `stack` is
+   TODO(owner) on all three, so there is nothing to render. A component with no content is the
+   speculative abstraction PART9 forbids; it lands with the data. Cards show `highlights`
+   (PART5 verbatim) instead.
+6. **`productSummaries` is now a derived view, not a second array.** Phase 3 shipped two
+   hand-maintained arrays — a drift waiting to happen, where a status changed in one would put
+   the homepage card and the product page in disagreement about the same product. `Product
+   extends ProductSummary`, so one array satisfies both.
+7. **The `[slug]` page wires `overview → Prose` conditionally** even though no product has one.
+   `Prose` exists and the mapping is exact, so the section appears the moment the field is filled.
+   The five sections whose components do NOT exist (Feature Showcase, Architecture, Stack,
+   Roadmap, FAQ) are not wired — none could be exercised.
+
+### Verifications performed
+
+- **43 assertions against the production server's HTML**, all passing.
+- **`publisher` resolves:** every `SoftwareApplication`'s `publisher['@id']` matches an
+  `Organization['@id']` emitted on the same page — parsed, not assumed.
+- **The honesty rule, machine-checked:** no `offers`, no `aggregateRating`, no `review` on any of
+  the three. §18.5 calls a fabricated `aggregateRating` the highest-consequence honesty failure
+  available in this codebase.
+- **`operatingSystem`:** present and `"Android"` on Print360; **absent** on Dairy360 and Nexora.
+- **No placeholders reached any page:** no `TODO`, no "coming soon", no lorem, no empty `<h2>`.
+- **BreadcrumbList:** `Home > Products > {name}`, final item omits `item`, intermediates carry it.
+- **A bad slug returns HTTP 404** (`dynamicParams = false`).
+- **`/products` cards carry no preview** — PART5's field list has none; FIGMA gives the *home*
+  card one. Same component, different variant.
+- **Regression:** the shell, homepage and JSON-LD escaping suites all still pass. Two of my own
+  assertions were stale and inverted with the behaviour — `verify-shell` asserted "no ld+json on
+  the shell", which was correct for Phase 2 and is now the wrong test.
+- **One false alarm worth recording:** the "preview renders once" check failed on all three until
+  I looked — Next serialises the whole tree into the RSC flight payload, so *any raw string
+  appears twice on every page*. The markup had exactly one `<figure>`. **Count elements, not
+  strings.**
+
+### Browser verification still outstanding — NOT claimed
+
+| Check | Why |
+| --- | --- |
+| **Do the product pages look finished, or unfinished?** | Three sections is honest but thin. Whether a hero + preview + CTA reads as "a polished SaaS page" (PDG's Final Principle) is a judgement only a person can make — and the answer may be "wait for content before launching these routes". |
+| The `device`-frame preview at `size="large"` in the hero's second column | Print360's frame is the one whose form factor differs; unverified at any width. |
+| Rich Results Test on `SoftwareApplication` | Blocked on OQ-4 (needs a public URL). |
 
 ---
 
