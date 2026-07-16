@@ -59,10 +59,19 @@ Read only: `IMPLEMENTATION_PLAN.md` §10.4 (sitemap), §16 (metadata), the route
 (it carries **the sitemap priority and robots directive for every route**), `PART6`. Grep; the plan
 is ~500 KB.
 
-**⚠ OQ-4 (the production domain) BLOCKS THIS ENTIRE PHASE.** Every canonical, the sitemap, robots,
-OG URLs and every JSON-LD `@id` derive from `SITE.url`. `lib/site.ts` throws in production without
-it — deliberately, so a guessed domain can never ship. **It is a ten-second answer and it is on the
-critical path.** The build works locally with `NEXT_PUBLIC_SITE_URL=https://indiesoft.example`.
+**✅ OQ-4 IS ANSWERED — the production origin is `https://indiesoft.cloud`** (owner, 2026-07-16).
+Phase 9 is unblocked. It is recorded in `.env.example`; the real value belongs in the **deploy
+platform's environment**, and `.env.local` deliberately stays on `http://localhost:3000` so local
+renders never emit production canonicals.
+
+**It is the APEX, not `www`.** `resolveSiteUrl()` normalises to `.origin`, so that value IS the
+canonical host for every URL the site emits. If the site is ever actually served from
+`www.indiesoft.cloud`, `.env.example` and the deployment must change **together** — canonicals on
+the apex while the site answers on `www` is a duplicate-content split that no test catches and
+Search Console reports weeks later. Serve one, 301 the other.
+
+Builds still need the variable present: `NEXT_PUBLIC_SITE_URL=https://indiesoft.cloud npm run build`
+(or rely on `.env.local`'s localhost for dev).
 
 Already done, so do not redo it:
 
@@ -231,12 +240,11 @@ focus entering the drawer and returning to the trigger; the skip link; body scro
 > These numbers are PROGRESS.md's, not `IMPLEMENTATION_PLAN.md` §5a's — the two sets collide.
 
 **Settled:** `--accent-ink: #020617` (ADR-018). OQ-2 footer columns (four, ADR-016). The footer
-copyright.
+copyright. **OQ-4 — the production domain is `https://indiesoft.cloud`** (2026-07-16). Phase 9 and
+the Rich Results Test are unblocked.
 
 **Open, by how much they block:**
 
-- **OQ-4 — the production domain.** **Blocks ALL of Phase 9**: canonicals, sitemap, robots, OG,
-  every JSON-LD `@id`. Ten seconds to answer, and it is next.
 - **OQ-6 — access to the three product repositories.** Unblocks 8 of 11 sections on three routes
   **and blog articles 1 and 2**. The largest content item.
 - **OQ-5 — legal entity, founded year, address, contact email, response time.** `/contact` has no
