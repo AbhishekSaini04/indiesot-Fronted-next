@@ -18,11 +18,25 @@ export function TypographySpecimens() {
         </Specimen>
       </SpecimenRow>
 
+      {/* `as` ON LEVEL 1 IS NOT COSMETIC. This row renders every level, in two theme
+          panes, so `level={1}` alone emitted TWO real <h1> elements — on a page that
+          already owns one ("Kitchen sink"). Three h1s, found by the Phase 10 audit.
+          `as="h2"` keeps the h1 TYPE STEP on screen, which is what a scale specimen
+          exists to show, while leaving the outline with exactly one h1. It is also
+          the pattern the "Decoupled size and tag" specimen below demonstrates by
+          name — this row just had to practise it. */}
       <SpecimenRow title="Heading — level">
         <div className="flex w-full flex-col gap-4">
           {LEVELS.map((level) => (
-            <Specimen key={level} label={`level={${level}} → <h${level}>`}>
-              <Heading level={level}>We build products, not slide decks</Heading>
+            <Specimen
+              key={level}
+              label={
+                level === 1 ? "level={1} as='h2' — see note" : `level={${level}} → <h${level}>`
+              }
+            >
+              <Heading level={level} as={level === 1 ? 'h2' : undefined}>
+                We build products, not slide decks
+              </Heading>
             </Specimen>
           ))}
         </div>

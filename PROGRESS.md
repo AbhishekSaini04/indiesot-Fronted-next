@@ -1571,6 +1571,147 @@ UTF-8 for U+00B7, served as `application/manifest+json`. **My console reads cp12
 
 ---
 
+## Phase 10 — Accessibility / Release-candidate audit ✅
+
+An audit phase: the deliverable is **findings and fixes**, not features. Every page was parsed —
+landmarks, ids, headings, ARIA, labels, metadata — and every finding was chased to a verdict rather
+than a count.
+
+**Four real bugs found and fixed. One of them was Critical and had been live since Phase 2.**
+
+New: `RELEASE_CHECKLIST.md`, `KNOWN_ISSUES.md`.
+
+### Gates (STEP 1 and STEP 8)
+
+| Gate | Result |
+| --- | --- |
+| `npm run build` | ✅ exit 0 — 19 static pages + 5 artifacts |
+| `npm run lint` | ✅ exit 0, **zero warnings** |
+| `npx tsc --noEmit` | ✅ exit 0 |
+| `npx prettier --check .` | ✅ clean |
+
+**Client budget: 9 slots, 8 used — unchanged.** No component was added.
+
+### What was fixed
+
+| # | Bug | Severity | Live since |
+| --- | --- | --- | --- |
+| 1 | **`/dev/kitchen-sink` rendered its own `<SkipLink>` and `<main id="main">` inside the layout's** — two `main` landmarks, two skip links, and **two elements sharing the id the skip link targets** | **CRITICAL** | **Phase 2** |
+| 2 | **`/products` heading order skipped h1 → h3** | HIGH | Phase 4 |
+| 3 | `/dev/kitchen-sink` emitted **three `<h1>`** | MEDIUM | Phase 1 |
+| 4 | `SITEMAP_PRIORITY` was dead while `sitemap.ts` hardcoded the same PART6 numbers inline | MEDIUM | Phase 9 |
+
+**#1 is the one that matters, and its lesson is sharper than the bug.** It is the *exact* defect
+PROGRESS.md records Phase 3 fixing on `/` — *"the Phase 0 placeholder carried its own
+`<main id="main">`… two main landmarks and two elements with the same id"*. The kitchen sink shipped
+in Phase 1, before the Phase 2 shell existed, and carried the same thing. It survived eight phases
+**because nobody parses the reference page** — the one page whose entire job is to assert that every
+primitive is correct. A duplicate `id="main"` makes the single control that exists for keyboard
+users land somewhere undefined.
+
+**#2** was fixed with a `headingLevel` prop on `ProductCard`/`ProductGrid` — the pattern
+`AlternatingSections` established in Phase 5. It moves the tag, never the size. `/products` passes
+2 because its cards *are* the page's top-level content under the hero's `<h1>`; the homepage keeps
+the default 3 because its cards sit under a section `<h2>`. **No section heading was invented to
+paper over it** — the hero already says "Software we own end to end".
+
+**#3** was fixed with `Heading`'s `as` prop, which the specimen two rows below already demonstrates
+by name. The type-scale row rendered `level={1}` in two theme panes — two real `<h1>`s on a page
+that already owned one.
+
+**#4** was mine, from Phase 9. Two sources of truth for one fact, and the constant was the dead one.
+`SITEMAP_PRIORITY` now carries all eleven values with their rationale, and `sitemap.ts` reads it and
+writes none. **The emitted sitemap is byte-identical** — verified.
+
+### What was found and deliberately NOT fixed
+
+`KNOWN_ISSUES.md` carries all of it. The two that decide the release:
+
+- **C-1 — `/contact` cannot put anyone in touch with anyone.** No email/phone/address (OQ-5) and the
+  form persists nothing. **The one defect on the site that actively misleads:** a visitor submits,
+  reads "we have your message", and nothing happened.
+- **C-2 — no browser verification, ever.** Ten phases, one image looked at.
+
+Also open: the provisional logo (H-1), `/blog` linked from the navbar with no articles (H-2),
+product pages at 3 of 11 sections (H-3), the OG image's typeface (H-4).
+
+The two `/dev/kitchen-sink` findings that remain are **cosmetic and correctly so**: an h2→h4 skip
+(specimen *sample content*, not an outline) and duplicate heading text (the two-pane light/dark
+design is the point of the page). Fixing either would alter what the specimens demonstrate, which
+an audit has no remit to do.
+
+### The audit tooling lied three times, and that is the finding
+
+Every one looked like a real bug and was not. **The rule CONTINUE.md has carried since Phase 8 — *a
+tool's output is a claim about the tool until proven otherwise* — applied to my own audit script:**
+
+1. **63 "unlabelled controls", including all 5 on `/contact`.** `re.findall` with a *capturing*
+   group returns the **group**, not the match — every control had been reduced to the bare string
+   `"input"`. `/contact`'s controls are correctly labelled; Phase 7's verification stands.
+2. **"23 `<header>` landmarks" on the kitchen sink.** `<header>` is a landmark **only when not
+   nested** in section/article/aside/nav/main. All 23 sit inside `<section>`s. Valid, and not
+   landmarks.
+3. **"The footer precedes the `<h1>`" and "the h1 is outside `<main>`".** Both true of the raw
+   bytes. **Next streams**: `<main>` holds a Suspense placeholder and the real content sits in
+   `<div hidden id="S:0">` at the end of the file, relocated by `$RC()` at runtime. **Element counts
+   are reliable; raw byte order across the shell and the streamed chunk is not the DOM order.**
+
+The script now strips chrome (`<dialog>`, the banner, the footer) before checking heading order, and
+excludes the kitchen sink's *deliberately* unlabelled specimens (`form-specimens.tsx` says so in
+words: *"these specimens exercise the CONTROLS, not the field"*). **Finding #2 survived all three
+corrections** — h1 and the h3s were both inside the same streamed chunk, and the fix reproduced
+there.
+
+### Verified clean (STEP 2)
+
+Across all 12 pages, after the fixes:
+
+- **1 `<h1>` per route** · **1 `<main>` per route** · **zero duplicate ids** · **zero heading skips**
+  on any real route.
+- **Every form control labelled** — `/contact` 5/5, `/careers/[slug]` 4/4 (under fixture).
+- **Zero dangling `aria-describedby` / `aria-labelledby` / `aria-controls`.**
+- **12 distinct `aria-*` attributes, all standard** — none invented. `aria-haspopup` emits (a past
+  silently-dropped bug).
+- **No positive `tabindex`.** **364 decorative SVGs `aria-hidden`.** **Zero `<img>` without alt** —
+  vacuously: the site has **zero raster images** (§16.10).
+- Canonical + description + `<title>` + `lang` on 12/12.
+
+### Performance (STEP 3)
+
+- **No unnecessary client components.** Eight files carry `'use client'`; each owns state, a
+  browser-only hook, or a DOM handler. `nav-links` needs `usePathname`; `error-state-specimens` must
+  be client to pass `onRetry` to a Server-*safe* component.
+- **No duplicate utilities.** One `cn()` (hand-rolled — no `clsx`/`tailwind-merge` dependency,
+  ADR-003). **One email regex**, shared by `validateContact` and `validateApplication` so the two
+  forms cannot disagree about an address.
+- **No duplicate imports** in any file. **No unimported modules.**
+- **80 "unused exports" — 79 are false.** Nearly all are `*Props` interfaces exported beside their
+  component (conventional), Next route conventions (`contentType`), same-file consumers, or the
+  **deliberately** unused JSON-LD types that record what emitting `JobPosting` would cost. The one
+  real hit was #4.
+- **Bundles:** 102 kB shared; 107 kB on 9 of 11 routes; **110 kB only on the two form routes**.
+  `/blog/[slug]` carries `ScrollProgress` and still rounds to 107 kB.
+
+### Accessibility (STEP 4) — what code review can and cannot settle
+
+Every interactive component was reviewed. The mechanisms are **present and correct in the markup**;
+none has been *experienced*. `MobileDrawer` is the highest-risk and the review is reassuring:
+native `<dialog>` + `showModal()` (platform focus trap, Escape, focus restoration, top layer), a
+`close` listener so `aria-expanded` cannot desync when the platform closes it, body scroll lock (the
+one thing the top layer does not give), and it closes on navigate — because Next does not unmount
+the layout, so it would otherwise stay open over the new page with focus still trapped.
+
+**None of that is verification.** `RELEASE_CHECKLIST.md` §4 ranks 13 browser-only checks by how
+likely each is to be broken. **No browser verification is claimed anywhere in this phase.**
+
+### Browser verification still outstanding — NOT claimed
+
+**All of it.** See `RELEASE_CHECKLIST.md` §4 (browser), §5 (mobile), §6 (Lighthouse). The backlog is
+ten phases deep and it is now **the largest risk on the project** — Phase 10's own gate says *"Fix
+issues before continuing"*, and the issues a browser will surface have not been surfaced yet.
+
+---
+
 ## Open owner questions
 
 Every one of these is a fact no document in the 27-document set contains. None can be

@@ -67,7 +67,14 @@ export default async function ProductsPage() {
 
       <Section background="subtle">
         <Container>
-          <ProductGrid products={products} variant="compact" />
+          {/* `headingLevel={2}` — the cards ARE this page's top-level content, under
+              the hero's <h1>. The homepage's default 3 is correct there because its
+              cards sit under a section <h2>; here it skipped h1 -> h3. Found in the
+              Phase 10 audit by parsing the emitted outline, live since Phase 4.
+              There is deliberately no section <h2> to fix it with instead: the hero
+              already says "Software we own end to end", and a second heading
+              restating it would be furniture. */}
+          <ProductGrid products={products} variant="compact" headingLevel={2} />
         </Container>
       </Section>
 

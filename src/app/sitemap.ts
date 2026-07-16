@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-import { ROUTES } from '@/constants/routes';
+import { ROUTES, SITEMAP_PRIORITY } from '@/constants/routes';
 import { blogRepository, careerRepository, productRepository } from '@/lib/repositories';
 import { absoluteUrl } from '@/lib/url';
 
@@ -49,9 +49,11 @@ import { absoluteUrl } from '@/lib/url';
  * signals it did not ask for. §10.4's table proposes values and §16.4 overrules it —
  * the more specific section wins, and Google has said for years it ignores the hint.
  *
- * Priorities: PART6 supplies `/` 1.0, `/products` 0.9, `/services` 0.8, `/blog` 0.7,
- * `/legal` 0.2. The rest are [ENGINEERING DECISION] per §16.4, interpolated into the
- * gaps PART6's own descending commercial ordering leaves.
+ * **Every priority comes from `SITEMAP_PRIORITY`, none is written here.** The first
+ * draft of this file inlined the numbers while that constant sat in
+ * `constants/routes.ts` citing the same PART6 line — two sources of truth for one
+ * fact, and the constant was the dead one. Caught by the Phase 10 audit. The
+ * rationale per value lives with the constant.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, posts, roles] = await Promise.all([
@@ -61,40 +63,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   return [
-    { url: absoluteUrl(ROUTES.home), priority: 1.0 },
+    { url: absoluteUrl(ROUTES.home), priority: SITEMAP_PRIORITY.home },
 
-    { url: absoluteUrl(ROUTES.products), priority: 0.9 },
-    // 0.9, level with the hub: PART5 titles the section "Products (Centerpiece)".
+    { url: absoluteUrl(ROUTES.products), priority: SITEMAP_PRIORITY.products },
     ...products.map((product) => ({
       url: absoluteUrl(`/products/${product.slug}`),
-      priority: 0.9,
+      priority: SITEMAP_PRIORITY.productDetail,
     })),
 
-    { url: absoluteUrl(ROUTES.services), priority: 0.8 },
+    { url: absoluteUrl(ROUTES.services), priority: SITEMAP_PRIORITY.services },
+    { url: absoluteUrl(ROUTES.contact), priority: SITEMAP_PRIORITY.contact },
 
-    // 0.7 [ENGINEERING DECISION] — PART5's "Definition of Success" makes "How to
-    // contact the company" one of five things a visitor must grasp in 10 seconds.
-    { url: absoluteUrl(ROUTES.contact), priority: 0.7 },
-
-    { url: absoluteUrl(ROUTES.blog), priority: 0.7 },
+    { url: absoluteUrl(ROUTES.blog), priority: SITEMAP_PRIORITY.blog },
     ...posts.map((post) => ({
       url: absoluteUrl(`/blog/${post.slug}`),
-      priority: 0.7,
+      priority: SITEMAP_PRIORITY.blogPost,
       // A REAL date or none. This is the one place `lastModified` is honest, because
       // the value came from the owner rather than from `Date.now()`.
       lastModified: post.updatedAt ?? post.publishedAt,
     })),
 
-    // 0.6 [ENGINEERING DECISION] — trust/supporting pages, below the commercial ones
-    // PART6 ranks explicitly. PART1/PART3 insist IndieSoft is "product-first".
-    { url: absoluteUrl(ROUTES.about), priority: 0.6 },
-    { url: absoluteUrl(ROUTES.careers), priority: 0.6 },
-
-    // 0.5 [ENGINEERING DECISION] — time-bound content that churns; the lowest
-    // non-legal tier. Emitted only if roles exist, which today they do not.
+    { url: absoluteUrl(ROUTES.about), priority: SITEMAP_PRIORITY.about },
+    { url: absoluteUrl(ROUTES.careers), priority: SITEMAP_PRIORITY.careers },
     ...roles.map((role) => ({
       url: absoluteUrl(`/careers/${role.slug}`),
-      priority: 0.5,
+      priority: SITEMAP_PRIORITY.careerDetail,
     })),
   ];
 }

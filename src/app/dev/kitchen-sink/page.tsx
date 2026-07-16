@@ -37,7 +37,6 @@ import {
 } from '@/app/dev/kitchen-sink/sections/utility-specimens';
 import { Container } from '@/components/ui/container';
 import { ScrollProgress } from '@/components/ui/scroll-progress';
-import { SkipLink } from '@/components/ui/skip-link';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import type { ComponentType } from 'react';
 
@@ -225,15 +224,29 @@ const SECTIONS: readonly SectionEntry[] = [
  * Each section renders its specimens twice, in forced-light and forced-dark panes,
  * so both themes are on screen at once rather than one toggle apart. See
  * `kitchen-sink-section.tsx`.
+ *
+ * ═══ NO `<SkipLink>` AND NO `<main>` HERE — THE LAYOUT OWNS BOTH ═══════════════
+ *
+ * This file shipped in Phase 1, before the Phase 2 shell existed, and carried its
+ * own. From Phase 2 until the Phase 10 audit parsed this page, it therefore emitted
+ * **two skip links and two `<main id="main">` elements** — invalid HTML, two `main`
+ * landmarks (1.3.1), and two elements sharing the id the skip link targets, which
+ * makes the one control that exists for keyboard users land somewhere undefined.
+ *
+ * **It is the exact bug PROGRESS.md records Phase 3 fixing on `/`**, in the file
+ * nobody thought to parse because it is "just the reference page". The reference
+ * page is the one place every primitive is asserted to be correct.
+ *
+ * `SkipLinkSpecimens` still demonstrates the component below; a specimen is not a
+ * second live instance.
  */
 export default function KitchenSinkPage() {
   return (
     <>
-      <SkipLink />
       {/* Exactly one live instance — two fixed bars would stack on the same four
           pixels. Its own specimen section explains what to look for. */}
       <ScrollProgress />
-      <main id="main">
+      <div>
         <header className="border-b border-line py-12">
           <Container size="wide">
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -277,7 +290,7 @@ export default function KitchenSinkPage() {
             Specimens={Specimens}
           />
         ))}
-      </main>
+      </div>
     </>
   );
 }

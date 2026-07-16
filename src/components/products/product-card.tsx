@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import type { ElementType } from 'react';
 
 import { DashboardPreview } from '@/components/products/dashboard-preview';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +16,18 @@ export interface ProductCardProps {
   readonly variant?: ProductCardVariant;
   readonly showPreview?: boolean;
   readonly showHighlights?: boolean;
+  /**
+   * The product name's SEMANTIC level. Visually always the h3 step — this moves the
+   * tag, not the size, the same decoupling `AlternatingSections` uses and `Heading`'s
+   * `as` prop exists for.
+   *
+   * Defaults to 3, which is what the homepage needs: its cards sit under the
+   * "Software we own end to end" `<h2>`. **`/products` passes 2**, because there the
+   * cards are the page's top-level content directly under the hero's `<h1>` — and 3
+   * skipped a level. Found in the Phase 10 audit by parsing the emitted outline;
+   * shipped since Phase 4 (PART4: "Maintain heading hierarchy").
+   */
+  readonly headingLevel?: 2 | 3;
   readonly className?: string;
 }
 
@@ -48,14 +61,18 @@ export function ProductCard({
   variant = 'featured',
   showPreview = variant === 'featured',
   showHighlights = true,
+  headingLevel = 3,
   className,
 }: ProductCardProps) {
+  // `h2` | `h3`. Capitalized because JSX reads a lowercase tag as a literal element.
+  const HeadingTag: ElementType = `h${headingLevel}`;
+
   return (
     <Card variant="outlined" as="article" className={cn('flex h-full flex-col', className)}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <product.icon aria-hidden="true" className="size-5 text-accent" />
-          <h3 className="text-h3 text-ink">{product.name}</h3>
+          <HeadingTag className="text-h3 text-ink">{product.name}</HeadingTag>
         </div>
         <Badge variant="status" status={product.status}>
           {product.status}

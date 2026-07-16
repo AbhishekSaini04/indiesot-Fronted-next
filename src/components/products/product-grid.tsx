@@ -5,6 +5,8 @@ import { cn } from '@/utils/cn';
 export interface ProductGridProps {
   readonly products: readonly ProductSummary[];
   readonly variant?: ProductCardVariant;
+  /** Forwarded to each card's name. See `ProductCard` — `/products` passes 2. */
+  readonly headingLevel?: 2 | 3;
   readonly className?: string;
 }
 
@@ -27,13 +29,23 @@ const VARIANT_STYLES = {
   compact: 'sm:grid-cols-2 lg:grid-cols-3',
 } as const satisfies Record<ProductCardVariant, string>;
 
-export function ProductGrid({ products, variant = 'featured', className }: ProductGridProps) {
+export function ProductGrid({
+  products,
+  variant = 'featured',
+  headingLevel,
+  className,
+}: ProductGridProps) {
   if (products.length === 0) return null;
 
   return (
     <div className={cn('grid items-stretch gap-6', VARIANT_STYLES[variant], className)}>
       {products.map((product) => (
-        <ProductCard key={product.slug} product={product} variant={variant} />
+        <ProductCard
+          key={product.slug}
+          product={product}
+          variant={variant}
+          headingLevel={headingLevel}
+        />
       ))}
     </div>
   );
