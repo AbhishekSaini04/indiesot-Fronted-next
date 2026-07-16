@@ -3,17 +3,24 @@ import type { AlternatingItem } from '@/types/marketing';
 import type { ContactSubject } from '@/types/forms';
 
 export interface ContactDetails {
-  /** [OWNER INPUT REQUIRED] */
+  /**
+   * The canonical `email`/`phone` are `SITE.email` / `SITE.phone` (OQ-5, supplied
+   * 2026-07-16) — the single source of truth that the contact page, footer and
+   * Organization JSON-LD read, because `content/*` may not import `lib/` (F3). These
+   * fields exist on the type for completeness / a future `company` record; live
+   * rendering does not read email/phone from here.
+   */
   readonly email: string;
   readonly phone?: string;
+  /** [OWNER INPUT REQUIRED] — the open half of OQ-5. A guessed address bounces. */
   readonly address?: string;
   /**
-   * "We reply within N days." [OWNER INPUT REQUIRED] — OQ-5.
+   * "We reply within N days." [OWNER INPUT REQUIRED] — OQ-5, still open.
    *
    * A response time is a COMMITMENT, not copy. It shipped once by accident:
    * `contact.mock.ts`'s success message promised "within two business days" from
    * Phase 0, invisible until Phase 7 put a form on screen to render it. Corrected
-   * there. If it belongs anywhere it belongs here, supplied by the owner.
+   * there. None has been supplied, so none is shown.
    */
   readonly responseTime?: string;
 }

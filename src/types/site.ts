@@ -17,6 +17,20 @@ export interface SiteConfig {
   readonly url: string;
   readonly locale: string;
   /**
+   * The official contact email (OQ-5, supplied 2026-07-16). The single source of
+   * truth — the contact page, the footer and `Organization.contactPoint` all read it
+   * from here rather than restating the literal. `content/*` cannot import `lib/`
+   * (lint rule F3), so contact values live in config, not content, and reach the
+   * copy layer through the page/layout.
+   */
+  readonly email: string;
+  /**
+   * The official contact phone in DISPLAY form, e.g. `+91 9350069551` (OQ-5). The
+   * `tel:` href is derived by stripping spaces at the call site, so one value serves
+   * both the visible number and the link.
+   */
+  readonly phone: string;
+  /**
    * The year IndieSoft was founded, or `0` when not yet configured.
    *
    * `0` is never rendered: the footer falls back to `© {buildYear}` — the

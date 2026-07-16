@@ -65,6 +65,14 @@ export const SITE = {
   url: resolveSiteUrl(),
   locale: 'en',
   /**
+   * OFFICIAL CONTACT — OQ-5, supplied by the owner 2026-07-16. This is the single
+   * source of truth: the contact page (`mailto:`), the footer, and the Organization
+   * JSON-LD `contactPoint` all read `SITE.email` / `SITE.phone` rather than repeating
+   * the literal. `phone` is the display form; `tel:` strips the spaces at each link.
+   */
+  email: 'work.indiesoft@gmail.com',
+  phone: '+91 9350069551',
+  /**
    * 0 = NOT YET CONFIGURED. It is never rendered.
    *
    * TODO(owner): set the year IndieSoft was founded. Until then the footer prints

@@ -12,6 +12,7 @@ import { contact } from '@/content/contact';
 import { faqs } from '@/content/faq';
 import { buildFaqPageSchema } from '@/lib/json-ld';
 import { buildMetadata } from '@/lib/metadata';
+import { SITE } from '@/lib/site';
 import { absoluteUrl } from '@/lib/url';
 
 export const metadata: Metadata = buildMetadata({
@@ -27,34 +28,26 @@ export const metadata: Metadata = buildMetadata({
  *
  * NO BREADCRUMB — PART4: "Only on nested routes." `/contact` is top-level.
  *
- * ═══ THE CONTACT INFO COLUMN IS ABSENT, AND IT IS THIS ROUTE'S DEFINING FACT ════
+ * ═══ THE CONTACT INFO COLUMN — NOW POPULATED (OQ-5 answered 2026-07-16) ═════════
  *
- * §11.7 draws a two-column split: contact info (email · location · response time)
- * beside the form. It also says, in the same section:
+ * §11.7 draws contact info beside the form, and for seven phases it rendered as one
+ * column because no email, phone or address existed in any document. The owner has
+ * now supplied an **email and phone** (not an address — that half of OQ-5 is still
+ * open), so the info block above the form is real: `mailto:` and `tel:` links a
+ * visitor can actually use.
  *
- *   > "`/contact` is the only route where a contact address is unavoidable, and
- *   > **no document contains one**."
+ * The values come from `SITE`, the single source of truth — not from
+ * `content/contact.ts`, because `content/*` cannot import `lib/` (lint rule F3), so
+ * the config layer owns the fact and the page composes it with the labels. One value
+ * feeds the visible number and the `tel:` href (spaces stripped).
  *
- * All four values are OQ-5 and all four are unanswered, so the split renders as one
- * column. Every alternative is an invented, checkable, publishable fact — a guessed
- * address bounces and the bounce is ours; a country read off the products' domain is
- * inference; a reply-time promise is a commitment. `content/contact.ts` argues each
- * one, and deliberately spells none of them out.
+ * **The form is no longer the only channel.** `contactRepository.submit()` is still a
+ * mock that persists nothing (PART6 mandates a mock for v1), so the email and phone
+ * are the real destinations and the form is the convenience — its success message now
+ * points a visitor at the email as the channel that actually reaches someone.
  *
- * The reply-time promise **shipped by accident** — it was `contact.mock.ts`'s success
- * message from Phase 0, invisible for six phases until this page gave it a surface.
- * Corrected there, and it is why `ContactDetails.responseTime` now exists as an owner
- * field rather than a string sitting in a repository.
- *
- * **A FORM IS NOT A CONTACT METHOD.** `contactRepository.submit()` is a mock that
- * persists nothing — PART6 mandates a mock for v1 and IMPLEMENTATION_ORDER Phase 7
- * asks for a "Mock submission flow", so the mock is correct and sanctioned. But it
- * means this page currently offers no way to actually reach anyone, and the honest
- * summary is that **the route works and has no destination.**
- *
- * That is a launch decision, not an engineering one, and it is recorded as one in
- * PROGRESS.md. Answer OQ-5, populate `contact.details`, and the info column appears
- * with no code change here.
+ * Still open (OQ-5): a street address and a legal entity name. No response time is
+ * shown — that is a commitment, not copy, and none was supplied.
  *
  * ═══ THE FAQ ═══════════════════════════════════════════════════════════════════
  *
@@ -106,7 +99,33 @@ export default function ContactPage() {
             Send us a message
           </Heading>
 
-          {/* Contact details column: TODO(owner), OQ-5. See the header. */}
+          {/* The real contact channels (OQ-5). `mailto:`/`tel:` from `SITE`, above
+              the form because they are the destinations that actually reach someone;
+              the form is the convenience. `tel:` strips the display spaces. */}
+          <dl className="mt-8 flex flex-col gap-6 border-y border-line py-6 sm:flex-row sm:gap-12">
+            <div>
+              <dt className="text-caption uppercase tracking-wide text-ink-subtle">Email us</dt>
+              <dd className="mt-1">
+                <a
+                  href={`mailto:${SITE.email}`}
+                  className="text-body text-accent underline underline-offset-4 hover:text-accent-hover"
+                >
+                  {SITE.email}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-caption uppercase tracking-wide text-ink-subtle">Call us</dt>
+              <dd className="mt-1">
+                <a
+                  href={`tel:${SITE.phone.replace(/\s+/g, '')}`}
+                  className="text-body text-accent underline underline-offset-4 hover:text-accent-hover"
+                >
+                  {SITE.phone}
+                </a>
+              </dd>
+            </div>
+          </dl>
 
           <div className="mt-10">
             <ContactForm subjects={contact.subjects} />

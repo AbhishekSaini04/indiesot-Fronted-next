@@ -1,37 +1,36 @@
+import { SITE } from '@/lib/site';
 import type { ContactRepository } from '@/types/repositories';
 
 /**
  * The deliberate exception to the `server-only` rule: this module imports NO
- * content, so the contact form (a client component) can call it directly without
- * dragging the content layer into the browser bundle.
+ * **content**, so the contact form (a client component) can call it directly without
+ * dragging the content layer into the browser bundle. `SITE` (config, not content —
+ * `lib/site.ts` imports only `@/types`) is safe to import for exactly this reason.
  *
- * Do not add a content import here. If this file ever needs one, it needs a Server
- * Action instead.
+ * Do not add a **content** import here. If this file ever needs one, it needs a
+ * Server Action instead.
  *
  * PART6 mandates a mock async action for v1 — no endpoint is built. Phase 7 wires
  * the form to this method; validation lives in `lib/validation.ts` and runs before
  * the call.
  *
- * ═══ THE MESSAGE PROMISED A REPLY TIME UNTIL PHASE 7, AND SHOULD NOT HAVE ══════
+ * ═══ THE MESSAGE NOW POINTS AT A REAL CHANNEL (OQ-5 answered 2026-07-16) ═══════
  *
- * It read "We will reply within two business days." That is a **commitment**, not
- * microcopy: a response time is contact information, it is OQ-5, and no document
- * states one. It was written in Phase 0 and was invisible for six phases because no
- * form existed to render it — the moment `/contact` shipped, an invented SLA would
- * have gone on screen. A reminder that content can ship before its surface does, and
- * that the gates cannot see copy at all.
+ * **This method persists nothing** — no endpoint, no inbox, no recipient — so the
+ * form is a convenience, not the destination. Now that an official email exists, the
+ * success message names it as the channel that actually reaches someone. It still
+ * does NOT promise a response time: that is a commitment, not microcopy, and none was
+ * supplied. `SITE.email` is the single source, so this cannot drift from the contact
+ * page and footer.
  *
- * What it says now is true of a mock: the message was received by the page. It does
- * NOT say "sent", "delivered" or when anyone will reply, because
- * **this method persists nothing** — there is no endpoint, no inbox, no recipient.
- *
- * That honesty has a floor, and it is a launch decision rather than an engineering
- * one: a form that drops messages should not be the only contact channel on a
- * contact page. Answer OQ-5, then this returns a real promise. See PROGRESS.md.
+ * (It once read "We will reply within two business days" — an invented SLA that
+ * shipped in Phase 0 and was invisible for six phases because no form rendered it.
+ * The reminder stands: content can ship before its surface, and the gates cannot see
+ * copy.)
  */
 export const mockContactRepository: ContactRepository = {
   submit: async () => ({
     ok: true,
-    message: 'Thanks — we have your message and we will get back to you.',
+    message: `Thanks — we have your message. You can also reach us directly at ${SITE.email}.`,
   }),
 };

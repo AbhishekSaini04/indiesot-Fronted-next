@@ -21,44 +21,26 @@ export const contactSubjects = [
  *
  * `headline` and `description` are CONTENT_DATABASE VERBATIM (§14.3.11).
  *
- * ═══ `details` IS ABSENT, AND IT IS THE MOST IMPORTANT THING ON THIS PAGE ═══════
+ * ═══ EMAIL AND PHONE NOW LIVE — IN `SITE`, NOT HERE (OQ-5, 2026-07-16) ══════════
  *
- * §11.7, verbatim: "`/contact` is the only route where a contact address is
- * unavoidable, and **no document contains one**."
+ * §11.7 draws contact info beside the form, and for seven phases it stayed empty
+ * because no email, phone or address existed in any document. The owner has now
+ * supplied an **email and phone**. They are **not** in this file: `content/*` cannot
+ * import `lib/` (lint rule F3), and the values belong to the single source of truth,
+ * `SITE`. The contact page reads `SITE.email` / `SITE.phone` for its `mailto:` /
+ * `tel:` block, the footer reads the same, and `Organization.contactPoint` too — so
+ * the fact lives once and cannot drift.
  *
- * Email, phone, address and response time are all OQ-5 and all unanswered. So the
- * two-column split §11.7 draws — contact info beside the form — renders as one
- * column. There is no honest alternative:
- *
- * - A plausible `hello@`-style address on a guessed domain is still a guess at a
- *   real, checkable, publishable fact. A visitor who mails it gets a bounce, and
- *   the bounce is our fault.
- * - A country or city inferred from the products' domain is inference, not a
- *   stated fact.
- * - A reply-time promise is a COMMITMENT. One shipped once, by accident, in
- *   `contact.mock.ts`'s success message — written in Phase 0 and invisible until
- *   Phase 7 built a form to render it. Corrected there.
- *
- * NONE OF THE THREE IS SPELLED OUT ABOVE, deliberately. Phase 5 learned that naming
- * a forbidden thing in a comment has consequences — prose there compiled a Tailwind
- * utility into production CSS. The milder version applies here: a literal address in
- * a comment hardcodes a domain (F8) and puts a false positive in the
- * invented-contact-info grep, which is the one audit protecting this route.
- *
- * **A form is not a contact method.** It is the only channel this route currently
- * offers, and `contactRepository.submit()` is a mock that persists nothing (PART6
- * mandates a mock for v1; IMPLEMENTATION_ORDER Phase 7 asks for a "Mock submission
- * flow"). So today this page cannot actually put anyone in touch with anyone.
- *
- * **That is a launch decision, not an engineering one — see PROGRESS.md.** The route
- * is correct and it works; what it lacks is a destination. Answer OQ-5 and populate
- * `details`; the info column appears with no code change.
+ * `ContactContent.details` therefore carries no email/phone here. It remains typed
+ * for the two values STILL open under OQ-5 — a street `address` and a `responseTime`
+ * — which are owner-blocked (a guessed address bounces; a reply time is a commitment,
+ * not copy). Neither is invented.
  */
 export const contact: ContactContent = {
   headline: "Let's build something meaningful.",
   description: "Tell us about your goals and we'll review your requirements.",
   subjects: contactSubjects,
 
-  // details: TODO(owner) — OQ-5. email · phone · address · responseTime.
-  // Do not populate any of these from inference. See the header.
+  // details: email/phone come from SITE (see header). `address` and `responseTime`
+  // remain TODO(owner) — the open half of OQ-5. Do not populate from inference.
 };

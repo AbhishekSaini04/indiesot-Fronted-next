@@ -143,3 +143,9 @@ an apparent conflict between two documents.
 - **Server Components by default.** Client Components only where interaction requires them.
 - **No `any`.** Prefer `unknown` and narrow. No `ts-ignore`, no `eslint-disable`.
 - **No hardcoded strings in components.** Copy lives in `src/content`.
+
+## Contact
+
+IndieSoft — <work.indiesoft@gmail.com> · +91 9350069551.
+Contact details are configured once in [`src/lib/site.ts`](src/lib/site.ts) (`SITE.email` /
+`SITE.phone`) and consumed by the contact page, the footer and the Organization JSON-LD.

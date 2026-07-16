@@ -40,13 +40,17 @@ export const ORGANIZATION_ID = `${SITE.url}/#organization`;
  * the schema's literal types because `SITE` is `as const satisfies SiteConfig` — the
  * literals survive, so no cast is needed and none is used.
  *
- * THREE FIELDS ARE OMITTED RATHER THAN GUESSED:
+ * `contactPoint` IS NOW EMITTED — OQ-5 answered (2026-07-16). It carries only the
+ * two truthful fields the owner supplied, `email` and `telephone`, both read from
+ * `SITE` so the schema cannot drift from the visible contact page and footer.
+ * `telephone` is E.164 (spaces stripped) as schema.org expects. `areaServed`,
+ * `availableLanguage` and a street address are omitted rather than guessed.
+ *
+ * TWO FIELDS ARE STILL OMITTED RATHER THAN GUESSED:
  * - `logo` — TODO(owner), OQ-9. No mark asset exists in any form.
  * - `sameAs` — TODO(owner), OQ-9. **Omitted entirely, never emitted empty:** an
  *   empty `sameAs` is a machine-readable claim that the company has no presence
  *   anywhere, which is a different and worse statement than saying nothing.
- * - `contactPoint` — TODO(owner), OQ-5. No document contains an email, a phone
- *   number, a city or a country. Do not invent `hello@indiesoft.…`.
  */
 export function buildOrganizationSchema(): OrganizationSchema {
   return {
@@ -57,6 +61,14 @@ export function buildOrganizationSchema(): OrganizationSchema {
     url: SITE.url,
     description: SITE.description,
     slogan: SITE.tagline,
+    contactPoint: [
+      {
+        '@type': 'ContactPoint',
+        contactType: 'customer support',
+        email: SITE.email,
+        telephone: SITE.phone.replace(/\s+/g, ''),
+      },
+    ],
   };
 }
 

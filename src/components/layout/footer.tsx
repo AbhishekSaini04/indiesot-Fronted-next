@@ -11,10 +11,13 @@ export interface FooterProps {
   readonly social: readonly SocialLink[];
   /**
    * The LEGAL ENTITY, which is not necessarily the brand string "IndieSoft".
-   * [OWNER INPUT REQUIRED] — OQ-5.
+   * [OWNER INPUT REQUIRED] — OQ-5 (legal-name half still open).
    */
   readonly legalName: string;
   readonly foundedYear: number;
+  /** Official contact — `SITE.email` / `SITE.phone` (OQ-5). `tel:` strips the spaces. */
+  readonly email: string;
+  readonly phone: string;
 }
 
 /**
@@ -71,7 +74,7 @@ function copyrightYears(foundedYear: number): string {
   return hasRange ? `${foundedYear}–${buildYear}` : `${buildYear}`;
 }
 
-export function Footer({ columns, social, legalName, foundedYear }: FooterProps) {
+export function Footer({ columns, social, legalName, foundedYear, email, phone }: FooterProps) {
   return (
     <footer className="border-t border-line">
       <Container size="wide">
@@ -82,6 +85,28 @@ export function Footer({ columns, social, legalName, foundedYear }: FooterProps)
               <p className="mt-3 max-w-narrow text-small text-ink-muted">
                 Software products and engineering, built to last.
               </p>
+
+              {/* The real contact channels (OQ-5), kept to the brand column so the
+                  Company/Products/Resources link columns stay clean. `tel:` strips
+                  the display spaces; both values come from `SITE`. */}
+              <ul className="mt-6 flex flex-col gap-2">
+                <li>
+                  <a
+                    href={`mailto:${email}`}
+                    className="text-small text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
+                  >
+                    {email}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`tel:${phone.replace(/\s+/g, '')}`}
+                    className="text-small text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
+                  >
+                    {phone}
+                  </a>
+                </li>
+              </ul>
             </div>
 
             {/* A column with no links renders nothing — see footer-column.tsx. The

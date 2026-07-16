@@ -102,6 +102,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             social={footer.social}
             legalName={footer.copyrightHolder}
             foundedYear={SITE.foundedYear}
+            email={SITE.email}
+            phone={SITE.phone}
           />
         </ThemeProvider>
       </body>

@@ -1781,6 +1781,51 @@ verification is claimed anywhere in this review.**
 
 ---
 
+## Official contact information embedded ✅ (2026-07-16)
+
+The owner supplied the two contact facts that had blocked `/contact` since Phase 0 —
+**email `work.indiesoft@gmail.com`, phone `+91 9350069551`** — and they are now propagated
+everywhere they belong. **This partly answers OQ-5** (email + phone); the legal entity name,
+founded year, and street address remain open.
+
+### Single source of truth
+
+Both values live in **`SITE` (`src/lib/site.ts`)**, added to `SiteConfig`. Everything reads them
+from there — nothing restates the literal. `content/*` cannot import `lib/` (lint rule F3), so the
+facts sit in config and reach the copy layer through the page and layout, not through content.
+
+### Where it now appears
+
+| Surface | What ships |
+| --- | --- |
+| **Contact page** (`app/contact/page.tsx`) | An "Email us / Call us" block above the form — `mailto:work.indiesoft@gmail.com` and `tel:+919350069551` (display `+91 9350069551`; `tel:` strips the spaces). |
+| **Footer** (every route) | Email and phone in the brand column, as `mailto:` / `tel:` links, kept out of the link columns to stay clean. |
+| **Organization JSON-LD** (`lib/json-ld.ts`) | `contactPoint` now emitted — `email` + `telephone` (E.164, `+919350069551`), read from `SITE`. Previously omitted rather than guessed. |
+| **Contact form success message** (`contact.mock.ts`) | Now points the visitor at the email as the channel that actually reaches someone — the mock still persists nothing. **No response time promised.** |
+| **README** | A `## Contact` line with the official details and a pointer to `SITE`. |
+
+### Verified in the emitted output
+
+`mailto:` and `tel:` links present on the contact page **and** the footer; the visible email/phone
+render; `Organization.contactPoint` carries both fields with the telephone in E.164. Gates:
+`tsc` ✅, `build` ✅, `lint` ✅ (the one warning is unrelated — see below).
+
+### Not changed, and why
+
+- **Address / response time:** still `TODO(owner)` — a guessed address bounces and a response time
+  is a commitment, not copy. `Organization` emits no `PostalAddress`; the contact page shows no SLA.
+- **Kitchen-sink form specimens** (`ada@example.com`, `+91…`) are **demo placeholder text** on a
+  `noindex` dev page, not owner contact — left untouched per "do not modify unrelated placeholders."
+- **INTEGRATION.md** contains no owner-contact placeholder (its `email`/`phone` are API field names);
+  nothing to replace.
+- **`src/content/products.ts` carried an unrelated, uncommitted working-tree change** (the entire
+  Nexora product entry deleted) that predates this task and was **not made as part of it.** It is
+  left exactly as found — **not** folded into this commit — so the contact-info change stays
+  scoped. See the deliverable report; if removing Nexora was intended it should be a separate,
+  explicit change (as-is it also leaves `GraduationCap` an unused import, the lone build warning).
+
+---
+
 ## Open owner questions
 
 Every one of these is a fact no document in the 27-document set contains. None can be
@@ -1804,7 +1849,7 @@ structured data a search engine will index.
 | **OQ-2** | Are the footer columns Company / Products / Resources / Legal — four, or five with Services split out? | Phase 2 | Content edit only. The footer is data-driven, so this is not a rework risk. |
 | ~~**OQ-3**~~ | ~~Confirm `--accent-ink: #020617`~~ | — | ✅ **RESOLVED 2026-07-16 → ADR-018.** Owner reviewed it rendered and ruled: *"Accessibility takes priority over white text."* Closed; reopens only if the brand palette changes. |
 | ~~**OQ-4**~~ | ~~What is the production domain?~~ | — | ✅ **RESOLVED 2026-07-16 — `https://indiesoft.cloud`.** Owner-supplied; it appears in no specification document. Recorded in `.env.example`; the real value belongs in the **deploy platform's environment**, and `.env.local` stays on localhost so local renders do not emit production canonicals. **The apex, not `www`** — `resolveSiteUrl()` normalises to `.origin`, so this value IS the canonical host. If the site is ever served from `www`, that line and the deployment change together; canonicals on the apex while the site answers on `www` is a duplicate-content split no test catches. **Unblocks Phase 9** (sitemap, robots, manifest, OG) and the Rich Results Test. |
-| **OQ-5** | Legal entity name, founded year, registered address, contact email. | Phase 7 (`/contact`); the footer is no longer blocked | **No longer visibly blocking (2026-07-16).** The footer renders `© 2026 IndieSoft` — the publication year alone, which is true without `foundedYear`; set `SITE.foundedYear` and it widens to `© {founded}–2026` with no code change. `copyrightHolder` is the trade name, which is ordinary practice and less precise rather than false. `TODO(owner)` markers sit at both config points. `/contact` is still blocked on the address and email. |
+| **OQ-5** | Legal entity name, founded year, registered address, ~~contact email~~ · ~~contact phone~~. | Phase 7 (`/contact`) | **PARTLY ANSWERED (2026-07-16): email + phone supplied.** `work.indiesoft@gmail.com` and `+91 9350069551` are now in `SITE` (single source) and rendered on the contact page (`mailto:`/`tel:`), the footer, and `Organization.contactPoint`. **`/contact` now has a real destination.** Still open: **legal entity name** (footer copyright still shows the trade name `IndieSoft` — ordinary and true, not false), **founded year** (footer shows `© 2026`, the publication year alone; set `SITE.foundedYear` to widen the range), and a **street address** (`Organization` omits `PostalAddress`; a guessed one bounces). No response time is shown — a commitment, not copy, and none was supplied. |
 | **OQ-6** | **Access to the Dairy360 / Print360 / Nexora repositories** — or their READMEs and architecture docs pasted across. Needed: overview, features (what/why/who each), stack with a reason per item, roadmap, FAQs. | Phase 4 (`[slug]` pages only) | **Reframed 2026-07-16 — this is an ACCESS question, not an authorship one.** The consolidation is done: `productSummaries` holds every fact this repo states (name, status, summary, cta.label, highlights, slug — six fields, exhaustively searched across all 47 docs, the full git history and the parent directory). **PART9 §Repository Principles is why there is no more: "It is not the codebase for Dairy360, Print360 or Nexora. Each product lives in its own repository."** Those repos are not here. `/products` (the listing) is unblocked and buildable off `productSummaries`; only the three `[slug]` pages are blocked. |
 | **OQ-7** | Are there real open roles? | Phase 6 | `careers.ts` is `[]` — a valid shippable state that renders the empty state. **Do not invent openings:** a fabricated JobPosting is an honesty violation and, as structured data, a search-engine one. |
 | **OQ-8** | Privacy policy and terms-of-service text; jurisdiction. | Phase 7 | **Do not ship an AI-drafted privacy policy.** It is both an honesty-rule violation and a legal liability. If unsupplied, the two legal routes and the footer Legal column are omitted cleanly and this line is the record of why. |
