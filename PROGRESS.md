@@ -1429,6 +1429,148 @@ commit**; the real content was restored from a copy taken beforehand. Same metho
 
 ---
 
+## Phase 9 — SEO & PWA ✅
+
+`sitemap.xml`, `robots.txt`, `manifest.webmanifest`, `opengraph-image` and `icon.svg`, plus the
+audit of the metadata and JSON-LD that have shipped since Phase 0. **Unblocked by OQ-4** —
+`https://indiesoft.cloud`, answered the same day.
+
+**No service worker** (IMPLEMENTATION_ORDER Phase 9, explicit).
+
+### Gates
+
+| Gate | Result |
+| --- | --- |
+| `npm run build` | ✅ exit 0 — five new artifacts, all prerendered |
+| `npm run lint` | ✅ exit 0 |
+| `npx tsc --noEmit` | ✅ exit 0 |
+| `npx prettier --check .` | ✅ clean |
+
+| Artifact | Route |
+| --- | --- |
+| `sitemap.ts` | `/sitemap.xml` — 10 entries |
+| `robots.ts` | `/robots.txt` |
+| `manifest.ts` | `/manifest.webmanifest` |
+| `opengraph-image.tsx` | `/opengraph-image` — a real 1200×630 PNG, 18 kB |
+| `icon.svg` | `/icon.svg` — **provisional** mark |
+
+**Client budget: 9 slots, 8 used — unchanged.** Every artifact is build-time.
+
+### The sitemap is honest in both directions
+
+**Verified bidirectionally, which is the only way this check means anything:**
+
+- **Every one of the 10 URLs has a prerendered page. Zero 404s.** A sitemap listing a 404 is a
+  Search Console error, not a cosmetic issue.
+- **Only two pages are absent, both correctly:** `/_not-found` (a 404 page must never be listed) and
+  `/dev/kitchen-sink`.
+
+**`/legal/privacy` and `/legal/terms` are NOT in it — and §16.4's own code block lists them.** That
+code was written when the legal routes were expected; OQ-8 is unanswered and Phase 7 omitted them
+cleanly under PART9's escape hatch. **Emitting them would submit two 404s to Google on every
+deploy.** `ROUTES.privacy`/`.terms` stay in the route map because the map is the route map, not the
+build state.
+
+**`/careers/[slug]` and `/blog/[slug]` contribute nothing**, because their repositories return `[]`.
+That is the derivation doing its job: the same `getAll()` that feeds `generateStaticParams` feeds
+the sitemap, so a page and its entry cannot drift — in either direction.
+
+**No `lastModified` on static pages** (`new Date()` at build time claims every page changed on every
+deploy — a false freshness signal, and the honesty rule governs machine-readable claims exactly as
+it governs prose). **No `changeFrequency`** — §16.4 overrules §10.4's table; PART6 specifies
+priorities only.
+
+### The lint rule that caught the plan
+
+**F9 fired on `constants/og-tokens.ts` — the very file §16.6 mandates to satisfy F9.**
+
+§16.6: *"Import hex values from `src/constants/og-tokens.ts` so PART10's 'Never use raw hex values
+inside components' is honoured by indirection… the two are the only places in the codebase where a
+hex literal is legitimate."* But F9's scope is all of `src/`, so the sanctioned home is itself a
+violation. The plan mandates a file the project's own lint rule forbids.
+
+**The exemption is granted in the config and it is NARROWER than the precedent.** `site.ts` sits in
+a blanket `ignores` (exempt from F8 *and* F9); `og-tokens.ts` is exempt from **F9 only** — a token
+module has no business naming a domain, so F8 still binds it. **Proven, not asserted:** a probe
+`https://` literal added to the file still failed the build, then was removed.
+
+F9 also caught a **real** violation in the same run — the OG image drew the monogram's strokes with
+an inline `#FFFFFF`. The rule was right (a hex inline is a hex inline even when it is only white)
+and the fix was the missing `OG_TOKENS.accentInk`, not an exemption.
+
+### Deviations from the plan, and why
+
+1. **The OG image renders in Satori's default face, not Space Grotesk 700.** §16.6 specifies the
+   face loaded from `src/assets/fonts/` as a **`.ttf`** (Satori supports ttf/otf/woff, **not
+   woff2** — the format `next/font` prefers — so the face would load twice, by two mechanisms).
+   **No font file is committed anywhere in this repository, and a typeface is a licensed binary
+   asset, not something to generate.** The layout, tokens, proportions and 1200×630 are all correct;
+   the wordmark is in the wrong family until someone commits the `.ttf` and adds `fonts: [...]`.
+   **Fetching it from a CDN at build time is not the fix** — the build would then depend on a
+   third-party host, which is what PART9's dependency policy exists to prevent.
+2. **`manifest.ts` ships with NO `icons` array**, though PART6 requires one. **No logo asset exists**
+   (OQ-9); §16.7's code references three `/icons/*.png` files and there is no `public/` directory.
+   The choice was to omit the array or point it at three 404s. **An install prompt with no icon is
+   degraded; one whose icons 404 is broken, and it fails silently** — the manifest parses,
+   Lighthouse's audit fails with a message nobody reads, and the installed app has no icon. Same
+   shape as `Organization.logo`: omitted rather than invented.
+3. **`app/icon.svg` is a PROVISIONAL hand-authored monogram.** §16.9 sanctions this explicitly and
+   the distinction matters: PART2/PART3/PART9 ban **stock photography and AI-generated
+   illustration**, while PART10 mandates *"Illustrations — Build using SVG, CSS, HTML."* A
+   hand-authored geometric monogram is squarely in the sanctioned category. PART3 does not ask us to
+   *create* a logo — it **documents one that already exists** and nobody attached the files.
+   **§16.9's third rule is non-negotiable and is honoured: "A mark we drew is not 'the official
+   IndieSoft logo' until the owner says it is."** It says so in the file. **Replacing it is on the
+   pre-launch gate.** Two colours only, both from globals.css §1; pure rects, no font dependency —
+   a favicon that needs Space Grotesk renders as a fallback face on every machine without it.
+4. **§16.9's `sharp` raster path is NOT taken.** It would generate the three PWA PNGs from that SVG
+   via a devDependency and a one-off script. **Generating branded rasters from a placeholder is how
+   a placeholder becomes the brand.** It lands with the real mark, in one commit.
+5. **No per-route OG variants.** §16.6 reads "one branded image" as one branded *template* and adds
+   `products/[slug]/opengraph-image.tsx` for the "Product name (when applicable)" slot. Deferred:
+   the routes that would carry one render zero pages or TODO(owner) content, and a variant is worth
+   building when the face is right.
+6. **No `apple-icon.tsx`** (§16.8). It needs the raster path and an opaque background decision; it
+   lands with the icon set.
+7. **`manifest.description` reads `about.mission`** rather than §16.7's inlined literal. That module
+   already owns the mission and `/about` renders it; two copies of one sentence is how the install
+   prompt and the About page drift apart.
+
+### Verifications performed
+
+- **The sitemap, both directions** — see above. 10 entries, 0 missing pages, 2 justified omissions.
+- **The OG image is a real PNG**: magic bytes verified, **1200×630 exactly** (PART6's mandate),
+  18 kB, `content-type: image/png`.
+- **AND IT WAS LOOKED AT.** Rendered and viewed — the first piece of this site's output anyone has
+  seen in nine phases. The monogram reads, the accent rule and tagline land, the field is slate-50.
+  The wordmark is visibly not Space Grotesk, which is deviation 1 confirmed rather than assumed.
+- **`/dev/kitchen-sink`'s three mechanisms, each checked:** `<meta name="robots" content="noindex,
+  nofollow">` (the actual instruction — `Disallow` prevents *crawling*, not indexing of a URL found
+  elsewhere, and a disallowed page's `noindex` is **never read**); absent from the sitemap;
+  disallowed in robots.txt. The real protection is the third thing no file can enforce: **nothing
+  indexable links to it.**
+- **No indexable route carries `noindex` by mistake** — all seven checked, all `index, follow`.
+- **12 canonicals, all on `https://indiesoft.cloud`.** Every JSON-LD `@id` too.
+- `robots.txt` and the manifest were read as emitted, not as authored.
+- Off-scale sweep **CLEAN** (held since Phase 7). Emails, domains: none.
+
+**One false alarm worth recording, and it is the third of its kind.** The manifest's `name` appeared
+as `IndieSoft Â· Crafting…` — textbook mojibake. It is not: the raw bytes are `\xc2\xb7`, clean
+UTF-8 for U+00B7, served as `application/manifest+json`. **My console reads cp1252.** After Phase
+5's `md\:` escaping and Phase 8's `<time dateTime>` casing, the rule is now explicit in CONTINUE.md:
+**a tool's output is a claim about the tool until proven otherwise.**
+
+### Browser verification still outstanding — NOT claimed
+
+| Check | Why |
+| --- | --- |
+| **The favicon at 16px** | The monogram was designed at 64px and viewed at 1200px. A three-rect "I" can turn to mush in a browser tab, which is the one size that matters for it. |
+| **The OG card in a real unfurl** | Slack/X/LinkedIn composite against their own chrome and crop differently. The Rich Results Test is **now unblocked** by OQ-4 — run it on the three `SoftwareApplication` pages and `/contact`'s FAQPage. |
+| **Install the PWA** | Manifest + HTTPS + no icons. Confirm it installs and that the missing icon degrades to the favicon rather than failing. |
+| **`robots.txt` and `sitemap.xml` over HTTP** | Verified as build output, not as served responses. |
+
+---
+
 ## Open owner questions
 
 Every one of these is a fact no document in the 27-document set contains. None can be

@@ -58,6 +58,21 @@ const layers = [
   },
 ];
 
+/**
+ * F8 and F9, extracted so the two blocks below can grant a NARROW exemption — F9
+ * alone for `og-tokens.ts` — instead of ignoring both rules for a file that only
+ * needs one of them relaxed.
+ */
+const F8_NO_HARDCODED_DOMAIN = {
+  selector: 'Literal[value=/^https?:\\u002F\\u002F/]',
+  message: 'F8: never hardcode a domain. Use absoluteUrl() from @/lib/url (PART6).',
+};
+
+const F9_NO_RAW_HEX = {
+  selector: 'Literal[value=/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]',
+  message: 'F9: never use a raw hex value in a component. Use a design token (PART10).',
+};
+
 const eslintConfig = [
   {
     ignores: ['.next/**', 'out/**', 'build/**', 'node_modules/**', 'next-env.d.ts'],
@@ -80,19 +95,34 @@ const eslintConfig = [
     // src/lib/site.ts is the only module allowed to name a URL (it holds the
     // development-only localhost fallback).
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/lib/site.ts'],
+    ignores: ['src/lib/site.ts', 'src/constants/og-tokens.ts'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: 'Literal[value=/^https?:\\u002F\\u002F/]',
-          message: 'F8: never hardcode a domain. Use absoluteUrl() from @/lib/url (PART6).',
-        },
-        {
-          selector: 'Literal[value=/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]',
-          message: 'F9: never use a raw hex value in a component. Use a design token (PART10).',
-        },
-      ],
+      'no-restricted-syntax': ['error', F8_NO_HARDCODED_DOMAIN, F9_NO_RAW_HEX],
+    },
+  },
+
+  {
+    /**
+     * `og-tokens.ts` is F9's ONE legal home, and this exemption is structural rather
+     * than a convenience — §16.6: "the only places in the codebase where a hex
+     * literal is legitimate."
+     *
+     * Two consumers cannot read a CSS custom property and therefore cannot use a
+     * design token: **Satori** (behind `ImageResponse`) implements a CSS subset with
+     * no custom properties, and a **JSON manifest** has no stylesheet at all. F9's
+     * message says "in a component" and the rule's scope is the whole of `src/`, so
+     * it fires on the very module the plan mandates to satisfy it. The rule is right
+     * in general and over-broad here, exactly as F8 is right in general and wrong for
+     * `constants/schema.ts`'s vocabulary IRI.
+     *
+     * **F9 ONLY.** F8 still binds this file — a token module has no business naming a
+     * domain, and `site.ts`'s blanket `ignores` entry is broader than it needs to be
+     * for reasons that do not apply here. Granting the narrower exemption keeps the
+     * grant honest: the hexes are the point, a URL would be a mistake.
+     */
+    files: ['src/constants/og-tokens.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', F8_NO_HARDCODED_DOMAIN],
     },
   },
 ];
