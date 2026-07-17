@@ -97,10 +97,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             {children}
           </main>
 
+          {/*
+            `legalName` comes from `SITE`, not from `footer` — OQ-5 closed 2026-07-17.
+            The registered entity stopped being footer copy the moment the certificate
+            portal needed to sign in the same name; `content/navigation.ts` cannot
+            reach `SITE` (F3), so config arrives here as a prop. See types/navigation.ts.
+          */}
           <Footer
             columns={footer.columns}
             social={footer.social}
-            legalName={footer.copyrightHolder}
+            legalName={SITE.legalName}
             foundedYear={SITE.foundedYear}
             email={SITE.email}
             phone={SITE.phone}

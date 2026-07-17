@@ -23,12 +23,20 @@ const compat = new FlatCompat({ baseDirectory: __dirname });
 const layers = [
   {
     files: ['src/types/**'],
-    forbidden: ['@/content/*', '@/lib/*', '@/components/*', '@/hooks/*', '@/utils/*'],
+    forbidden: ['@/content/*', '@/data/*', '@/lib/*', '@/components/*', '@/hooks/*', '@/utils/*'],
     message: 'F1: src/types is the leaf contract. It imports nothing.',
   },
   {
     files: ['src/utils/**'],
-    forbidden: ['@/content/*', '@/lib/*', '@/components/*', '@/hooks/*', 'next', 'next/*'],
+    forbidden: [
+      '@/content/*',
+      '@/data/*',
+      '@/lib/*',
+      '@/components/*',
+      '@/hooks/*',
+      'next',
+      'next/*',
+    ],
     message:
       'F2: src/utils must stay pure. Anything framework- or project-aware belongs in src/lib.',
   },
@@ -39,8 +47,37 @@ const layers = [
       'F3: content is data. It may import types and constants only, so a CMS swap replaces the source alone.',
   },
   {
+    /**
+     * F3b — `src/data/**` is the RECORD layer, on the same terms as `src/content/**`.
+     *
+     * ═══ THIS BLOCK EXISTS BECAUSE ITS ABSENCE WAS A HOLE, NOT A GAP ═══════════
+     *
+     * `src/data/` is new (the certificate registry). Until this block, NO `files:`
+     * glob matched it and NO forbid list named `@/data/*` — so `src/data/` could have
+     * imported components, and `components/ui/**` could have imported the certificate
+     * registry directly, both with lint green. That is the exact edge F4 exists to
+     * forbid, reachable by a path F4 never mentioned.
+     *
+     * The subtlety worth stating once: **every forbid list here is an allowlist by
+     * omission.** A rule that names `@/content/*` does not cover `@/data/*`; adding a
+     * top-level directory silently widens what every other layer may import. So the
+     * new directory gets its own block AND `@/data/*` is appended to the four lists
+     * that already exclude `@/content/*` — F1, F2, F4 and F5. One without the other
+     * is half a rule.
+     *
+     * Records, not copy — which is why `src/data/` rather than folding certificates
+     * into `src/content/`. Content is prose a CMS would own; the registry is issued
+     * credentials. The owner authors this file by hand, one object per certificate,
+     * and asked for it by that name.
+     */
+    files: ['src/data/**'],
+    forbidden: ['@/components/*', '@/lib/*', '@/hooks/*', '@/content/*'],
+    message:
+      'F3b: src/data holds records. It may import types and constants only — the same contract as src/content.',
+  },
+  {
     files: ['src/components/ui/**'],
-    forbidden: ['@/content/*', '@/lib/repositories/*'],
+    forbidden: ['@/content/*', '@/data/*', '@/lib/repositories/*'],
     message: 'F4: UI primitives are content-independent. Pass data in as props.',
   },
   {
@@ -75,7 +112,17 @@ const F9_NO_RAW_HEX = {
 
 const eslintConfig = [
   {
-    ignores: ['.next/**', 'out/**', 'build/**', 'node_modules/**', 'next-env.d.ts'],
+    // `.next-verify/**` is the isolated verification build (see next.config.ts's
+    // `distDir`). Build output is not source and must never be linted — without this
+    // entry `eslint .` walks the emitted webpack chunks and reports on them.
+    ignores: [
+      '.next/**',
+      '.next-verify/**',
+      'out/**',
+      'build/**',
+      'node_modules/**',
+      'next-env.d.ts',
+    ],
   },
 
   ...compat.extends('next/core-web-vitals', 'next/typescript'),

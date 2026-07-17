@@ -22,6 +22,12 @@ export type {
 
 export type { Author, BlogCategory, BlogPost } from '@/types/blog';
 export type { Benefit, Career, CareersPage, EmploymentType } from '@/types/career';
+export type {
+  Certificate,
+  CertificateStatistics,
+  CertificateStatus,
+  CertificateType,
+} from '@/types/certificate';
 export type { Company, ContactDetails } from '@/types/company';
 export type { FAQ, FAQCategory } from '@/types/faq';
 export type {

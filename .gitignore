@@ -8,6 +8,10 @@
 /out/
 next-env.d.ts
 
+# Verification builds — `NEXT_DIST_DIR=.next-verify next build`, so a production build
+# can be checked without corrupting a running dev server's `.next`. See next.config.ts.
+/.next-verify/
+
 # production
 /build
 

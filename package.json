@@ -12,6 +12,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "brand:assets": "node scripts/generate-brand-assets.mjs",
+    "brand:verify": "node scripts/verify-brand-assets.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -32,6 +34,7 @@
     "eslint": "9.39.5",
     "eslint-config-next": "15.5.20",
     "prettier": "3.9.5",
+    "sharp": "0.34.5",
     "tailwindcss": "4.3.2",
     "typescript": "5.9.3"
   }

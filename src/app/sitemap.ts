@@ -1,7 +1,12 @@
 import type { MetadataRoute } from 'next';
 
-import { ROUTES, SITEMAP_PRIORITY } from '@/constants/routes';
-import { blogRepository, careerRepository, productRepository } from '@/lib/repositories';
+import { certificateVerifyPath, ROUTES, SITEMAP_PRIORITY } from '@/constants/routes';
+import {
+  blogRepository,
+  careerRepository,
+  certificateRepository,
+  productRepository,
+} from '@/lib/repositories';
 import { absoluteUrl } from '@/lib/url';
 
 /**
@@ -56,10 +61,11 @@ import { absoluteUrl } from '@/lib/url';
  * rationale per value lives with the constant.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, posts, roles] = await Promise.all([
+  const [products, posts, roles, certificates] = await Promise.all([
     productRepository.getAll(),
     blogRepository.getAll(),
     careerRepository.getAll(),
+    certificateRepository.getAll(),
   ]);
 
   return [
@@ -89,5 +95,40 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: absoluteUrl(`/careers/${role.slug}`),
       priority: SITEMAP_PRIORITY.careerDetail,
     })),
+
+    /**
+     * THE CERTIFICATE PORTAL.
+     *
+     * The hub and the lookup form are always here — both are real pages that render at
+     * 200 with an empty registry.
+     *
+     * The per-certificate spread degrades to nothing today (`certificates` is `[]`),
+     * which is the same property that keeps `careers` and `blog` out of the index
+     * while they are empty: **the sitemap never advertises a URL that 404s.** That
+     * matters more here than anywhere else on the site, because with
+     * `dynamicParams = false` every certificate URL that is not in this array IS a
+     * 404 — the sitemap and the route set are derived from one `getAll()`, so they
+     * cannot disagree.
+     *
+     * ONLY `Verified` CERTIFICATES ARE SUBMITTED. A revoked one still has a working,
+     * truthful page — a recruiter scanning its QR must land on it — but submitting it
+     * to Google would ask for a search result titled "<name> | Internship Certificate |
+     * IndieSoft" for a credential the company has withdrawn. The SERP shows the title,
+     * not the status badge that contradicts it. `generateMetadata` sets `index: false`
+     * on the same condition; this is the other half, and neither alone is enough:
+     * `noindex` asks a crawler not to list a page, the sitemap asks it to.
+     */
+    { url: absoluteUrl(ROUTES.certificates), priority: SITEMAP_PRIORITY.certificates },
+    { url: absoluteUrl(ROUTES.certificatesVerify), priority: SITEMAP_PRIORITY.certificatesVerify },
+    ...certificates
+      .filter((certificate) => certificate.status === 'Verified')
+      .map((certificate) => ({
+        url: absoluteUrl(certificateVerifyPath(certificate.certificateNumber)),
+        priority: SITEMAP_PRIORITY.certificateDetail,
+        // A REAL date, from the owner, like the blog's. The issue date is when this
+        // record came into existence and it never changes afterwards — which is what
+        // makes it honest here, where `new Date()` at build would not be.
+        lastModified: certificate.issueDate,
+      })),
   ];
 }

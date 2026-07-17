@@ -1,5 +1,6 @@
 import { ROUTES } from '@/constants/routes';
-import type { Footer, FooterColumn, Navigation } from '@/types/navigation';
+import { products } from '@/content/products';
+import type { Footer, FooterColumn, NavLink, Navigation } from '@/types/navigation';
 
 /**
  * Labels are copy and live here. Route paths are behaviour and live in
@@ -54,18 +55,73 @@ export const footerColumns: readonly FooterColumn[] = [
   },
   {
     title: 'Products',
+    /**
+     * ═══ DERIVED FROM THE REGISTRY. NEVER HAND-LISTED. ══════════════════════════
+     *
+     * These four links were written out by hand, and the third was `Nexora ->
+     * /products/nexora`. **That link 404'd on every page of the site.**
+     *
+     * Nexora is a real product and it is deliberately not public yet
+     * (`content/faq.ts`: "Nexora is in development"). It was removed from
+     * `content/products.ts` and commented out of `content/hero.ts` in commit c845106.
+     * This list was the copy nobody remembered — so the footer went on advertising a
+     * page that no longer existed, Next prefetched it on every hover, and it logged a
+     * 404 into the console of every visitor.
+     *
+     * Deleting one line would have fixed today. Deriving from `products` fixes the
+     * CLASS: the footer cannot advertise a product the registry does not have, and it
+     * gains one the day the registry does. `generateStaticParams`, the sitemap and the
+     * `/products` grid already derive from the same array — this was the last
+     * hand-maintained copy of the product list, and hand-maintained copies are how
+     * `SITEMAP_PRIORITY` drifted too: "two sources of truth for one fact, and the one
+     * that drifts is always the one nobody is looking at."
+     *
+     * F3 permits this import: content may read content. It may not read `lib/`, which
+     * is why this maps the CONTENT module rather than calling the repository — the
+     * repository is `server-only` and this array is imported by the layout.
+     *
+     * `label` is `product.name`, not the slug: the registry owns the display name too,
+     * so a rename lands here without an edit.
+     */
     links: [
-      // Slugs are fixed by PART1, PART5 and CONTENT_DATABASE; the PAGES are Phase 4
-      // and blocked on OQ-6. The slugs are not the blocked part.
-      { label: 'Dairy360', href: '/products/dairy360' },
-      { label: 'Print360', href: '/products/print360' },
-      { label: 'Nexora', href: '/products/nexora' },
+      /*
+        `: NavLink` on the callback is load-bearing, not decoration. Without it the
+        object literal widens `href` to `string`, which does not satisfy `NavLink`'s
+        `Route`. Annotating the RETURN makes TypeScript check the template literal
+        against the `/products/${string}` arm of `DynamicRoute` — so the route map
+        still proves these links are well-formed, exactly as it does for the
+        hand-written ones. A cast would have silenced the error and thrown that away.
+      */
+      ...products.map((product): NavLink => ({
+        label: product.name,
+        href: `/products/${product.slug}`,
+      })),
       { label: 'All products', href: ROUTES.products },
     ],
   },
   {
     title: 'Resources',
-    links: [{ label: 'Blog', href: ROUTES.blog }],
+    /**
+     * `Verify a certificate` sits HERE and not in `primary`, and the placement is a
+     * decision rather than a leftover.
+     *
+     * `primary` is five items; a sixth changes where the mobile drawer has to take
+     * over, which is a layout consequence for a link that is not a marketing
+     * destination. Nobody browses to a verification portal — they arrive at a specific
+     * certificate by scanning a QR code, or they come looking for the lookup form
+     * because a candidate handed them a number. That is a resource, next to the blog.
+     *
+     * It must be linked from SOMEWHERE, though, and that is why this entry exists at
+     * all: `/certificates` is in the sitemap, so an unlinked hub would be a page
+     * Google is told about and no human can reach — the inverse of the kitchen-sink
+     * rule ("nothing indexable links to it"), and just as deliberate.
+     *
+     * The four-column set is settled (ADR-016); this adds a link, not a column.
+     */
+    links: [
+      { label: 'Blog', href: ROUTES.blog },
+      { label: 'Verify a certificate', href: ROUTES.certificates },
+    ],
   },
   {
     // Empty by design until Phase 7 — renders as nothing, not as a dead link.
@@ -75,33 +131,29 @@ export const footerColumns: readonly FooterColumn[] = [
 ];
 
 /**
- * `copyrightHolder` — the name in the footer's copyright notice.
+ * ═══ `copyrightHolder` IS GONE — OQ-5 CLOSED, 2026-07-17 ═══════════════════════
  *
- * TODO(owner): confirm the registered legal entity, which may not be the bare string
- * "IndieSoft". See PROGRESS.md (OQ-5).
+ * It held `'IndieSoft'` with a TODO asking the owner to confirm the registered
+ * entity, and this comment argued at length that the trade name was *"LESS PRECISE
+ * than the registered entity, not false"*, while warning that the unsafe move would
+ * be a guessed suffix: *"'IndieSoft Ltd', 'IndieSoft Technologies Pvt Ltd'. Those
+ * assert a legal form and a jurisdiction, and inventing either is exactly what the
+ * honesty rule forbids."*
  *
- * The brand name stands on its own merits here rather than as a placeholder, and the
- * distinction matters because the previous justification is gone. It used to read:
- * this is only safe because `foundedYear: 0` makes the footer visibly broken. The
- * footer no longer renders that (owner ruling — do not intentionally render invalid
- * values), so that argument had to be replaced or this line had to go.
+ * The owner supplied it: **IndieSoft Private Limited**. That is precisely the suffix
+ * that could not be guessed — and it is now sourced, so it ships. The distinction the
+ * old comment drew was the right one; it just stopped being load-bearing.
  *
- * It replaces cleanly. `© 2026 IndieSoft` is a copyright notice in a **trade name**,
- * which is ordinary practice and not a misrepresentation — "IndieSoft" is the name
- * this company trades under, it is on every page, and it is sourced from four
- * documents. It is LESS PRECISE than the registered entity, not false. That is a
- * refinement the owner can make, not a correction of a claim we should never have
- * shipped.
+ * The value moved to `SITE.legalName` rather than being updated here, because the
+ * certificate portal made the entity a second consumer: the issuer card signs
+ * certificates in the same name the footer claims copyright in. Content cannot import
+ * `SITE` (F3), so `app/layout.tsx` passes it to `Footer` — which is how it already
+ * arrived, so no component changed. One string, one home.
  *
- * The line that would NOT be safe is a guessed suffix — "IndieSoft Ltd",
- * "IndieSoft Technologies Pvt Ltd". Those assert a legal form and a jurisdiction,
- * and inventing either is exactly what the honesty rule forbids.
- *
- * `social` is empty: no document contains a single handle (OQ-9). The footer
- * renders no social row rather than an invented one.
+ * `social` is empty: no document contains a single handle (OQ-9). The footer renders
+ * no social row rather than an invented one.
  */
 export const footer: Footer = {
   columns: footerColumns,
   social: [],
-  copyrightHolder: 'IndieSoft',
 };

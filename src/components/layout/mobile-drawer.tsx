@@ -1,6 +1,7 @@
 'use client';
 
 import { Menu, X } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { NavLinks } from '@/components/layout/nav-links';
@@ -12,6 +13,21 @@ import type { NavLink } from '@/types/navigation';
 export interface MobileDrawerProps {
   readonly items: readonly NavLink[];
   readonly cta: CallToAction;
+  /**
+   * The brand mark for the drawer header — an ALREADY-RENDERED ELEMENT, and the only
+   * prop on this component that is not plain data.
+   *
+   * That asymmetry is the point. `<Logo>` imports `SITE`, and `lib/site.ts` is
+   * explicit that `SITE` must never be imported by a `'use client'` module: its
+   * VERCEL_URL fallback is server-only and reads `undefined` in the browser.
+   * Importing the mark here would put `resolveSiteUrl()` in the client bundle;
+   * receiving it as `children` keeps it on the server. `navbar.tsx` passes it.
+   *
+   * Do NOT "simplify" this to a `logoSrc: string` prop. It would work, and it would
+   * quietly make this component the second place that decides how the mark is sized,
+   * padded and plated in dark mode — `logo.tsx` is the one place.
+   */
+  readonly children: ReactNode;
 }
 
 /**
@@ -52,7 +68,7 @@ const DRAWER_ID = 'mobile-drawer';
  * The imperative call is the only one that produces modal behaviour, so state here
  * exists to drive the trigger's `aria-expanded`, not the element.
  */
-export function MobileDrawer({ items, cta }: MobileDrawerProps) {
+export function MobileDrawer({ items, cta, children }: MobileDrawerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -120,10 +136,26 @@ export function MobileDrawer({ items, cta }: MobileDrawerProps) {
         }}
       >
         <div className="flex h-full flex-col">
+          {/*
+            THE HEADING IS STILL HERE — it is `visually-hidden`, not deleted, and the
+            distinction is the drawer's accessible name.
+
+            `aria-labelledby="drawer-title"` points at this `<h2>`. Replacing it with
+            the mark would name the dialog "IndieSoft logo" to a screen reader, which
+            describes the brand rather than the thing that just opened. Deleting it
+            would leave `aria-labelledby` dangling at no element, and an unlabelled
+            modal announces as bare "dialog".
+
+            So the visible header is now [mark] [close] — the standard drawer shape,
+            and where the brand belongs on mobile — while "Menu" survives as the name.
+            `visually-hidden` is `position: absolute` (globals.css §8), so it is out of
+            the flex flow and `justify-between` still sees exactly two children.
+          */}
           <div className="flex items-center justify-between border-b border-line p-4">
-            <h2 id="drawer-title" className="text-h4 text-ink">
+            <h2 id="drawer-title" className="visually-hidden">
               Menu
             </h2>
+            {children}
             <IconButton icon={X} label="Close menu" variant="ghost" onClick={closeDrawer} />
           </div>
 

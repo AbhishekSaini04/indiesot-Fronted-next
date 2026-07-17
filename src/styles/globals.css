@@ -86,6 +86,35 @@
                                    FAILS. Change one and you must change both. ADR-018. */
   --focus-ring-inverse: #60a5fa; /* [INVENTED] 7.02:1 */
 
+  /* ---------------------------------------------------------------------------
+     BRAND PLATE — theme-INVARIANT, on the same terms as INVERSE above and for the
+     same structural reason: it is not overridden in .dark, and that is the point.
+
+     The official logo (OQ-9, owner-supplied 2026-07-17) is a LIGHT-MODE ASSET. Its
+     two dominant inks measure, on .dark's --bg:
+
+       #103090  navy, 10.3k px  -> 1.50:1
+       #101010  near-black, 2.6k px -> 1.12:1
+
+     Both are far under WCAG 1.4.11's 3:1 for a meaningful graphic; only the gold
+     (#b08020, 4.83:1) survives. PART3 forbids the obvious fix — "Never distort,
+     stretch, rotate, add shadows, or change colors" — so dark mode gives the mark
+     back the white field it was drawn on instead of recolouring it. A recoloured
+     logo is a different logo; a plate is the logo, on its own background.
+
+     WHY NOT --surface: it is #ffffff in light and #1e293b in dark, so `bg-surface`
+     would put the navy back on a dark field and change nothing. The plate must NOT
+     follow the theme. That is the whole requirement, and it is why this cannot be an
+     existing token.
+
+     Owner ruling 2026-07-17, offered against the alternative of keeping the text
+     wordmark in dark: the real mark should appear in both themes.
+
+     TODO(owner): a true dark-mode logo variant retires this token and the plate with
+     it. PART3 documents five variants; one has arrived.
+     ------------------------------------------------------------------------ */
+  --brand-plate: #ffffff; /* [INVENTED] the master's own field, 450×450 corners */
+
   /* Elevation — roles are the source of truth; sm/md/lg are aliases.
      Tinted slate-900, never pure black. */
   --shadow-surface: 0 0 #0000;
@@ -203,6 +232,9 @@
   --color-line-inverse: var(--line-inverse);
   --color-accent-inverse: var(--accent-inverse);
   --color-accent-ink-inverse: var(--accent-ink-inverse);
+
+  /* -> dark:bg-brand-plate. One consumer, by design: logo.tsx. */
+  --color-brand-plate: var(--brand-plate);
 
   /* Elevation roles -> shadow-sm / shadow-md / shadow-lg.
      Encodes the TOKEN_REF(4 roles) <-> PART3(3 shadows) mapping literally. */
@@ -750,4 +782,177 @@
 
 details[open] > .faq-answer {
   grid-template-rows: 1fr;
+}
+
+/* -----------------------------------------------------------------------------
+   13. SCROLL REVEAL — Certificate portal (ADR-020)
+
+   ANIMATION_SYSTEM §Scroll Reveals: "Reveal only when entering viewport. Animate
+   opacity, transform. Never animate layout."
+
+   ═══ ZERO JAVASCRIPT, AND IT RETIRES A RESERVED CLIENT SLOT ═══════════════════
+
+   ADR-002 sanctioned "CSS keyframes plus one ~15-line use-reveal hook" and §13.4
+   reserved a `Reveal` client component for it. Neither is built here, and ADR-019
+   is the governing precedent: it deleted StickyHeader because scroll-driven CSS
+   "makes that unnecessary... Safari shipped it; today arrived". `view()` does for
+   reveal exactly what `scroll()` did for the header. Client budget stays 7 of 9.
+
+   ═══ TWO GUARDS, AND BOTH ARE LOAD-BEARING ════════════════════════════════════
+
+   1. `@supports` — WITHOUT it, this is risk H-8. An unsupported browser would apply
+      the keyframes on the DOCUMENT timeline instead, and while that happens to end
+      on the `to` state, the whole page would animate at once on load, which is not
+      a reveal. Gating means an unsupporting browser gets no rule at all: content is
+      simply visible, at its natural state, with no hidden state to recover from.
+      There is no JS to fail, so there is nothing to fall back FROM — the property
+      ADR-002's hook could never have.
+
+   2. `prefers-reduced-motion: no-preference` — REQUIRED, and §9 does NOT cover it.
+      This is the trap: §9 neutralises motion by forcing every animation-duration to
+      1ms, but a scroll-driven animation IGNORES duration entirely — its progress is
+      the scroll position, not time. So §9's block would leave the reveal fully
+      active, and every revealed element would sit at zero opacity until scrolled
+      into range. Reduced motion would HIDE CONTENT rather than reveal it instantly.
+      §9 cannot be fixed to catch this; the gate has to be here, at the only rule
+      that opts into a non-time timeline.
+
+   `entry 0% cover 30%` — the element starts revealing as its leading edge enters the
+   viewport and is fully revealed once it is ~a third of the way across. It never
+   requires scrolling PAST an element to read it, which is the failure mode that makes
+   reveal-on-scroll hostile on short pages and on phones.
+
+   No stagger. `.hero-item`'s `--i` exists for a hero's fixed handful of children;
+   a stagger keyed off scroll on a list of unknown length is how the last card takes
+   two seconds to appear. Entrance staggers, reveal does not.
+   -------------------------------------------------------------------------- */
+@keyframes reveal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] {
+      animation: reveal-enter var(--duration-medium) var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   14. PRINT — Certificate verification
+
+   A verification page is a document a recruiter files, a student attaches to an
+   application, and a university keeps. It is the one page on this site with a real
+   print use case, so it gets real print styles rather than whatever the UA does.
+
+   TWO MODES, because the brief asks for two buttons with genuinely different output:
+
+     "Print Verification" — the whole record: banner, certificate, metadata, issuer.
+                            The default. No data-attribute needed.
+     "Print Certificate"  — the artwork alone, edge to edge, nothing else on the page.
+
+   The mode is a data-attribute on <body>, set by `certificate-actions.tsx`
+   immediately before window.print() and cleared after. CSS owns what each mode
+   means; the component owns nothing but the flag.
+
+   ═══ WHY visibility AND NOT display ═══════════════════════════════════════════
+
+   Certificate-only mode hides ANCESTORS and un-hides a DESCENDANT. `display: none`
+   on a parent removes the subtree unconditionally — a child cannot opt back in.
+   `visibility` inherits and CAN be overridden further down, which is the only way to
+   say "hide everything except this one node, wherever it is nested". The node then
+   needs `position: absolute` because a visibility-hidden ancestor still occupies its
+   layout box, and without it the certificate prints one page down from where the
+   hidden content used to be.
+
+   ═══ DARK MODE MUST NOT REACH PAPER ═══════════════════════════════════════════
+
+   In `.dark` the ink token is near-white. Printers do not print backgrounds by
+   default but they DO print text — so a dark-mode user hitting Print would get
+   near-white text on white paper: a blank sheet, silently. The tokens below are the
+   light theme's, re-declared for print only. This is the same hand-sync cost
+   `og-tokens.ts` documents, for the same reason: another consumer that cannot read a
+   theme class.
+   -------------------------------------------------------------------------- */
+@media print {
+  /* A dark-mode reader prints a light document. Only the tokens that reach paper. */
+  .dark {
+    color-scheme: light;
+    --bg: #f8fafc;
+    --bg-subtle: #ffffff;
+    --surface: #ffffff;
+    --surface-elevated: #ffffff;
+    --surface-hover: #f1f5f9;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --ink-subtle: #64748b;
+    --line: #e2e8f0;
+    --line-muted: #f1f5f9;
+    --accent: #2563eb;
+    --success: #047857;
+    --danger: #b91c1c;
+    --warning: #b45309;
+  }
+
+  /* Site chrome and controls are not part of the document being filed. */
+  body > header,
+  body > footer,
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  /* Reveals never run on paper: `both` could otherwise fix an element at opacity 0. */
+  [data-reveal] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* The artwork must never be split across two sheets. */
+  [data-print-certificate] {
+    break-inside: avoid;
+  }
+
+  /* ── Certificate-only mode ────────────────────────────────────────────── */
+
+  /* `visibility: hidden` STOPS THE PAINT BUT KEEPS THE LAYOUT BOX, and that half of
+     the trick is a bug on paper. A hidden <main> is still several thousand pixels
+     tall, so the printer faithfully emits the certificate on page 1 followed by four
+     or five BLANK SHEETS for the invisible content underneath. Nothing on screen ever
+     shows it; it only exists once someone hits print.
+
+     `height: 0; overflow: hidden` collapses the flow as well as the paint. Visibility
+     is still what does the work (it inherits, so the certificate can opt back IN via
+     the rule below — `display: none` on the ancestor would make that impossible), but
+     the box has to stop occupying pages too. */
+  body[data-print-mode='certificate'] main {
+    visibility: hidden;
+    height: 0;
+    overflow: hidden;
+  }
+
+  body[data-print-mode='certificate'] [data-print-certificate],
+  body[data-print-mode='certificate'] [data-print-certificate] * {
+    visibility: visible;
+  }
+
+  body[data-print-mode='certificate'] [data-print-certificate] {
+    position: absolute;
+    inset: 0 0 auto 0;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+@page {
+  margin: 12mm;
 }

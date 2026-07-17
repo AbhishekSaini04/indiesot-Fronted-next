@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { ImageResponse } from 'next/og';
 
+import { BRAND } from '@/constants/brand';
 import { OG_TOKENS } from '@/constants/og-tokens';
 import { SITE } from '@/lib/site';
 
@@ -14,8 +18,35 @@ export const alt = SITE.defaultTitle;
  * / Clean background. **No screenshots.**" §16.6.
  *
  * The root default, inherited by every route that does not define its own. Next
- * auto-links it as `og:image` and `twitter:image` — `buildMetadata()` does not need
- * to name it, and `metadataBase` in the root layout is what makes the URL absolute.
+ * auto-links it as `og:image` AND `twitter:image`, and derives `og:image:width`,
+ * `og:image:height`, `og:image:type` (from `contentType`) and `og:image:alt` (from
+ * `alt`) from the exports above — so `buildMetadata()` must never name it. That is
+ * the mechanism that keeps one card, declared once, on every route.
+ *
+ * ═══ THIS STAYS 1200×630. THE LOGO GOES *IN* IT. ═══════════════════════════════
+ *
+ * The obvious request when a logo file arrives is "use it as og:image". Doing that
+ * would ship the master — a 450×450 square — into a slot every consumer treats as
+ * 1.91:1: Facebook and LinkedIn letterbox or centre-crop it, X renders a pillarboxed
+ * `summary_large_image`, and WhatsApp and Discord fall back to a thumbnail. A logo is
+ * not a social card. A social card CONTAINS a logo, at the aspect ratio the platforms
+ * actually specify, which is what this file has always been.
+ *
+ * ═══ THE MARK IS NOW THE REAL ONE — OQ-9 CLOSED (2026-07-17) ═══════════════════
+ *
+ * This previously redrew a provisional monogram in flex primitives, with the note:
+ * "Satori can rasterise an <img> from a data URI, but re-encoding the same four rects
+ * as base64 makes the mark unreadable and unmaintainable in the one file where it
+ * must stay in step with the favicon."
+ *
+ * That reasoning was about hand-maintaining base64 for a mark we drew. The base64 is
+ * now DERIVED at build from `public/brand/logo.png` — the same file the navbar renders
+ * — so the card and the favicon stay in step by construction rather than by vigilance,
+ * and the objection is answered rather than overridden.
+ *
+ * A SIDE EFFECT WORTH NAMING: the wordmark is no longer set in the wrong typeface.
+ * The note below is about the TAGLINE only now, because "IndieSoft" is artwork here,
+ * in the real brand lettering, not text rendered in Satori's fallback face.
  *
  * ═══ SATORI IS NOT A BROWSER — THE FOUR RULES THAT BITE ════════════════════════
  *
@@ -31,34 +62,50 @@ export const alt = SITE.defaultTitle;
  *    font bytes via `fonts: [...]`. See below.
  * 4. Style objects only — no stylesheet, no cascade.
  *
- * ═══ THE FONT IS THE DEFAULT, NOT SPACE GROTESK, AND THAT IS A KNOWN GAP ═══════
+ * ═══ THE TAGLINE'S FONT IS THE DEFAULT, NOT SPACE GROTESK — A KNOWN GAP ════════
  *
  * §16.6 specifies Space Grotesk 700 loaded from `src/assets/fonts/` as a **`.ttf`**
  * (Satori supports ttf/otf/woff and **not woff2**, which is the format `next/font`
  * prefers — so the face would be loaded twice, by two mechanisms, unavoidably).
  *
  * **No font file is committed anywhere in this repository** and none can be
- * fabricated: a typeface is a licensed binary asset, not something to generate. So
- * this renders in `ImageResponse`'s built-in face. The layout, the tokens, the
- * proportions and the 1200×630 are all correct; the wordmark is set in the wrong
- * family until someone commits `src/assets/fonts/SpaceGrotesk-Bold.ttf` and adds the
- * `fonts: [...]` option. **That is a visible deviation from PART3's display face and
- * it is recorded in PROGRESS.md rather than hidden here.**
+ * fabricated: a typeface is a licensed binary asset, not something to generate. The
+ * tagline therefore renders in `ImageResponse`'s built-in face. Recorded in
+ * PROGRESS.md rather than hidden here.
  *
  * Do NOT "fix" it by fetching the font at build time from a CDN: the build would then
  * depend on a third-party host being up, and PART9's dependency policy exists to stop
  * exactly that.
- *
- * ═══ WHAT IS DELIBERATELY NOT HERE ═════════════════════════════════════════════
- *
- * - **No dashboard mockup.** PART6's "No screenshots" rules out embedding the
- *   code-built previews as much as it rules out real ones.
- * - **No per-route variants yet.** §16.6 reads "one branded image" as one branded
- *   TEMPLATE and adds `products/[slug]/opengraph-image.tsx` for the "Product name
- *   (when applicable)" slot, with blog/careers variants as a proposed extension.
- *   Deferred: three of the four routes that would carry one render zero pages or
- *   TODO(owner) content, and a variant is worth building when the face is right.
  */
+
+/**
+ * Read at MODULE SCOPE — once, at build, in the Node runtime this route already uses.
+ *
+ * `readFileSync` is deliberate over an `import`: a static image import hands back a
+ * `StaticImageData` URL for the browser, and Satori needs the BYTES. There is no
+ * runtime cost to pay here — the route is statically generated, so this runs at build
+ * and never on a request.
+ *
+ * It THROWS if the file is missing, and that is the design. The alternative — a
+ * try/catch falling back to a card with no logo — would ship an unbranded OG image to
+ * every share on the internet and never fail a build. Loud beats silent; the same
+ * ruling `lib/site.ts` makes about an unset domain.
+ *
+ * Do NOT add `export const runtime = 'edge'` to this file. The Edge runtime has no
+ * `node:fs`, and this line is why.
+ */
+const logoDataUri = `data:image/png;base64,${readFileSync(
+  join(process.cwd(), 'public', 'brand', 'logo.png'),
+).toString('base64')}`;
+
+/**
+ * The rendered width is chosen; the height is DERIVED from the asset's true aspect.
+ * PART3: "Never distort, stretch, rotate". Hardcoding both is how a re-exported master
+ * silently becomes a squashed logo on every social card the site has ever shared.
+ */
+const LOGO_WIDTH = 460;
+const LOGO_HEIGHT = Math.round((LOGO_WIDTH * BRAND.logo.height) / BRAND.logo.width);
+
 export default function Image() {
   return new ImageResponse(
     <div
@@ -72,33 +119,18 @@ export default function Image() {
         padding: 96,
       }}
     >
-      {/* The monogram from `app/icon.svg`, redrawn in flex primitives. Satori can
-            rasterise an <img> from a data URI, but re-encoding the same four rects as
-            base64 makes the mark unreadable and unmaintainable in the one file where
-            it must stay in step with the favicon. PROVISIONAL — see icon.svg. */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-        <div
-          style={{
-            display: 'flex',
-            width: 88,
-            height: 88,
-            borderRadius: 20,
-            background: OG_TOKENS.accent,
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'column',
-            gap: 6,
-          }}
-        >
-          <div style={{ display: 'flex', width: 40, height: 9, background: OG_TOKENS.accentInk }} />
-          <div style={{ display: 'flex', width: 9, height: 26, background: OG_TOKENS.accentInk }} />
-          <div style={{ display: 'flex', width: 40, height: 9, background: OG_TOKENS.accentInk }} />
-        </div>
+      {/*
+          The official lockup, inlined from `public/brand/logo.png`. It already
+          contains the wordmark, so there is no "IndieSoft" text beside it — that
+          would set the company's name twice, once as artwork and once in the wrong
+          face. The card's field is OG_TOKENS.bg (#F8FAFC) and the mark is
+          transparent, so it composites exactly as it does on the page.
 
-        <div style={{ display: 'flex', fontSize: 68, fontWeight: 700, color: OG_TOKENS.ink }}>
-          {SITE.name}
-        </div>
-      </div>
+          `alt=""` — the card's own `alt` export carries the accessible name; this
+          <img> is a rasterisation step, not a document node anyone reads.
+        */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={logoDataUri} width={LOGO_WIDTH} height={LOGO_HEIGHT} alt="" />
 
       {/* PART6's "Accent color" slot. One rule, not a decorative flourish. */}
       <div

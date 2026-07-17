@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 
+import { BRAND } from '@/constants/brand';
 import { OG_TOKENS } from '@/constants/og-tokens';
 import { about } from '@/content/about';
 import { SITE } from '@/lib/site';
@@ -33,31 +34,35 @@ import { SITE } from '@/lib/site';
  *
  * Reserve the accent for the OG image and the UI.
  *
- * ═══ NO `icons` ARRAY — OQ-9, AND IT IS THE `Organization.logo` DECISION AGAIN ══
+ * ═══ THE `icons` ARRAY LANDED — OQ-9 CLOSED (owner-supplied 2026-07-17) ════════
  *
- * PART6 requires `icons`, maskable icons and an apple-touch icon. **No logo asset
- * exists in any form** (OQ-9) — the navbar renders a text wordmark. §16.7's code
- * block references `/icons/icon-192.png`, `/icons/icon-512.png` and
- * `/icons/icon-maskable-512.png`; there is no `public/` directory and those three
- * files do not exist.
+ * This block previously explained, at length, why there was no `icons` array: no logo
+ * asset existed, and the choice was "omit the array, or point it at three 404s". That
+ * reasoning is now spent, and §16.9's raster path — a `sharp` devDependency and a
+ * one-off script — is taken: `scripts/generate-brand-assets.mjs` derives every icon
+ * below from `public/favicon.png`, the owner's master. The old note is in git.
  *
- * The choice was: **omit the array, or point it at three 404s.** An install prompt
- * with no icon is degraded — the browser falls back to a screenshot or the favicon.
- * An install prompt whose icons 404 is **broken**, and it fails silently: the
- * manifest parses, Lighthouse's installability audit fails with a message nobody
- * reads, and the icon is simply missing on the installed app. Same shape as
- * `Organization.logo` and `sameAs` in `lib/json-ld.ts`: **omitted rather than
- * invented, never emitted pointing at nothing.**
+ * The paths are §16.7's three files under `/brand/` rather than `/icons/`, because
+ * `constants/brand.ts` owns every raster the site ships and one directory per asset
+ * class beats one per document that mentions them.
  *
- * `app/icon.svg` still ships, so the browser tab and the install fallback both have a
- * mark. §16.9's raster path — a `sharp` devDependency and a one-off script that
- * generates the three PNGs from that SVG — is deliberately not taken yet: the SVG is
- * a **provisional** mark, and generating branded rasters from a placeholder is how a
- * placeholder becomes the brand. It lands with the real assets, in one commit.
+ * ═══ `maskable` IS A SEPARATE FILE, AND THAT IS THE WHOLE POINT ════════════════
  *
- * TODO(owner) — OQ-9: supply the official mark (SVG), then generate
- * `icon-192` / `icon-512` / `icon-maskable-512` and add the array. The maskable one
- * must sit inside the 80%-diameter safe circle on a solid field or Android crops it.
+ * The seductive shortcut is `purpose: 'any maskable'` on one 512, and it is wrong in
+ * a way that only shows up on a phone. Android crops a maskable icon to a circle of
+ * **80% diameter**, so the mark may only occupy the square inscribed in that circle —
+ * 56.6% of the edge. `icon-512` composites the monogram at 80% (correct for `any`,
+ * cropped for `maskable`); `icon-maskable-512` composites it at 56.6% on a full-bleed
+ * field. One file cannot be both, and the failure is silent: the manifest parses,
+ * Lighthouse passes, and the installed app wears a decapitated logo.
+ *
+ * `npm run brand:verify` asserts the safe-zone geometry rather than trusting this
+ * paragraph — it measures the mark's ink bounding box against the 80% circle.
+ *
+ * NOT LISTED HERE, deliberately: the apple-touch icon. It is `app/apple-icon.png`, a
+ * Next file convention that emits its own `<link rel="apple-touch-icon">`; iOS has
+ * never read the manifest for it. Listing it here too would be a second declaration
+ * of the same asset that no client reads.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -74,5 +79,28 @@ export default function manifest(): MetadataRoute.Manifest {
     display: 'standalone',
     background_color: OG_TOKENS.bg,
     theme_color: OG_TOKENS.bg,
+    icons: [
+      // 192 is Chromium's installability floor; 512 is what the install prompt and the
+      // standalone splash screen scale from. Both carry the monogram, not the lockup:
+      // a launcher renders these at ~48-64px, where a 2.3:1 wordmark is a smear.
+      {
+        src: BRAND.pwa.any192.src,
+        sizes: BRAND.pwa.any192.sizes,
+        type: 'image/png',
+        purpose: 'any',
+      },
+      {
+        src: BRAND.pwa.any512.src,
+        sizes: BRAND.pwa.any512.sizes,
+        type: 'image/png',
+        purpose: 'any',
+      },
+      {
+        src: BRAND.pwa.maskable512.src,
+        sizes: BRAND.pwa.maskable512.sizes,
+        type: 'image/png',
+        purpose: 'maskable',
+      },
+    ],
   };
 }

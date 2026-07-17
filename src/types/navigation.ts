@@ -55,6 +55,17 @@ export interface FooterColumn {
 export interface Footer {
   readonly columns: readonly FooterColumn[];
   readonly social: readonly SocialLink[];
-  /** [OWNER INPUT REQUIRED] — the legal entity, not necessarily "IndieSoft". */
-  readonly copyrightHolder: string;
+  /**
+   * `copyrightHolder` WAS HERE and is deliberately gone (2026-07-17).
+   *
+   * It carried "[OWNER INPUT REQUIRED] — the legal entity, not necessarily
+   * 'IndieSoft'", and the owner answered: **IndieSoft Private Limited**. The answer
+   * moved to `SITE.legalName` rather than landing here, because the legal entity
+   * stopped being footer copy the moment a second surface needed it — the certificate
+   * portal's issuer card signs certificates in the same company's name.
+   *
+   * Content cannot reach `SITE` (F3), so the value arrives at `Footer` as a prop from
+   * `app/layout.tsx`, which is exactly how it already arrived. One string, one home,
+   * two consumers that cannot drift.
+   */
 }

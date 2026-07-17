@@ -81,7 +81,8 @@ export function Footer({ columns, social, legalName, foundedYear, email, phone }
         <div className="py-16">
           <div className="grid gap-10 md:grid-cols-[1fr_2fr]">
             <div>
-              <Logo as="text" />
+              {/* No `priority`: the footer is below the fold on every route. */}
+              <Logo as="static" />
               <p className="mt-3 max-w-narrow text-small text-ink-muted">
                 Software products and engineering, built to last.
               </p>

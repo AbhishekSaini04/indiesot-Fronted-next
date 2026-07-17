@@ -94,6 +94,27 @@ function validateExplicitOrigin(raw: string): string {
  */
 export const SITE = {
   name: 'IndieSoft',
+  /**
+   * THE REGISTERED LEGAL ENTITY — OQ-5's remaining half, ANSWERED by the owner
+   * 2026-07-17 when they specified the certificate portal's issuer.
+   *
+   * `name` is the brand ("IndieSoft"); this is the company that signs things. They
+   * are different strings and the difference is legal, not stylistic — a certificate
+   * and a copyright notice are both issued by the ENTITY, not by the brand.
+   *
+   * It lives here, once, because it now has two consumers that must never disagree:
+   * the footer's copyright notice and the certificate portal's issuer card. Two
+   * literals would have put "IndieSoft" in the footer and "IndieSoft Private Limited"
+   * on the verification page of the same site — the drift `content/navigation.ts`
+   * carried a TODO about, now closed by deleting `footer.copyrightHolder` rather than
+   * by updating it in two places.
+   *
+   * NOTE the official certificate artwork prints "Indiesoft Private Limited" (lower-s).
+   * This is the owner's spelling from the brief and it matches `name`'s capitalisation.
+   * If the registered entity really is the lower-s form, this string is what changes —
+   * not the artwork, and not this comment.
+   */
+  legalName: 'IndieSoft Private Limited',
   tagline: 'Crafting Digital Excellence',
   titleTemplate: '%s · IndieSoft',
   defaultTitle: 'IndieSoft · Crafting Digital Excellence',
@@ -123,7 +144,7 @@ export const SITE = {
    * question — the choice was never "invalid or a guess", because the single-year
    * notice is neither. `footer.tsx` owns the fallback.
    */
-  foundedYear: 0,
+  foundedYear: 2022,
   ogImage: '/opengraph-image',
   /**
    * The light background, NOT the accent. `viewport.themeColor` and

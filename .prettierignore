@@ -8,3 +8,6 @@ next-env.d.ts
 # The specification documents are authored prose — Prettier reflows tables and
 # breaks their alignment. They are read as reference material, not as source.
 *.md
+
+# Verification build output — see next.config.ts distDir.
+.next-verify

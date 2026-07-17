@@ -1,13 +1,17 @@
+import { BRAND } from '@/constants/brand';
 import { SCHEMA_CONTEXT } from '@/constants/schema';
 import { SITE } from '@/lib/site';
 import { absoluteUrl } from '@/lib/url';
 import type { BlogPost } from '@/types/blog';
+import type { Certificate } from '@/types/certificate';
 import type { FAQ } from '@/types/faq';
 import type {
   BlogPostingSchema,
+  EducationalOccupationalCredentialSchema,
   FAQPageSchema,
   OrganizationSchema,
   SoftwareApplicationSchema,
+  WebPageSchema,
 } from '@/types/json-ld';
 import type { Product } from '@/types/product';
 
@@ -46,11 +50,16 @@ export const ORGANIZATION_ID = `${SITE.url}/#organization`;
  * `telephone` is E.164 (spaces stripped) as schema.org expects. `areaServed`,
  * `availableLanguage` and a street address are omitted rather than guessed.
  *
- * TWO FIELDS ARE STILL OMITTED RATHER THAN GUESSED:
- * - `logo` — TODO(owner), OQ-9. No mark asset exists in any form.
- * - `sameAs` — TODO(owner), OQ-9. **Omitted entirely, never emitted empty:** an
- *   empty `sameAs` is a machine-readable claim that the company has no presence
- *   anywhere, which is a different and worse statement than saying nothing.
+ * `logo` IS NOW EMITTED — OQ-9 answered (2026-07-17). It is the full lockup, not the
+ * monogram: Google renders this in the knowledge panel at a size where the wordmark
+ * reads, and it comfortably clears the 112×112 minimum at 443×191. `absoluteUrl()`,
+ * never a literal — F8 forbids the domain here, and the `@id` rule below is the same
+ * rule: one origin, from `SITE.url`, or the build fails.
+ *
+ * ONE FIELD IS STILL OMITTED RATHER THAN GUESSED:
+ * - `sameAs` — TODO(owner), OQ-9's other half. **Omitted entirely, never emitted
+ *   empty:** an empty `sameAs` is a machine-readable claim that the company has no
+ *   presence anywhere, which is a different and worse statement than saying nothing.
  */
 export function buildOrganizationSchema(): OrganizationSchema {
   return {
@@ -59,6 +68,7 @@ export function buildOrganizationSchema(): OrganizationSchema {
     '@id': ORGANIZATION_ID,
     name: SITE.name,
     url: SITE.url,
+    logo: absoluteUrl(BRAND.logo.src),
     description: SITE.description,
     slogan: SITE.tagline,
     contactPoint: [
@@ -180,6 +190,105 @@ export function buildFaqPageSchema(faqs: readonly FAQ[], id: string): FAQPageSch
  * different things, and claiming an article was modified the day it was published —
  * when nobody has touched it — is a small, machine-readable, pointless untruth.
  */
+/**
+ * ═══ THE GUARD IS THE FEATURE. READ THIS BEFORE CHANGING THE SIGNATURE. ═══════
+ *
+ * Returns `null` for anything other than a `Verified` certificate, and the caller
+ * renders no `<script>` at all — the `buildFaqPageSchema` shape, for a sharper
+ * reason.
+ *
+ * `EducationalOccupationalCredential` is a MACHINE-READABLE ASSERTION THAT A
+ * CREDENTIAL STANDS. Emitting it for a `Revoked` record would put Google's weight
+ * behind a certificate the company has withdrawn — the exact failure `aggregateRating`
+ * is banned for ("a public, machine-readable, Google-displayed lie"), aimed at the one
+ * claim a forger most wants repeated. The visible page still renders, still says
+ * `Revoked`, and still tells the truth; it simply does not hand a crawler a structured
+ * claim to the contrary.
+ *
+ * `Expired` is included in the refusal deliberately. It is a weaker negative than
+ * `Revoked` — nothing was withdrawn — but the schema has no vocabulary for "was valid,
+ * now lapsed" that this codebase is willing to guess at (`validFor`/`expires` would
+ * assert a lifetime the owner has not defined; see `types/json-ld.ts`). Between
+ * asserting a lapsed credential is current and asserting nothing, silence is the only
+ * honest option.
+ *
+ * So: the ONLY status that emits is the one that is true right now. Do not "simplify"
+ * this to always return a schema and set some status field — schema.org has no such
+ * field, which is why this is a guard and not a property.
+ */
+export function buildCertificateCredentialSchema(
+  certificate: Certificate,
+  verificationUrl: string,
+): EducationalOccupationalCredentialSchema | null {
+  if (certificate.status !== 'Verified') return null;
+
+  return {
+    '@context': SCHEMA_CONTEXT,
+    '@type': 'EducationalOccupationalCredential',
+    '@id': `${verificationUrl}#credential`,
+    // The credential's name, not the recipient's. "Internship Certificate — React" is
+    // what was earned; who earned it is on the page, deliberately not in the schema.
+    name: `${certificate.certificateType} Certificate — ${certificate.program}`,
+    /**
+     * The record's own prose when it has some; otherwise a sentence COMPOSED FROM THE
+     * RECORD'S OWN FIELDS.
+     *
+     * `description` became optional when the first production certificate showed the
+     * artwork carries no such prose (see `types/certificate.ts`). Schema.org wants a
+     * description, and the two dishonest ways to supply one were both available: write
+     * a generic flattering sentence, or copy the artwork's fixed line ("the intern
+     * demonstrated dedication…") — which is printed on every certificate and therefore
+     * describes none of them.
+     *
+     * The fallback instead restates facts that are already in this same schema block:
+     * the type, the technology and the programme. It adds no claim. That is the
+     * distinction between generating text and inventing information.
+     */
+    description:
+      certificate.description ??
+      `${certificate.certificateType} certificate in ${certificate.technology}, awarded on completion of the ${certificate.program}.`,
+    credentialCategory: 'Certificate',
+    identifier: {
+      '@type': 'PropertyValue',
+      name: 'IndieSoft Certificate Number',
+      value: certificate.certificateNumber,
+    },
+    dateCreated: certificate.issueDate,
+    // `recognizedBy`, not `issuedBy`: schema.org does not define the latter on this
+    // type, and inventing a property name emits a field no consumer reads.
+    recognizedBy: { '@id': ORGANIZATION_ID },
+    about: { '@type': 'DefinedTerm', name: certificate.technology },
+    url: verificationUrl,
+  };
+}
+
+/**
+ * The verification page as an entity, bound to the credential it verifies.
+ *
+ * Returns `null` when the credential does not — they travel together or not at all.
+ * A `WebPage` whose `mainEntity` points at an `@id` nothing emits is a dangling
+ * reference, which is the precise defect that forced `buildOrganizationSchema` to ship
+ * early in Phase 4 ("with no Organization emitted anywhere, that reference points at
+ * an entity that does not exist"). One guard, both schemas, no dangling `@id`.
+ */
+export function buildCertificateWebPageSchema(
+  certificate: Certificate,
+  verificationUrl: string,
+): WebPageSchema | null {
+  if (certificate.status !== 'Verified') return null;
+
+  return {
+    '@context': SCHEMA_CONTEXT,
+    '@type': 'WebPage',
+    '@id': `${verificationUrl}#webpage`,
+    name: `${certificate.studentName} — ${certificate.certificateType} Certificate`,
+    description: `Verification record for IndieSoft certificate ${certificate.certificateNumber}.`,
+    url: verificationUrl,
+    mainEntity: { '@id': `${verificationUrl}#credential` },
+    publisher: { '@id': ORGANIZATION_ID },
+  };
+}
+
 export function buildBlogPostingSchema(post: BlogPost): BlogPostingSchema {
   const url = absoluteUrl(`/blog/${post.slug}`);
 

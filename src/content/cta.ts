@@ -46,6 +46,12 @@ export const LIVE_TARGETS: ReadonlySet<string> = new Set<string>([
   ROUTES.about,
   ROUTES.contact,
   ROUTES.blog,
+  // LIVE SINCE THE CERTIFICATE PORTAL SHIPPED. Both are real pages that render at 200
+  // with an empty registry — the hub shows its empty state, the lookup form works and
+  // finds nothing. Neither is gated on a record existing, which is why they are live
+  // now rather than "when certificates are issued".
+  ROUTES.certificates,
+  ROUTES.certificatesVerify,
   // LIVE SINCE PHASE 6, and only because the anchor shipped in the same commit:
   // `app/careers/page.tsx` renders `<Section id="internships">`. Verified against the
   // emitted HTML, not assumed — this entry is the motivating example (§14.2.1), and

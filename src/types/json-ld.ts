@@ -49,17 +49,22 @@ export interface OrganizationSchema {
   /** Derived from `SITE.url`, which throws in production without a real domain. */
   readonly url: string;
   /**
-   * OPTIONAL, reversing §18.2 — TODO(owner), OQ-9.
+   * REQUIRED AGAIN — §18.2 restored, OQ-9 closed (owner-supplied 2026-07-17).
    *
-   * schema.org does not require `logo` on Organization; Google's rich result wants
-   * one. Omitting it costs a rich-result enhancement. Typing it as required cost
-   * the ENTIRE schema, on every page of the site, because one asset does not exist
-   * — and it made `publisher: { '@id': … }` on SoftwareApplication a dangling
-   * reference to an entity nothing defined. An incomplete Organization is a
-   * degraded rich result; a missing one is no entity at all. Omit, do not invent a
-   * URL to an asset that isn't there.
+   * This was optional for exactly one reason, recorded here at the time: no mark
+   * existed, and typing it as required would have cost the ENTIRE schema on every
+   * page rather than one rich-result enhancement — taking `publisher: { '@id': … }`
+   * on SoftwareApplication down with it as a dangling reference. That was a decision
+   * about an ABSENT ASSET, not about the schema, and the asset arrived.
+   *
+   * So it goes back to required, and the `?` does not come back "for flexibility":
+   * required is what makes the compiler, rather than a reviewer, the thing that
+   * notices if the logo is ever dropped from `buildOrganizationSchema()`.
+   *
+   * An absolute URL — `absoluteUrl(BRAND.logo.src)`, never a literal. Google fetches
+   * it, and `/brand/` is crawlable (robots.ts disallows only `/dev/` and `/api/`).
    */
-  readonly logo?: string;
+  readonly logo: string;
   readonly description: string;
   readonly slogan: 'Crafting Digital Excellence';
   /**
@@ -175,9 +180,108 @@ export interface BreadcrumbListSchema {
 }
 
 /**
- * The six PART6 names, and only those. Do NOT add `WebSite` or `SearchAction`:
- * neither is listed, there is no site search, and MASTER_PROMPT's "Do not invent
- * extra pages" applies to schema with equal force.
+ * PART5 (Certificate portal) — the credential a verification page is ABOUT.
+ *
+ * ═══ THIS IS THE SEVENTH NAME, AND PART6 DOES NOT LIST IT ═════════════════════
+ *
+ * The union below used to close with "The six PART6 names, and only those", and the
+ * rule it stated is still right — it is the rule that keeps `WebSite` and
+ * `SearchAction` out. This is not an exception to it; it is the case the rule does not
+ * reach. PART6 enumerated the schemas for a MARKETING SITE and predates the
+ * certificate portal entirely. `WebSite`/`SearchAction` were rejected because there is
+ * no site search — the entity did not exist. Here the entity is the entire product of
+ * the page.
+ *
+ * The test the rule actually encodes is "does this schema describe something that
+ * exists?", and MASTER_PROMPT's "Do not invent extra pages" is what it enforces. A
+ * credential page emitting credential schema invents nothing.
+ *
+ * ═══ THREE THINGS THIS TYPE DELIBERATELY CANNOT SAY ═══════════════════════════
+ *
+ * 1. **No recipient.** There is no `Person` here and none may be added. schema.org
+ *    models this as `Person.hasCredential`, which would publish a named individual as
+ *    machine-harvestable structured data — a step beyond displaying their name on the
+ *    page they asked to be verifiable. `BlogPostingSchema.author` already set this
+ *    precedent: it points at the Organization because the type "avoids inventing a
+ *    person". Here the person is real, which makes the restraint about privacy rather
+ *    than honesty, but the answer is the same.
+ * 2. **No `educationalLevel`, no `competencyRequired`.** Both are real schema.org
+ *    properties and both are facts about a curriculum that no document states.
+ * 3. **No validity window.** `validFor`/`expires` would assert a lifetime the owner
+ *    has not defined. `Expired` is a status a human sets, not a date this schema
+ *    computes.
+ *
+ * ═══ IT IS ONLY EVER EMITTED FOR A `Verified` RECORD ══════════════════════════
+ *
+ * Enforced in `lib/json-ld.ts`, not here — a type cannot express "only when the status
+ * is X". Emitting this for a revoked certificate would be a machine-readable assertion
+ * that a withdrawn credential still stands: the `aggregateRating` failure, aimed at
+ * the one claim a forger most wants Google to repeat.
+ */
+export interface EducationalOccupationalCredentialSchema {
+  readonly '@context': SchemaContext;
+  readonly '@type': 'EducationalOccupationalCredential';
+  /** `${verificationUrl}#credential` */
+  readonly '@id': string;
+  readonly name: string;
+  readonly description: string;
+  /** schema.org's own vocabulary for the kind of credential. */
+  readonly credentialCategory: 'Certificate';
+  /** The printed certificate number — the credential's public identifier. */
+  readonly identifier: {
+    readonly '@type': 'PropertyValue';
+    readonly name: 'IndieSoft Certificate Number';
+    readonly value: string;
+  };
+  /** ISO 8601 — the issue date, from the record. */
+  readonly dateCreated: string;
+  /** → Organization `@id`. The company that issued and stands behind it. */
+  readonly recognizedBy: SchemaRef;
+  /** The subject area, as printed. `DefinedTerm` rather than a bare string. */
+  readonly about: { readonly '@type': 'DefinedTerm'; readonly name: string };
+  /** The canonical verification URL — `absoluteUrl()`, never a literal (F8). */
+  readonly url: string;
+}
+
+/**
+ * PART5 (Certificate portal) — the verification page itself.
+ *
+ * The eighth name, on the same reasoning as the seventh. It exists to bind the page to
+ * the credential via `mainEntity`, which is what tells a crawler that this URL is the
+ * authoritative statement about that certificate rather than a page mentioning one.
+ * Without it the credential floats: correct, and unattached to the address the QR code
+ * on the physical certificate points at.
+ *
+ * `WebPage` appears elsewhere in this file only as an inline literal inside
+ * `BlogPostingSchema.mainEntityOfPage` — the inverse relation. This is the standalone
+ * form and it is emitted on certificate pages only. Do NOT start decorating other
+ * routes with it: every other page on this site is adequately described by the schema
+ * it already emits, and a `WebPage` per route is exactly the "schema for schema's
+ * sake" the union's closure exists to prevent.
+ */
+export interface WebPageSchema {
+  readonly '@context': SchemaContext;
+  readonly '@type': 'WebPage';
+  readonly '@id': string;
+  readonly name: string;
+  readonly description: string;
+  readonly url: string;
+  /** → the credential this page verifies. */
+  readonly mainEntity: SchemaRef;
+  /** → Organization `@id`. */
+  readonly publisher: SchemaRef;
+}
+
+/**
+ * PART6's six names, plus the two the certificate portal's own subject required.
+ *
+ * The closure rule stands and is worth restating, because it has now been widened
+ * once and that is exactly when a rule gets forgotten: **do NOT add `WebSite` or
+ * `SearchAction`.** Neither is listed, there is still no site search, and
+ * MASTER_PROMPT's "Do not invent extra pages" applies to schema with equal force. The
+ * two additions above are not precedent for decorating the site with vocabulary — they
+ * are the schema for an entity that exists and that nothing else could describe. If
+ * the next addition cannot say that sentence about itself, it does not belong here.
  */
 export type JsonLdSchema =
   | OrganizationSchema
@@ -185,4 +289,6 @@ export type JsonLdSchema =
   | BlogPostingSchema
   | JobPostingSchema
   | FAQPageSchema
-  | BreadcrumbListSchema;
+  | BreadcrumbListSchema
+  | EducationalOccupationalCredentialSchema
+  | WebPageSchema;

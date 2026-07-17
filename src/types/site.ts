@@ -6,6 +6,15 @@
  */
 export interface SiteConfig {
   readonly name: string;
+  /**
+   * The registered legal entity — distinct from `name`, which is the brand.
+   *
+   * OQ-5's remaining half, answered 2026-07-17. Required, not optional: it has two
+   * consumers that sign things in the company's name (the footer's copyright notice
+   * and the certificate portal's issuer card), and an optional legal name is one that
+   * silently falls back to the brand on whichever surface forgot it.
+   */
+  readonly legalName: string;
   readonly tagline: string;
   /** PART6, verbatim: "%s · IndieSoft". Applied to child segments only. */
   readonly titleTemplate: string;
