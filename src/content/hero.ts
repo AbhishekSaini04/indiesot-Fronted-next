@@ -48,7 +48,7 @@ export const ecosystemRoot: EcosystemNodeData = { label: 'IndieSoft' };
 export const ecosystemNodes: readonly EcosystemNodeData[] = [
   { label: 'Dairy360', status: 'Available', href: '/products/dairy360' },
   { label: 'Print360', status: 'Available', href: '/products/print360' },
-  { label: 'Nexora', status: 'In Development', href: '/products/nexora' },
+  // { label: 'Nexora', status: 'In Development', href: '/products/nexora' },
 ];
 
 /**
