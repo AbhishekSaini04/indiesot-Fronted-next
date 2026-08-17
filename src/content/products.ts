@@ -148,40 +148,40 @@ export const products: readonly Product[] = [
         'Illustrative preview of the Print360 mobile app showing an offline invoice queue, sync counts, and recent invoices. All values are sample data.',
     },
   },
-  {
-    slug: 'technova2026',
-    name: 'Technova 2026',
-    status: 'Available',
-    summary: 'Offline-first thermal printing platform built for Android devices.',
-    highlights: ['Offline-first', 'React Native', 'User Experience', 'Registration', 'OTP'],
-    cta: { label: 'Explore Technova 2026', href: '/products/technova2026' },
-    icon: Printer,
-    dashboard: {
-      frame: 'device',
-      title: 'Technova 2026',
-      topbar: { title: '', badge: { label: 'Offline', tone: 'warning' } },
-      blocks: [
-        {
-          kind: 'stats',
-          stats: [
-            { label: 'Queued', value: '7' },
-            { label: 'Synced', value: '128', delta: '+12', trend: 'up' },
-          ],
-        },
-        {
-          kind: 'table',
-          columns: [{ label: 'Invoice' }, { label: 'Status' }, { label: 'Total', align: 'end' }],
-          rows: [
-            ['INV-2041', 'Queued', '₹1,240'],
-            ['INV-2040', 'Printed', '₹880'],
-            ['INV-2039', 'Synced', '₹2,150'],
-          ],
-        },
-      ],
-      caption:
-        'Technova 2026 is a University level techical festival. It is a platform for students to showcase their technical skills and innovations. The festival includes various competitions, workshops, and exhibitions that provide a platform for students to learn, collaborate, and network with industry experts. All values are sample data.',
-    },
-  },
+  // {
+  //   slug: 'technova2026',
+  //   name: 'Technova 2026',
+  //   status: 'Available',
+  //   summary: 'Offline-first thermal printing platform built for Android devices.',
+  //   highlights: ['Offline-first', 'React Native', 'User Experience', 'Registration', 'OTP'],
+  //   cta: { label: 'Explore Technova 2026', href: '/products/technova2026' },
+  //   icon: Printer,
+  //   dashboard: {
+  //     frame: 'device',
+  //     title: 'Technova 2026',
+  //     topbar: { title: '', badge: { label: 'Offline', tone: 'warning' } },
+  //     blocks: [
+  //       {
+  //         kind: 'stats',
+  //         stats: [
+  //           { label: 'Queued', value: '7' },
+  //           { label: 'Synced', value: '128', delta: '+12', trend: 'up' },
+  //         ],
+  //       },
+  //       {
+  //         kind: 'table',
+  //         columns: [{ label: 'Invoice' }, { label: 'Status' }, { label: 'Total', align: 'end' }],
+  //         rows: [
+  //           ['INV-2041', 'Queued', '₹1,240'],
+  //           ['INV-2040', 'Printed', '₹880'],
+  //           ['INV-2039', 'Synced', '₹2,150'],
+  //         ],
+  //       },
+  //     ],
+  //     caption:
+  //       'Technova 2026 is a University level techical festival. It is a platform for students to showcase their technical skills and innovations. The festival includes various competitions, workshops, and exhibitions that provide a platform for students to learn, collaborate, and network with industry experts. All values are sample data.',
+  //   },
+  // },
   {
     slug: 'paradocent',
     name: 'ParaDocent',
