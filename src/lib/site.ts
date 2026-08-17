@@ -129,7 +129,7 @@ export const SITE = {
    * the literal. `phone` is the display form; `tel:` strips the spaces at each link.
    */
   email: 'work.indiesoft@gmail.com',
-  phone: '+91 9350069551',
+  phone: '',
   /**
    * 0 = NOT YET CONFIGURED. It is never rendered.
    *

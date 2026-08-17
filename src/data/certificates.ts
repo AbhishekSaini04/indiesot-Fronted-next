@@ -117,4 +117,18 @@ export const certificates: readonly Certificate[] = [
     status: 'Verified',
     certificateImage: '/certificates/SUNILA-IS-INT-2026-6516.png',
   },
+  {
+    id: 'IS-INT-2026-6516',
+    certificateNumber: 'IS-INT-2026-8775',
+    studentName: 'Divyansh Saini',
+    certificateType: 'Internship',
+    trainingMode: 'Virtual',
+    program: '8 Weeks Virtual Internship Program',
+    technology: 'Full Stack(MERN)',
+    startDate: '2026-06-01',
+    endDate: '2026-08-01',
+    issueDate: '2026-08-01',
+    status: 'Verified',
+    certificateImage: '/certificates/DIVYANSH-IS-INT-2026-6516.png',
+  },
 ];
