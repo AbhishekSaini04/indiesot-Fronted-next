@@ -130,7 +130,8 @@ export const certificates: readonly Certificate[] = [
     issueDate: '2026-08-01',
     status: 'Verified',
     certificateImage: '/certificates/DIVYANSH-IS-INT-2026-6516.png',
-  },{
+  },
+  {
     id: 'IS-INT-2026-0001',
     certificateNumber: 'IS-INT-2026-0001',
     studentName: 'Abhishek',
@@ -141,6 +142,7 @@ export const certificates: readonly Certificate[] = [
     startDate: '2026-06-01',
     endDate: '2026-08-01',
     issueDate: '2026-09-01',
+
     status: 'Verified',
     certificateImage: '/certificates/ABHISHEK-IS-INT-2026-0001.png',
   },

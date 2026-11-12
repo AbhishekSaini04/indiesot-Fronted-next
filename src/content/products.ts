@@ -1,73 +1,55 @@
-import { Factory, Printer } from 'lucide-react';
+import {
+  Cpu,
+  Factory,
+  GraduationCap,
+  Landmark,
+  Map,
+  MessageCircle,
+  Music,
+  Printer,
+  School,
+  Smartphone,
+  Users,
+} from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes';
 import type { Product, ProductSummary } from '@/types/product';
 
 /**
- * THE THREE PRODUCTS. Every string here is supplied by a document (§14.3.4) —
- * `status` is agreed by PART1, PART5 and CONTENT_DATABASE, and `summary`,
- * `cta.label` and `highlights` are verbatim. Nothing below is invented except the
- * icons, which are a design choice, and the dashboard specs, which are covered by
- * their own rule.
+ * EVERYTHING WE HAVE BUILT. Source: the owner's resume (12 Nov 2026) and the live
+ * sites themselves. `group: 'product'` is our own software; `'project'` is a website
+ * or app built for an event, a hackathon, or as a standalone project.
  *
- * ═══ THE TODO(owner) LEDGER — what each product is still missing ════════════════
- *
- * These six fields are optional on `Product` and absent from all three records. Each
- * is a PDG page section that therefore does not render. This is the complete list;
- * there is nothing missing that is not named here.
- *
- *   TODO(owner): description  — PDG §2 sets it up; PART11: ≤120 words before features
- *   TODO(owner): overview     — PDG page section 2
- *   TODO(owner): features     — PDG page section 4. Each must answer what/why/who.
- *                               PDG: "Do not list features without context."
- *                               `highlights` CANNOT substitute — §15.3 is explicit
- *                               that flat strings and contextual features are
- *                               different fields for different surfaces.
- *   TODO(owner): stack        — PDG page section 7. A REASON PER ITEM;
- *                               PDG: "Avoid logo walls without explanation."
- *   TODO(owner): roadmap      — PDG page section 9, Now/Next/Future.
- *                               PDG: "Do not promise dates unless confirmed."
- *   TODO(owner): faqs         — PDG page section 10. PART5/PART9: one per product.
- *
- * Also absent, and not even typed: PDG sections 3 (Key Benefits), 6 (Technical
- * Architecture) and 8 (Use Cases). §15.3's table names them; its interface does not.
- * Adding three more empty optionals would be shape without substance — the fields
- * arrive with the content.
- *
- * WHERE THIS CONTENT LIVES, per PART9 §Repository Principles: "This repository is
- * the public marketing website… It is NOT the codebase for Dairy360, Print360 or
- * Nexora. Each product lives in its own repository." Those repos are not present
- * here. The unblock is access to them — this is consolidation, not authorship.
- *
- * A FALSE LEAD, so nobody chases it twice: `PostgreSQL` and `Prisma` appear in
- * PART13 and INTEGRATION.md, which describe a FUTURE BACKEND FOR THIS WEBSITE, and
- * in a blog title whose premise §14.3.10 already flags as unconfirmed. Neither is a
- * claim about any product's stack.
- *
- * ═══ THE DASHBOARD SPECS ═══════════════════════════════════════════════════════
- *
- * Invented illustrative sample data, and that is sanctioned rather than tolerated:
- * §12.10 mandates code-built previews and rules that every figure in them is UI
- * sample data. Three enforcement rules apply and all three are honoured — obviously
- * illustrative values, an explicitly descriptive caption, and **no preview number may
- * ever surface in marketing copy**. A reviewer who finds one of these figures quoted
- * in a heading has found a bug.
+ * Screenshots in /public/work were captured from the live sites on 12 Nov 2026.
+ * `role` is set where we did part of a project, so the page never over-claims.
  */
 export const products: readonly Product[] = [
   {
     slug: 'dairy360',
     name: 'Dairy360',
+    group: 'product',
     status: 'Available',
     summary:
-      'Multi-tenant Dairy ERP for milk collection, analytics, accounting, inventory and payments.',
+      'Multi-tenant dairy ERP for milk collection, billing, inventory, accounting and payments.',
     highlights: [
-      'Multi-tenant Dairy ERP',
-      'Milk Collection',
-      'SNF/FAT Analytics',
+      'Milk collection billing',
+      'SNF/FAT analytics',
+      'Inventory and supply chain',
+      'Customer records',
       'Accounting',
-      'Inventory',
       'Payments',
     ],
+    problem:
+      'Dairies record milk collection, farmer payments and stock in registers and Excel. At every shift that is slow, and every mistake costs a farmer or the dairy money.',
+    built: [
+      'Milk collection billing, inventory, supply chain and customer records in one system for dairies.',
+      'Deployed on our own VPS, with Redis and BullMQ running background jobs and queues.',
+      'REST APIs tuned for real-time transactions and fast queries.',
+    ],
+    tech: ['MongoDB', 'Express', 'React', 'Node.js', 'Redis', 'BullMQ', 'VPS'],
+    period: 'June 2026 – August 2026',
+    liveUrl: 'https://dairy360.online',
+    screenshots: { desktop: '/work/dairy360-desktop.webp', mobile: '/work/dairy360-mobile.webp' },
     cta: { label: 'Explore Dairy360', href: '/products/dairy360' },
     icon: Factory,
     dashboard: {
@@ -115,11 +97,37 @@ export const products: readonly Product[] = [
     },
   },
   {
+    slug: 'gsm360',
+    name: 'GSM360',
+    group: 'product',
+    status: 'In Development',
+    summary:
+      'ERP for mobile repair shops and dealers: service tracking, inventory and customer repairs.',
+    highlights: ['Repair job tracking', 'Inventory', 'Customer repairs', 'Daily shop accounts'],
+    problem:
+      'Mobile repair shops juggle job cards, IMEI-wise stock and customer pickups across notebooks and WhatsApp, and lose track of repairs and money.',
+    built: [
+      'Web-based ERP that automates service tracking, inventory and customer repairs for mobile shops.',
+      'Redis and BullMQ for background tasks, job queues and asynchronous operations.',
+      'REST APIs and data models in Node.js and Express for daily shop transactions.',
+    ],
+    tech: ['MongoDB', 'Express', 'React', 'Node.js', 'Redis', 'BullMQ'],
+    period: 'September 2026 – present',
+    liveUrl: 'https://app.gsm360.in',
+    liveNote: 'In development. The live app currently shows the sign-in screen.',
+    cta: { label: 'Explore GSM360', href: '/products/gsm360' },
+    icon: Smartphone,
+  },
+  {
     slug: 'print360',
     name: 'Print360',
+    group: 'product',
     status: 'Available',
-    summary: 'Offline-first thermal printing platform built for Android devices.',
-    highlights: ['Offline-first', 'React Native', 'Bluetooth Printing', 'QR', 'Invoices'],
+    summary: 'Offline-first thermal printing and billing app for Android devices.',
+    highlights: ['Offline-first', 'Bluetooth printing', 'QR codes', 'Invoices'],
+    problem:
+      'Shops and field staff need to print a bill in seconds on a Bluetooth thermal printer, even when there is no internet.',
+    tech: ['React Native', 'Bluetooth', 'Offline storage'],
     cta: { label: 'Explore Print360', href: '/products/print360' },
     icon: Printer,
     dashboard: {
@@ -148,124 +156,197 @@ export const products: readonly Product[] = [
         'Illustrative preview of the Print360 mobile app showing an offline invoice queue, sync counts, and recent invoices. All values are sample data.',
     },
   },
-  // {
-  //   slug: 'technova2026',
-  //   name: 'Technova 2026',
-  //   status: 'Available',
-  //   summary: 'Offline-first thermal printing platform built for Android devices.',
-  //   highlights: ['Offline-first', 'React Native', 'User Experience', 'Registration', 'OTP'],
-  //   cta: { label: 'Explore Technova 2026', href: '/products/technova2026' },
-  //   icon: Printer,
-  //   dashboard: {
-  //     frame: 'device',
-  //     title: 'Technova 2026',
-  //     topbar: { title: '', badge: { label: 'Offline', tone: 'warning' } },
-  //     blocks: [
-  //       {
-  //         kind: 'stats',
-  //         stats: [
-  //           { label: 'Queued', value: '7' },
-  //           { label: 'Synced', value: '128', delta: '+12', trend: 'up' },
-  //         ],
-  //       },
-  //       {
-  //         kind: 'table',
-  //         columns: [{ label: 'Invoice' }, { label: 'Status' }, { label: 'Total', align: 'end' }],
-  //         rows: [
-  //           ['INV-2041', 'Queued', '₹1,240'],
-  //           ['INV-2040', 'Printed', '₹880'],
-  //           ['INV-2039', 'Synced', '₹2,150'],
-  //         ],
-  //       },
-  //     ],
-  //     caption:
-  //       'Technova 2026 is a University level techical festival. It is a platform for students to showcase their technical skills and innovations. The festival includes various competitions, workshops, and exhibitions that provide a platform for students to learn, collaborate, and network with industry experts. All values are sample data.',
-  //   },
-  // },
   {
-    slug: 'paradocent',
-    name: 'ParaDocent',
-    status: 'Available',
-    summary: '',
-    highlights: ['Offline-first', 'React Native', 'User Experience', 'Registration', 'OTP'],
-    cta: { label: 'Explore ParaDocent', href: '/products/paradocent' },
-    icon: Printer,
-    dashboard: {
-      frame: 'device',
-      title: 'ParaDocent',
-      topbar: { title: '', badge: { label: 'Offline', tone: 'warning' } },
-      blocks: [
-        {
-          kind: 'stats',
-          stats: [
-            { label: 'Queued', value: '7' },
-            { label: 'Synced', value: '128', delta: '+12', trend: 'up' },
-          ],
-        },
-        {
-          kind: 'table',
-          columns: [{ label: 'Invoice' }, { label: 'Status' }, { label: 'Total', align: 'end' }],
-          rows: [
-            ['INV-2041', 'Queued', '₹1,240'],
-            ['INV-2040', 'Printed', '₹880'],
-            ['INV-2039', 'Synced', '₹2,150'],
-          ],
-        },
-      ],
-      caption:
-        'Paradocent is team work to provide the online education platform for students. It is a platform for students to showcase their technical skills and innovations. The festival includes various competitions, workshops, and exhibitions that provide a platform for students to learn, collaborate, and network with industry experts. All values are sample data.',
-    },
+    slug: 'rhythm-dcrust',
+    name: "Rhythm '26 (Samanvay)",
+    group: 'project',
+    status: 'Live',
+    summary:
+      'Official website of Rhythm, the annual cultural fest of DCRUST Murthal: events, schedules and registrations.',
+    highlights: ['Event registration', 'Schedules', 'Gallery', 'Student participation'],
+    problem:
+      'A university cultural fest needs one place where thousands of students can find events, check the schedule and register, and it has to stay fast on festival day.',
+    built: [
+      'Official festival portal for event registration, schedules and student participation.',
+      'Built on Next.js with server-side rendering, so pages load quickly for thousands of students.',
+    ],
+    tech: ['Next.js', 'REST APIs'],
+    period: 'October 2026',
+    liveUrl: 'https://rhythmdcrust.in',
+    screenshots: { desktop: '/work/rhythm-desktop.webp', mobile: '/work/rhythm-mobile.webp' },
+    cta: { label: "See Rhythm '26", href: '/products/rhythm-dcrust' },
+    icon: Music,
   },
   {
-    slug: 'collegepaao',
-    name: 'College Paao',
-    status: 'Available',
-    summary: '',
-    highlights: ['Offline-first', 'React Native', 'User Experience', 'Registration', 'OTP'],
-    cta: { label: 'Explore College Paao', href: '/products/collegepaao' },
-    icon: Printer,
-    dashboard: {
-      frame: 'device',
-      title: 'College Paao',
-      topbar: { title: '', badge: { label: 'Offline', tone: 'warning' } },
-      blocks: [
-        {
-          kind: 'stats',
-          stats: [
-            { label: 'Queued', value: '7' },
-            { label: 'Synced', value: '128', delta: '+12', trend: 'up' },
-          ],
-        },
-        {
-          kind: 'table',
-          columns: [{ label: 'Invoice' }, { label: 'Status' }, { label: 'Total', align: 'end' }],
-          rows: [
-            ['INV-2041', 'Queued', '₹1,240'],
-            ['INV-2040', 'Printed', '₹880'],
-            ['INV-2039', 'Synced', '₹2,150'],
-          ],
-        },
-      ],
-      caption:
-        'College Paao is a counselling platform for students to find suitable colleges and courses according to their rank. All values are sample data.',
+    slug: 'rhythm-25',
+    name: "Rhythm '25",
+    group: 'project',
+    status: 'Live',
+    summary:
+      "Website for the 2025 edition of Rhythm, DCRUST Murthal's cultural fest: events, schedule, registration, gallery and sponsors.",
+    highlights: ['Event listings', 'Schedule', 'Registration', 'Gallery', 'Sponsors', 'Countdown'],
+    role: 'Co-coordinator, web development committee',
+    problem:
+      'The 2025 edition of the fest needed a website for events, the schedule, registrations, the gallery and sponsors, ready before the fest dates.',
+    built: [
+      'Festival website with events, schedule, registration, gallery, directions and sponsors.',
+      'Built on Next.js and deployed on Vercel.',
+    ],
+    tech: ['Next.js', 'Vercel'],
+    period: 'November 2025',
+    liveUrl: 'https://rhythm-dcrust.vercel.app',
+    screenshots: { desktop: '/work/rhythm25-desktop.webp', mobile: '/work/rhythm25-mobile.webp' },
+    cta: { label: "See Rhythm '25", href: '/products/rhythm-25' },
+    icon: Music,
+  },
+  {
+    slug: 'technova-26',
+    name: "Technova '26",
+    group: 'project',
+    status: 'Live',
+    summary:
+      'Website of Technova, the annual technical fest of DCRUST Murthal, with registrations, events and contest submissions.',
+    highlights: ['User registration', 'Event tracking', 'Contest submissions'],
+    role: 'Backend and REST APIs',
+    problem:
+      'A university tech fest has a short, busy registration window. Registrations and contest submissions must not fail under load.',
+    built: [
+      'Designed and built the backend and REST APIs for the festival portal.',
+      'API endpoints for user registration, event tracking and contest submissions.',
+    ],
+    tech: ['MongoDB', 'Express', 'React', 'Node.js'],
+    period: 'February 2026 – March 2026',
+    liveUrl: 'https://technovadcrust.org',
+    githubUrl: 'https://github.com/AbhishekSaini04/technova26--backend',
+    screenshots: { desktop: '/work/technova-desktop.webp', mobile: '/work/technova-mobile.webp' },
+    cta: { label: "See Technova '26", href: '/products/technova-26' },
+    icon: Cpu,
+  },
+  {
+    slug: 'paradocent',
+    name: 'ParadoCent',
+    group: 'project',
+    status: 'Live',
+    summary:
+      'Career counselling platform with programs, universities and a lead form for expert counselling.',
+    highlights: ['Program listings', 'Universities', 'Counselling enquiries', 'Responsive UI'],
+    problem:
+      'Students looking for career guidance need to see programs and universities clearly, and reach a counsellor without friction.',
+    built: [
+      'Responsive full-stack web application with REST API integration.',
+      'Component-based interface for programs, universities and counselling enquiries.',
+    ],
+    tech: ['MongoDB', 'Express', 'React', 'Node.js'],
+    period: 'June 2026',
+    liveUrl: 'https://paradocent.vercel.app',
+    screenshots: {
+      desktop: '/work/paradocent-desktop.webp',
+      mobile: '/work/paradocent-mobile.webp',
     },
+    cta: { label: 'See ParadoCent', href: '/products/paradocent' },
+    icon: GraduationCap,
+  },
+  {
+    slug: 'schemme',
+    name: 'SchemMe',
+    group: 'project',
+    status: 'Live',
+    summary:
+      'Finds government schemes a citizen is eligible for, based on their details. Built at a hackathon.',
+    highlights: ['Eligibility matching', 'Scheme categories', 'Personalised results'],
+    role: 'Backend, built with team TeamPrime',
+    problem:
+      'Many citizens never claim the government schemes they qualify for, because finding the right scheme is hard.',
+    built: [
+      'Scheme recommendation platform that matches citizens to government schemes by eligibility.',
+      'Node.js and Express APIs, with Python scripts for rule-based matching and demographic filtering.',
+    ],
+    tech: ['MongoDB', 'Express', 'React', 'Node.js', 'Python'],
+    period: 'April 2026',
+    liveUrl: 'https://schemme-teamprime.netlify.app',
+    githubUrl: 'https://github.com/AbhishekSaini04/SchemMe-Backend-TeamPrime',
+    screenshots: { desktop: '/work/schemme-desktop.webp', mobile: '/work/schemme-mobile.webp' },
+    cta: { label: 'See SchemMe', href: '/products/schemme' },
+    icon: Landmark,
+  },
+  {
+    slug: 'college-paao',
+    name: 'College Paao',
+    group: 'project',
+    status: 'Live',
+    summary: 'Counselling website that helps students explore colleges and admission options.',
+    highlights: ['College discovery', 'Admission guidance', 'Programs', 'FAQ'],
+    problem:
+      'Students choosing a college need their options and admission guidance in one clear place.',
+    built: [
+      'Counselling platform for prospective students to explore colleges and admission insights.',
+    ],
+    tech: ['MongoDB', 'Express', 'React', 'Node.js'],
+    period: 'September 2024 – October 2024',
+    liveUrl: 'https://collegepaao.netlify.app',
+    githubUrl: 'https://github.com/AbhishekSaini04/College-Paao',
+    screenshots: {
+      desktop: '/work/collegepaao-desktop.webp',
+      mobile: '/work/collegepaao-mobile.webp',
+    },
+    cta: { label: 'See College Paao', href: '/products/college-paao' },
+    icon: School,
+  },
+  {
+    slug: 'chatters',
+    name: 'Chatters',
+    group: 'project',
+    status: 'Live',
+    summary: 'Social media web app with sign-up, posts and interactive feeds.',
+    highlights: ['Authentication', 'Posts', 'User feeds'],
+    problem: 'A complete social app: sign-up, posts and a live feed, built end to end.',
+    built: [
+      'Full-stack social network with user authentication, post creation and interactive feeds.',
+    ],
+    tech: ['MongoDB', 'Express', 'React', 'Node.js'],
+    period: 'February 2024 – July 2024',
+    liveUrl: 'https://chatters-lhfj.onrender.com/home',
+    liveNote: 'Hosted on a free server, so it may take a minute to wake up.',
+    githubUrl: 'https://github.com/AbhishekSaini04/Chatters-Project',
+    cta: { label: 'See Chatters', href: '/products/chatters' },
+    icon: MessageCircle,
+  },
+  {
+    slug: 'usa-explorex',
+    name: 'USAExploreX',
+    group: 'project',
+    status: 'Archived',
+    summary: 'Interactive web app for exploring travel destinations and locations.',
+    highlights: ['Location explorer', 'Responsive design'],
+    problem: 'Travellers want an interactive way to explore destinations before they plan a trip.',
+    built: ['Interactive travel and location explorer with a responsive front end.'],
+    tech: ['MongoDB', 'Express', 'React', 'Node.js'],
+    period: 'July 2025 – September 2025',
+    githubUrl: 'https://github.com/AbhishekSaini04/usa-explorex',
+    cta: { label: 'See USAExploreX', href: '/products/usa-explorex' },
+    icon: Map,
+  },
+  {
+    slug: 'student-management-system',
+    name: 'Student Management System',
+    group: 'project',
+    status: 'Archived',
+    summary: 'Web system for managing student records, enrolment and academic profiles.',
+    highlights: ['Student records', 'Enrolment', 'Academic profiles'],
+    problem:
+      'Institutes keeping student records on paper need one place for enrolment details and academic profiles.',
+    built: ['Manages student records, enrolment details and academic profiles.'],
+    tech: ['PHP', 'MySQL'],
+    period: 'April 2024 – July 2024',
+    githubUrl: 'https://github.com/AbhishekSaini04/Student-Management-Systum',
+    cta: { label: 'See the project', href: '/products/student-management-system' },
+    icon: Users,
   },
 ];
 
-/**
- * A DERIVED VIEW, not a second array — `Product extends ProductSummary`, so the
- * records above already satisfy it structurally.
- *
- * Phase 3 shipped these as two hand-maintained arrays, which was a duplication
- * waiting to drift: a status changed in one and not the other would put the homepage
- * card and the product page in disagreement about the same product. One array, two
- * views, no drift.
- *
- * The annotation is what makes it a view rather than an alias: consumers of
- * `productSummaries` see only the listing fields, so a card cannot quietly start
- * depending on `overview` and break the day a product lacks one.
- */
 export const productSummaries: readonly ProductSummary[] = products;
 
-/** PART5 §Products, verbatim — the section terminator on the homepage. */
-export const allProductsCta = { label: 'View all products', href: ROUTES.products } as const;
+export const ownProducts = products.filter((product) => product.group === 'product');
+export const projects = products.filter((product) => product.group === 'project');
+
+export const allProductsCta = { label: 'View all work', href: ROUTES.products } as const;

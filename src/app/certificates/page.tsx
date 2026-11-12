@@ -21,6 +21,7 @@ import { getAllCertificates, getStatistics } from '@/lib/certificate';
 import { buildMetadata } from '@/lib/metadata';
 
 export const metadata: Metadata = buildMetadata({
+  index: false,
   title: 'Certificate Verification',
   description: certificatesHero.description,
   path: ROUTES.certificates,

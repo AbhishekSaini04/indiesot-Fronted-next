@@ -26,7 +26,7 @@ export const principles: readonly FeatureItem[] = [
   {
     title: 'Product-first mindset',
     description:
-      'We build our own products, so we live with the decisions we make. That changes what you optimise for — the second year matters more than the first demo.',
+      'We support what we build for clients long after launch, so we build it to last. The second year matters more than the first demo.',
     icon: Boxes,
   },
   {

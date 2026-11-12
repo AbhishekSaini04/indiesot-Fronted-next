@@ -1,123 +1,64 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
-import { PostCard } from '@/components/blog/post-card';
-import { Hero } from '@/components/marketing/hero';
-import { Container } from '@/components/ui/container';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Heading } from '@/components/ui/heading';
-import { Section } from '@/components/ui/section';
+import { ContactBand } from '@/components/register/contact-band';
+import { RegisterRow } from '@/components/register/register-row';
 import { ROUTES } from '@/constants/routes';
 import { buildMetadata } from '@/lib/metadata';
 import { blogRepository } from '@/lib/repositories';
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Blog',
+  title: 'Blog: guides on websites, apps and business software',
   description:
-    'How IndieSoft thinks and builds — engineering notes from the people who maintain Dairy360, Print360 and Nexora.',
+    'Plain-language guides for Indian business owners: what software costs, how to choose it, and what to ask before you hire a developer.',
   path: ROUTES.blog,
 });
 
-/**
- * `/blog` — §11.8. PART5: "Landing page / Categories / Latest / Featured / All
- * Posts." Server Component, zero route-specific client JS.
- *
- * NO BREADCRUMB — PART4: "Only on nested routes." `/blog` is top-level.
- *
- * ═══ `posts` IS `[]`, SO THIS RENDERS THE EMPTY STATE ══════════════════════════
- *
- * That is the honest v1 answer, not a placeholder, and it is blocked three ways —
- * any one of which is sufficient:
- *
- * 1. **Author identity and publish dates are [OWNER INPUT REQUIRED]** (§14.4.2).
- *    `BlogPost` requires `author` (name + role) and `publishedAt`; a post cannot be
- *    constructed without them. An invented byline is a claim about a real human and
- *    an invented date is machine-readable.
- * 2. **Articles 1 and 2 need owner technical detail** (§14.4.1: "Needs owner
- *    technical detail as input, but the writing is ours") — the same OQ-6 that blocks
- *    the product pages. PART5 demands "400–600 words. Honest. Technical. **No AI
- *    filler.**" A 500-word technical article about a system we cannot read IS AI
- *    filler; that is the definition.
- * 3. **Article 3's premise may be false** — see `content/posts.ts`.
- *
- * PART11 supplies the empty-state copy for the category case verbatim; this is the
- * whole-archive case, so it says what is true instead.
- *
- * ═══ THE CATEGORY FILTER IS ABSENT, AND ITS ROUTE SHAPE IS UNRESOLVED ══════════
- *
- * §11.8 draws "category filter → plain `<a>` links to `/blog?category=…` **or**
- * `/blog/category/[slug]` (route shape per §4)" — and §4 does not resolve it. Neither
- * does the route table, which lists only `/blog` and `/blog/[slug]`.
- *
- * It cannot be resolved by picking one, and that is worth writing down:
- * `/blog/category/foo` matches `DynamicRoute`'s `/blog/${string}` and would **collide
- * with `/blog/[slug]`** — a category named like a post slug is a routing bug, not a
- * design question. `?category=` reads `searchParams`, which opts the route out of
- * static rendering for a filter over a list that is currently empty.
- *
- * With zero posts there are zero categories, so the filter would render nothing under
- * either shape. **It lands with the posts**, when the real category set is known and
- * the collision can be judged against actual slugs rather than hypothetical ones.
- */
+const dateFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'UTC' });
+
 export default async function BlogPage() {
   const posts = await blogRepository.getAll();
-
-  // PART5 names "Featured" and "All Posts" as separate sections; FIGMA draws one
-  // featured post above a grid of the remainder. The featured post is not repeated in
-  // the grid below it — the same post twice on one page is a duplicate link, not a
-  // second section.
-  const featured = posts.find((post) => post.featured);
-  const rest = posts.filter((post) => post !== featured);
-
   return (
     <>
-      <Section padding="none">
-        <Hero
-          eyebrow="Blog"
-          title="How we think and build"
-          description="Engineering notes from the people who maintain the products. Written when we have something specific to say, not on a schedule."
-          primaryCta={{ label: 'Explore products', href: ROUTES.products }}
-          secondaryCta={{ label: 'Start a project', href: ROUTES.contact }}
-        />
-      </Section>
-
-      <Section background="subtle">
-        <Container>
-          {posts.length === 0 ? (
-            <EmptyState
-              title="No posts yet"
-              description="We would rather publish nothing than publish filler. The first articles are about systems we have actually built, and they are being written by the people who built them."
-              action={{ label: 'Explore products', href: ROUTES.products }}
-              secondaryAction={{ label: 'Start a project', href: ROUTES.contact }}
-            />
-          ) : (
-            <>
-              {featured ? (
-                <div className="mb-16">
-                  <Heading level={2} eyebrow="Featured" className="mb-8">
-                    Start here
-                  </Heading>
-                  <PostCard post={featured} variant="featured" />
-                </div>
-              ) : null}
-
-              {rest.length > 0 ? (
-                <>
-                  <Heading level={2} eyebrow="All posts" className="mb-8">
-                    Everything we have written
-                  </Heading>
-                  <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    {rest.map((post) => (
-                      <li key={post.slug}>
-                        <PostCard post={post} />
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : null}
-            </>
-          )}
-        </Container>
-      </Section>
+      <RegisterRow
+        index={
+          <>
+            <p className="text-h4 text-ink">Blog</p>
+            <p className="mt-1 text-small text-ink-muted">{posts.length} articles</p>
+          </>
+        }
+      >
+        <h1 className="max-w-3xl text-display-l text-ink">
+          Guides for business owners buying software.
+        </h1>
+        <p className="mt-5 max-w-2xl text-body-lg text-ink-muted">
+          What things cost, how to choose, and what to ask, written from the work we do every week.
+        </p>
+        <ul className="mt-12 flex flex-col">
+          {posts.map((post) => (
+            <li
+              key={post.slug}
+              lang={post.lang}
+              className="border-t border-line py-8 last:border-b"
+            >
+              <p className="text-small text-ink-muted">
+                {post.category}, {dateFormat.format(new Date(post.publishedAt))},{' '}
+                {post.readingMinutes} min read
+              </p>
+              <h2 className="mt-2 text-h2 text-ink">
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="decoration-margin-rule decoration-2 underline-offset-8 hover:underline"
+                >
+                  {post.title}
+                </Link>
+              </h2>
+              <p className="mt-2 max-w-2xl text-body-lg text-ink-muted">{post.description}</p>
+            </li>
+          ))}
+        </ul>
+      </RegisterRow>
+      <ContactBand />
     </>
   );
 }

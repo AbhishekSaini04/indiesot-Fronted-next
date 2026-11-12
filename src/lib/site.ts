@@ -114,12 +114,12 @@ export const SITE = {
    * If the registered entity really is the lower-s form, this string is what changes —
    * not the artwork, and not this comment.
    */
-  legalName: 'IndieSoft Private Limited',
-  tagline: 'Crafting Digital Excellence',
+  legalName: 'IndieSoft',
+  tagline: 'Software development company in Sonipat, Haryana',
   titleTemplate: '%s · IndieSoft',
-  defaultTitle: 'IndieSoft · Crafting Digital Excellence',
+  defaultTitle: 'IndieSoft · Software Development Company in Sonipat, Haryana',
   description:
-    'IndieSoft designs and develops software products and custom engineering solutions built for performance, maintainability and long-term reliability.',
+    'IndieSoft is a software development company in Sonipat, Haryana: websites, mobile apps, ERP, UI/UX design and AI videos for businesses across India. Written quote first, you own the code.',
   url: resolveSiteUrl(),
   locale: 'en',
   /**
@@ -129,7 +129,31 @@ export const SITE = {
    * the literal. `phone` is the display form; `tel:` strips the spaces at each link.
    */
   email: 'work.indiesoft@gmail.com',
-  phone: '',
+  phone: '+91 93500 69551',
+  /**
+   * FREELANCE CONTACT — owner fills these in. Empty string = not shown anywhere.
+   * whatsapp: digits with country code, e.g. '919812345678'.
+   * city: shown under the founder's name, e.g. 'Sonipat, Haryana'.
+   * availability: one line, e.g. 'Taking new projects from December'.
+   */
+  whatsapp: '919350069551',
+  city: 'Sonipat, Haryana',
+  /** Full postal line for the contact and legal pages. */
+  address: 'Sonipat, Haryana 131027',
+  postal: { locality: 'Sonipat', region: 'Haryana', postalCode: '131027', country: 'IN' },
+  /** Where we take work. Feeds LocalBusiness/Service `areaServed`. */
+  areaServed: ['Sonipat', 'Panipat', 'Delhi NCR', 'Haryana', 'India'],
+  /** Google Search Console HTML-tag verification code (the `content` value only). */
+  googleSiteVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ?? '',
+  availability: '',
+  /** Public by design (web3forms.com keys are meant for the browser). Empty -> the
+   *  contact form falls back to opening the visitor's email app. */
+  web3formsKey: process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim() ?? '',
+  web3formsEndpoint: 'https://api.web3forms.com/submit',
+  whatsappBase: 'https://wa.me/',
+  /** Google Analytics 4 measurement ID, e.g. 'G-XXXXXXX'. Empty = no analytics loads. */
+  gaId: process.env.NEXT_PUBLIC_GA_ID?.trim() ?? '',
+  gaScriptBase: 'https://www.googletagmanager.com/gtag/js?id=',
   /**
    * 0 = NOT YET CONFIGURED. It is never rendered.
    *
@@ -152,8 +176,8 @@ export const SITE = {
    * and the other to the background tints the address bar differently between first
    * paint and installed-PWA launch.
    */
-  themeColor: '#F8FAFC',
-  backgroundColor: '#F8FAFC',
+  themeColor: '#FFFFFF',
+  backgroundColor: '#FFFFFF',
   /** [OWNER INPUT REQUIRED] — no social handles appear in any document. */
   social: {},
 } as const satisfies SiteConfig;

@@ -1,0 +1,61 @@
+import Image from 'next/image';
+
+import { DashboardPreview } from '@/components/products/dashboard-preview';
+import type { ProductSummary } from '@/types/product';
+import { cn } from '@/utils/cn';
+
+/**
+ * A project's picture: the real desktop screenshot in a thin browser frame, with the
+ * phone screenshot overlapping its corner. Falls back to the code-built preview.
+ */
+export function ProjectVisual({
+  product,
+  priority = false,
+  showMobile = true,
+  className,
+}: {
+  readonly product: ProductSummary;
+  readonly priority?: boolean;
+  readonly showMobile?: boolean;
+  readonly className?: string;
+}) {
+  const shots = product.screenshots;
+  if (!shots) {
+    return product.dashboard ? (
+      <DashboardPreview spec={product.dashboard} className={className} />
+    ) : null;
+  }
+  const withPhone = showMobile && shots.mobile;
+  return (
+    <figure className={cn('relative', withPhone && 'pb-8 sm:pr-12', className)}>
+      <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-md">
+        <div aria-hidden="true" className="flex h-6 items-center gap-1 border-b border-line px-3">
+          <span className="size-2 rounded-full bg-line" />
+          <span className="size-2 rounded-full bg-line" />
+          <span className="size-2 rounded-full bg-line" />
+        </div>
+        <Image
+          src={shots.desktop}
+          alt={`${product.name} website on a desktop screen`}
+          width={1440}
+          height={900}
+          priority={priority}
+          sizes="(min-width: 1280px) 720px, 100vw"
+          className="h-auto w-full"
+        />
+      </div>
+      {withPhone ? (
+        <div className="absolute right-0 bottom-0 hidden w-24 overflow-hidden rounded-xl border-4 border-ink bg-ink shadow-lg sm:block md:w-32">
+          <Image
+            src={shots.mobile!}
+            alt={`${product.name} on a phone`}
+            width={585}
+            height={1266}
+            sizes="128px"
+            className="h-auto w-full"
+          />
+        </div>
+      ) : null}
+    </figure>
+  );
+}

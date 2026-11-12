@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
+import { Analytics } from '@/components/layout/analytics';
 import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
 import { SiteHeader } from '@/components/layout/site-header';
@@ -8,7 +9,7 @@ import { ThemeProvider } from '@/components/layout/theme-provider';
 import { JsonLd } from '@/components/ui/json-ld';
 import { SkipLink } from '@/components/ui/skip-link';
 import { footer, navigation } from '@/content/navigation';
-import { inter, spaceGrotesk } from '@/lib/fonts';
+import { schibsted } from '@/lib/fonts';
 import { buildOrganizationSchema } from '@/lib/json-ld';
 import { SITE } from '@/lib/site';
 import '@/styles/globals.css';
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: SITE.defaultTitle, template: SITE.titleTemplate },
   description: SITE.description,
+  ...(SITE.googleSiteVerification ? { verification: { google: SITE.googleSiteVerification } } : {}),
 };
 
 export const viewport: Viewport = {
@@ -67,11 +69,7 @@ export const viewport: Viewport = {
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang={SITE.locale}
-      suppressHydrationWarning
-      className={`${inter.variable} ${spaceGrotesk.variable}`}
-    >
+    <html lang={SITE.locale} suppressHydrationWarning className={schibsted.variable}>
       <body>
         <JsonLd schema={buildOrganizationSchema()} />
         <ThemeProvider>
@@ -112,6 +110,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             phone={SITE.phone}
           />
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );

@@ -137,7 +137,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
      * "<name> | Internship Certificate | IndieSoft" is a positive claim in a SERP,
      * where the status badge that contradicts it does not appear.
      */
-    index: certificate.status === 'Verified',
+    index: false,
   });
 }
 

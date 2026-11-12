@@ -29,7 +29,7 @@
  */
 export const OG_TOKENS = {
   /** `--bg`, slate-50. The clean field PART6 asks for. */
-  bg: '#F8FAFC',
+  bg: '#FFFFFF',
   /**
    * `--ink`, slate-900.
    *
@@ -42,15 +42,15 @@ export const OG_TOKENS = {
    *
    * TODO: if that variant is abandoned, drop this and `accentInk` together.
    */
-  ink: '#0F172A',
+  ink: '#141A3C',
   /** `--ink-muted`, slate-600. */
-  inkMuted: '#475569',
+  inkMuted: '#4B5374',
   /**
    * `--accent`, blue-600. **4.94:1 on `--bg` — a HARD FLOOR** per globals.css §1.
    * Reserved for the OG image and the UI; deliberately NOT the manifest's
    * `theme_color` (see manifest.ts).
    */
-  accent: '#2563EB',
+  accent: '#E3AD3B',
   /**
    * `--accent-ink`, white. 5.17:1 on `--accent`.
    *
@@ -70,7 +70,7 @@ export const OG_TOKENS = {
    * dark (ADR-018) and would paint the plate near-black on exactly the theme the plate
    * exists to fix.
    */
-  accentInk: '#FFFFFF',
+  accentInk: '#141A3C',
   /** `--line`, slate-200. Decorative only. */
-  line: '#E2E8F0',
+  line: '#DDE2EE',
 } as const;

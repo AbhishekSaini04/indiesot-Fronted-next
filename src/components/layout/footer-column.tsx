@@ -32,7 +32,7 @@ export function FooterColumn({ column }: FooterColumnProps) {
 
   return (
     <nav aria-labelledby={headingId}>
-      <h2 id={headingId} className="text-caption uppercase tracking-wide text-ink-subtle">
+      <h2 id={headingId} className="text-caption text-ink-subtle">
         {column.title}
       </h2>
       <ul className="mt-3 flex flex-col">

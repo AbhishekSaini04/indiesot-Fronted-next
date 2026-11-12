@@ -7,13 +7,19 @@ import { Input } from '@/components/forms/input';
 import { Select } from '@/components/forms/select';
 import { Textarea } from '@/components/forms/textarea';
 import { Button } from '@/components/ui/button';
-import { mockContactRepository } from '@/lib/repositories/contact.mock';
+import { submitContact } from '@/lib/contact-submit';
 import { errorFor, validateContact } from '@/lib/validation';
-import type { ContactSubject, ContactSubmission, SubmissionResult } from '@/types/forms';
+import type {
+  ContactBudget,
+  ContactSubject,
+  ContactSubmission,
+  SubmissionResult,
+} from '@/types/forms';
 
 export interface ContactFormProps {
   /** PART5: "Select: Sales / Support / Careers / General." */
   readonly subjects: readonly ContactSubject[];
+  readonly budgets: readonly ContactBudget[];
 }
 
 /**
@@ -58,7 +64,7 @@ export interface ContactFormProps {
  * custom behavior required." Nothing here requires custom behaviour, so the platform
  * gets the keyboard handling, the type-ahead and the mobile picker for free.
  */
-export function ContactForm({ subjects }: ContactFormProps) {
+export function ContactForm({ subjects, budgets }: ContactFormProps) {
   const fieldId = useId();
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<SubmissionResult | null>(null);
@@ -76,11 +82,15 @@ export function ContactForm({ subjects }: ContactFormProps) {
       email: String(data.get('email') ?? ''),
       // PART5: "Company (optional)". Absent rather than empty-string — the type says
       // optional, so an untouched field should not travel as `company: ''`.
+      phone: String(data.get('phone') ?? '').trim() || undefined,
       company: String(data.get('company') ?? '').trim() || undefined,
       subject: String(data.get('subject') ?? '') as ContactSubject,
+      budget: (String(data.get('budget') ?? '') as ContactBudget) || undefined,
       message: String(data.get('message') ?? ''),
     };
 
+    // Honeypot: real people never see or fill this field.
+    if (String(data.get('website') ?? '') !== '') return;
     const clientErrors = validateContact(submission);
     if (clientErrors.length > 0) {
       setResult({
@@ -92,7 +102,7 @@ export function ContactForm({ subjects }: ContactFormProps) {
     }
 
     startTransition(async () => {
-      setResult(await mockContactRepository.submit(submission));
+      setResult(await submitContact(submission));
     });
   }
 
@@ -143,13 +153,20 @@ export function ContactForm({ subjects }: ContactFormProps) {
       {/* PART5: "Company (optional)". The hint says so in words — an unmarked field
           beside three required ones reads as required, and `FormField`'s asterisk
           only ever means "required", never "not". */}
-      <FormField id={`${fieldId}-company`} label="Company" hint="Optional.">
+      <FormField
+        id={`${fieldId}-phone`}
+        label="Phone or WhatsApp"
+        hint="Optional. Add it if you prefer a call."
+      >
+        <Input id={`${fieldId}-phone`} name="phone" type="tel" autoComplete="tel" />
+      </FormField>
+      <FormField id={`${fieldId}-company`} label="Business name" hint="Optional.">
         <Input id={`${fieldId}-company`} name="company" autoComplete="organization" />
       </FormField>
 
       <FormField
         id={`${fieldId}-subject`}
-        label="Subject"
+        label="What do you need?"
         error={errorFor(errors, 'subject')}
         required
       >
@@ -157,14 +174,27 @@ export function ContactForm({ subjects }: ContactFormProps) {
           id={`${fieldId}-subject`}
           name="subject"
           options={options}
-          placeholder="What is this about?"
+          placeholder="Choose one"
           state={errorFor(errors, 'subject') ? 'error' : 'default'}
         />
       </FormField>
 
       <FormField
+        id={`${fieldId}-budget`}
+        label="Budget"
+        hint="Optional. A rough range helps us suggest the right approach."
+      >
+        <Select
+          id={`${fieldId}-budget`}
+          name="budget"
+          options={budgets.map((budget) => ({ value: budget, label: budget }))}
+          placeholder="Choose a range"
+        />
+      </FormField>
+      <FormField
         id={`${fieldId}-message`}
-        label="Message"
+        label="About the project"
+        hint="What does your business do, and what should the software do for it?"
         error={errorFor(errors, 'message')}
         required
       >
@@ -176,8 +206,16 @@ export function ContactForm({ subjects }: ContactFormProps) {
         />
       </FormField>
 
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="visually-hidden"
+      />
       <div>
-        <Button type="submit" loading={isPending}>
+        <Button type="submit" size="lg" loading={isPending}>
           {isPending ? 'Sending…' : 'Send message'}
         </Button>
       </div>

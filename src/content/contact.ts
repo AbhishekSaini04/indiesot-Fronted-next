@@ -1,5 +1,5 @@
 import type { ContactContent } from '@/types/company';
-import type { ContactSubject } from '@/types/forms';
+import type { ContactBudget, ContactSubject } from '@/types/forms';
 
 /**
  * PART5 §Contact: "Select: Sales / Support / Careers / General." Four, in that order.
@@ -10,11 +10,21 @@ import type { ContactSubject } from '@/types/forms';
  * submission type cannot carry.
  */
 export const contactSubjects = [
-  'Sales',
-  'Support',
-  'Careers',
-  'General',
+  'Business website',
+  'Web app or custom software',
+  'Mobile app',
+  'Fix or improve existing software',
+  'Monthly support',
+  'Something else',
 ] as const satisfies readonly ContactSubject[];
+
+export const contactBudgets = [
+  'Under ₹25,000',
+  '₹25,000 – ₹75,000',
+  '₹75,000 – ₹2,00,000',
+  'Above ₹2,00,000',
+  'Not sure yet',
+] as const satisfies readonly ContactBudget[];
 
 /**
  * `/contact` — PART5 §Contact.
@@ -37,8 +47,9 @@ export const contactSubjects = [
  * not copy). Neither is invented.
  */
 export const contact: ContactContent = {
-  headline: "Let's build something meaningful.",
-  description: "Tell us about your goals and we'll review your requirements.",
+  headline: 'Tell us what you need built.',
+  description:
+    'A few lines are enough. We reply with questions or a time for a free call, and you get a written quote before any work starts.',
   subjects: contactSubjects,
 
   // details: email/phone come from SITE (see header). `address` and `responseTime`

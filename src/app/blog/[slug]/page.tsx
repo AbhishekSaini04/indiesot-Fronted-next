@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { PostMeta } from '@/components/blog/post-meta';
-import { RelatedPosts } from '@/components/blog/related-posts';
+import { PostBody } from '@/components/blog/post-body';
 import { Breadcrumb } from '@/components/layout/breadcrumb';
-import { Container } from '@/components/ui/container';
+import { ContactBand } from '@/components/register/contact-band';
+import { RegisterRow } from '@/components/register/register-row';
 import { JsonLd } from '@/components/ui/json-ld';
 import { Prose } from '@/components/ui/prose';
 import { ScrollProgress } from '@/components/ui/scroll-progress';
-import { Section } from '@/components/ui/section';
 import { ROUTES } from '@/constants/routes';
 import { buildBlogPostingSchema } from '@/lib/json-ld';
 import { buildMetadata } from '@/lib/metadata';
@@ -20,6 +20,7 @@ export const dynamicParams = false;
 
 /** PART4 (Related Posts). `limit` is required — no implicit default (§12.7). */
 const RELATED_LIMIT = 3;
+const dateFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'UTC' });
 
 /**
  * `posts` is `[]`, so this returns `[]` and the segment prerenders NOTHING — the same
@@ -116,47 +117,43 @@ export default async function BlogPostPage({ params }: PageProps) {
     <>
       <JsonLd schema={buildBlogPostingSchema(post)} />
       <ScrollProgress />
-
-      <Section padding="none">
-        <Container size="narrow" className="pt-8">
-          <Breadcrumb items={trail} />
-        </Container>
-
-        {/* NOT `Hero`. Hero's job is a marketing headline with CTAs and an optional
-            visual; an article's opening is a title, a byline and the text. Routing
-            this through Hero would mean a `primaryCta` an article does not have —
-            Hero's `primaryCta` is REQUIRED. The `<h1>` is the page's, as always. */}
-        <Container size="narrow" className="py-12 md:py-16">
-          <h1 className="text-display-s text-ink">{post.title}</h1>
-
-          <PostMeta
-            author={post.author}
-            publishedAt={post.publishedAt}
-            readingMinutes={post.readingMinutes}
-            category={post.category}
-            className="mt-6"
-          />
-
+      <RegisterRow
+        index={
+          <div className="flex flex-col gap-3">
+            <Breadcrumb items={trail} />
+            <p className="text-small text-ink-muted">
+              <span className="font-semibold text-ink">{post.author.name}</span>, {post.author.role}
+              . {dateFormat.format(new Date(post.publishedAt))}, {post.readingMinutes} min read
+            </p>
+          </div>
+        }
+      >
+        <article id="post" lang={post.lang} className="max-w-2xl">
+          <h1 className="text-display-l text-ink">{post.title}</h1>
           <p className="mt-6 text-body-lg text-ink-muted">{post.description}</p>
-        </Container>
-      </Section>
-
-      {/* `id="post"` is `ScrollProgress`'s conceptual target and the article landmark.
-          A real `<article>`, not a styled div — the post IS the page's main content
-          and the element says so. */}
-      <Section padding="none" as="article" id="post">
-        <Container size="narrow" className="pb-20 md:pb-28">
-          <Prose size="lg">{post.body}</Prose>
-        </Container>
-      </Section>
-
+          <Prose size="lg" className="mt-12">
+            <PostBody body={post.body} />
+          </Prose>
+        </article>
+      </RegisterRow>
       {related.length > 0 ? (
-        <Section background="subtle">
-          <Container>
-            <RelatedPosts posts={related} />
-          </Container>
-        </Section>
+        <RegisterRow id="related" label="Read next">
+          <ul className="flex flex-col gap-6">
+            {related.map((item) => (
+              <li key={item.slug} lang={item.lang}>
+                <Link
+                  href={`/blog/${item.slug}`}
+                  className="text-h3 text-ink decoration-margin-rule decoration-2 underline-offset-8 hover:underline"
+                >
+                  {item.title}
+                </Link>
+                <p className="mt-1 max-w-2xl text-body text-ink-muted">{item.description}</p>
+              </li>
+            ))}
+          </ul>
+        </RegisterRow>
       ) : null}
+      <ContactBand />
     </>
   );
 }

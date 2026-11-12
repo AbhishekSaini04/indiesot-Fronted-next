@@ -86,7 +86,7 @@ export function ProductCard({
         // Every figure inside is illustrative sample data and the preview's own
         // figcaption says so — see content/products.ts.
         <div className="mt-6">
-          <DashboardPreview spec={product.dashboard} />
+          {product.dashboard ? <DashboardPreview spec={product.dashboard} /> : null}
         </div>
       ) : null}
 

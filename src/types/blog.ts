@@ -7,7 +7,7 @@
  * specification violation. Same document, two deliberately different strengths.
  */
 export type BlogCategory =
-  'Engineering' | 'AI' | 'ERP' | 'Mobile' | 'Cloud' | 'Architecture' | 'Company';
+  'Engineering' | 'AI' | 'ERP' | 'Mobile' | 'Cloud' | 'Architecture' | 'Company' | 'Guides';
 
 export interface Author {
   readonly name: string;
@@ -34,5 +34,10 @@ export interface BlogPost {
    * articles is a speculative abstraction.
    */
   readonly relatedSlugs: readonly string[];
+  /** Light markdown: blank-line paragraphs, '## ' / '### ' headings, '- ' lists, **bold**, [text](/link). */
   readonly body: string;
+  /** Set for posts not written in English, e.g. 'hi'. */
+  readonly lang?: string;
+  /** English title for the social card when `title` is not in Latin script. */
+  readonly ogTitle?: string;
 }

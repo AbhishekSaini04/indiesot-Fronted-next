@@ -42,7 +42,7 @@ function ThemePane({
   return (
     <div className={cn('overflow-hidden rounded-lg border border-line', theme)}>
       <div className="border-b border-line bg-bg-subtle px-4 py-2">
-        <p className="text-caption uppercase tracking-wide text-ink-muted">{theme}</p>
+        <p className="text-caption text-ink-muted">{theme}</p>
       </div>
       <div className="bg-bg p-6 text-ink">{children}</div>
     </div>

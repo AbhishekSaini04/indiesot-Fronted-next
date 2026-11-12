@@ -1,5 +1,6 @@
 import { ROUTES } from '@/constants/routes';
-import { products } from '@/content/products';
+import { landingPagesOf, landingPath } from '@/content/landing';
+import { ownProducts } from '@/content/products';
 import type { Footer, FooterColumn, NavLink, Navigation } from '@/types/navigation';
 
 /**
@@ -9,14 +10,15 @@ import type { Footer, FooterColumn, NavLink, Navigation } from '@/types/navigati
  */
 export const navigation: Navigation = {
   primary: [
-    { label: 'Products', href: ROUTES.products },
+    { label: 'Work', href: ROUTES.products },
     { label: 'Services', href: ROUTES.services },
-    { label: 'About', href: ROUTES.about },
+    { label: 'Designs', href: ROUTES.designs },
+    { label: 'Industries', href: ROUTES.industries },
     { label: 'Blog', href: ROUTES.blog },
-    { label: 'Careers', href: ROUTES.careers },
+    { label: 'About', href: ROUTES.about },
   ],
   // PART5 (Navigation).
-  cta: { label: 'Start a project', href: ROUTES.contact, variant: 'primary' },
+  cta: { label: 'Book a free call', href: ROUTES.contact, variant: 'primary' },
 };
 
 /**
@@ -49,7 +51,6 @@ export const footerColumns: readonly FooterColumn[] = [
       // "Services Page — One page only. Anchor navigation", so a Services column
       // would be six anchor links into a single route. ADR-016.
       { label: 'Services', href: ROUTES.services },
-      { label: 'Careers', href: ROUTES.careers },
       { label: 'Contact', href: ROUTES.contact },
     ],
   },
@@ -92,7 +93,7 @@ export const footerColumns: readonly FooterColumn[] = [
         still proves these links are well-formed, exactly as it does for the
         hand-written ones. A cast would have silenced the error and thrown that away.
       */
-      ...products.map((product): NavLink => ({
+      ...ownProducts.map((product): NavLink => ({
         label: product.name,
         href: `/products/${product.slug}`,
       })),
@@ -120,13 +121,21 @@ export const footerColumns: readonly FooterColumn[] = [
      */
     links: [
       { label: 'Blog', href: ROUTES.blog },
-      { label: 'Verify a certificate', href: ROUTES.certificates },
+      { label: 'Industries', href: ROUTES.industries },
+      ...landingPagesOf('location').map((page): NavLink => ({
+        label: page.name,
+        href: landingPath(page),
+      })),
     ],
   },
   {
     // Empty by design until Phase 7 — renders as nothing, not as a dead link.
     title: 'Legal',
-    links: [],
+    links: [
+      { label: 'Privacy policy', href: ROUTES.privacy },
+      { label: 'Terms of service', href: ROUTES.terms },
+      { label: 'Refunds and cancellation', href: ROUTES.refunds },
+    ],
   },
 ];
 

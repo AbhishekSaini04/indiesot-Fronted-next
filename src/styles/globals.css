@@ -37,29 +37,29 @@
   color-scheme: light;
 
   /* Backgrounds & surfaces */
-  --bg: #f8fafc; /* [SPEC]     slate-50  */
-  --bg-subtle: #ffffff; /* [SPEC]     white     */
+  --bg: #ffffff; /* [SPEC]     slate-50  */
+  --bg-subtle: #f3f5fb; /* [SPEC]     white     */
   --surface: #ffffff; /* [SPEC]     white     */
   --surface-elevated: #ffffff; /* [INVENTED] light elevates via shadow, not colour */
-  --surface-hover: #f1f5f9; /* [INVENTED] slate-100 — rows only, not cards */
+  --surface-hover: #eef1f8; /* [INVENTED] slate-100 — rows only, not cards */
 
   /* Ink */
-  --ink: #0f172a; /* [SPEC]     slate-900 */
-  --ink-muted: #475569; /* [SPEC]     slate-600 */
-  --ink-subtle: #64748b; /* [INVENTED] slate-500 — CONSTRAINED, see DESIGN.md §1.6.
+  --ink: #141a3c; /* [SPEC]     slate-900 */
+  --ink-muted: #4b5374; /* [SPEC]     slate-600 */
+  --ink-subtle: #5c6485; /* [INVENTED] slate-500 — CONSTRAINED, see DESIGN.md §1.6.
                                    Not permitted on --surface-hover (4.34:1). */
 
   /* Accent */
-  --accent: #2563eb; /* [SPEC]     blue-600 — 4.94:1 on --bg. HARD FLOOR. */
-  --accent-hover: #1d4ed8; /* [INVENTED] blue-700 — light hovers darker */
+  --accent: #1f3a9a; /* [SPEC]     blue-600 — 4.94:1 on --bg. HARD FLOOR. */
+  --accent-hover: #162c7a; /* [INVENTED] blue-700 — light hovers darker */
   --accent-ink: #ffffff; /* [INVENTED] 5.17:1 on --accent */
 
   /* Lines */
-  --line: #e2e8f0; /* [SPEC]     slate-200 — DECORATIVE only */
-  --line-muted: #f1f5f9; /* [INVENTED] slate-100 */
-  --line-interactive: #64748b; /* [CORRECTED] slate-500 — control boundary, WCAG 1.4.11.
+  --line: #dde2ee; /* [SPEC]     slate-200 — DECORATIVE only */
+  --line-muted: #eef1f8; /* [INVENTED] slate-100 */
+  --line-interactive: #6a7290; /* [CORRECTED] slate-500 — control boundary, WCAG 1.4.11.
                                    slate-300 was 1.48:1. */
-  --focus-ring: #2563eb; /* [INVENTED] 4.94:1 on --bg */
+  --focus-ring: #1f3a9a; /* [INVENTED] 4.94:1 on --bg */
 
   /* Status — all [INVENTED]; PART3 named these with zero values */
   --success: #047857; /* emerald-700 — emerald-600 was 3.60:1 */
@@ -76,15 +76,15 @@
      Dark theme:  reads as a raised band (1.13:1 vs page) — still visible.
      Setting --bg-inverse to #020617 would make the band INVISIBLE in dark.
      ------------------------------------------------------------------------ */
-  --bg-inverse: #0f172a; /* [INVENTED] slate-900 */
-  --ink-inverse: #f8fafc; /* [INVENTED] 17.06:1 */
-  --ink-inverse-muted: #94a3b8; /* [INVENTED] 6.96:1  */
-  --line-inverse: #334155; /* [INVENTED] decorative */
-  --accent-inverse: #3b82f6; /* [INVENTED] 4.85:1 — base --accent is 3.45:1 here, FAILS */
-  --accent-ink-inverse: #020617; /* [RATIFIED 2026-07-16 — same finding and same ruling as
+  --bg-inverse: #141a3c; /* [INVENTED] slate-900 */
+  --ink-inverse: #f4f6fc; /* [INVENTED] 17.06:1 */
+  --ink-inverse-muted: #b7bdd6; /* [INVENTED] 6.96:1  */
+  --line-inverse: #2c376b; /* [INVENTED] decorative */
+  --accent-inverse: #e3ad3b; /* [INVENTED] 4.85:1 — base --accent is 3.45:1 here, FAILS */
+  --accent-ink-inverse: #141a3c; /* [RATIFIED 2026-07-16 — same finding and same ruling as
                                    .dark --accent-ink; see §2. 5.48:1 — white is 3.68:1 here,
                                    FAILS. Change one and you must change both. ADR-018. */
-  --focus-ring-inverse: #60a5fa; /* [INVENTED] 7.02:1 */
+  --focus-ring-inverse: #f0c565; /* [INVENTED] 7.02:1 */
 
   /* ---------------------------------------------------------------------------
      BRAND PLATE — theme-INVARIANT, on the same terms as INVERSE above and for the
@@ -113,6 +113,10 @@
      TODO(owner): a true dark-mode logo variant retires this token and the plate with
      it. PART3 documents five variants; one has arrived.
      ------------------------------------------------------------------------ */
+  --gold: #e3ad3b; /* logo gold, brightened so navy text on it is 8.6:1 */
+  --gold-hover: #d39a22;
+  --gold-ink: #141a3c;
+  --margin-rule: #e3ad3b; /* the register's margin line */
   --brand-plate: #ffffff; /* [INVENTED] the master's own field, 450×450 corners */
 
   /* Elevation — roles are the source of truth; sm/md/lg are aliases.
@@ -147,20 +151,20 @@
 .dark {
   color-scheme: dark;
 
-  --bg: #020617; /* [SPEC]     slate-950 */
-  --bg-subtle: #0f172a; /* [SPEC]     slate-900 */
-  --surface: #0f172a; /* [SPEC]     slate-900 */
-  --surface-elevated: #1e293b; /* [INVENTED] slate-800 — dark elevates by RAMP */
-  --surface-hover: #1e293b; /* [INVENTED] slate-800 — intentionally == elevated */
+  --bg: #0b1230; /* [SPEC]     slate-950 */
+  --bg-subtle: #111a3f; /* [SPEC]     slate-900 */
+  --surface: #111a3f; /* [SPEC]     slate-900 */
+  --surface-elevated: #18224d; /* [INVENTED] slate-800 — dark elevates by RAMP */
+  --surface-hover: #18224d; /* [INVENTED] slate-800 — intentionally == elevated */
 
-  --ink: #f8fafc; /* [SPEC]     slate-50  */
-  --ink-muted: #94a3b8; /* [SPEC]     slate-400 — 7.87:1, healthiest pair in system */
-  --ink-subtle: #94a3b8; /* [CORRECTED] ALIASES --ink-muted. slate-500 = 3.75:1 FAIL.
+  --ink: #edf0fa; /* [SPEC]     slate-50  */
+  --ink-muted: #a9b0cc; /* [SPEC]     slate-400 — 7.87:1, healthiest pair in system */
+  --ink-subtle: #a9b0cc; /* [CORRECTED] ALIASES --ink-muted. slate-500 = 3.75:1 FAIL.
                                    A 3rd text tier is impossible in dark.
                                    Tertiary hierarchy = size/weight, not colour. */
 
-  --accent: #3b82f6; /* [SPEC]     blue-500 — 5.48:1 on --bg */
-  --accent-hover: #60a5fa; /* [INVENTED] blue-400 — dark hovers LIGHTER */
+  --accent: #9db2ff; /* [SPEC]     blue-500 — 5.48:1 on --bg */
+  --accent-hover: #c2d0ff; /* [INVENTED] blue-400 — dark hovers LIGHTER */
   /* [RATIFIED 2026-07-16 — owner. DO NOT REVISIT unless the brand palette changes.]
      slate-950. WHITE ON #3B82F6 IS 3.68:1 — FAILS AA. Dark-on-bright-blue = 5.48:1.
 
@@ -173,12 +177,14 @@
      The same finding and the same ruling govern --accent-ink-inverse (§1) — white
      fails identically on the band's accent. Change one and you must change both.
      See DESIGN.md ADR-018. */
-  --accent-ink: #020617;
+  --accent-ink: #0b1230;
+  --gold-ink: #0b1230;
+  --margin-rule: #8a6a24;
 
-  --line: #334155; /* [SPEC]     slate-700 — DECORATIVE only */
-  --line-muted: #1e293b; /* [INVENTED] slate-800 */
-  --line-interactive: #64748b; /* [CORRECTED] slate-500. slate-600 was 2.36:1. */
-  --focus-ring: #60a5fa; /* [INVENTED] blue-400 — 7.93:1 */
+  --line: #263266; /* [SPEC]     slate-700 — DECORATIVE only */
+  --line-muted: #18224d; /* [INVENTED] slate-800 */
+  --line-interactive: #6f7aa6; /* [CORRECTED] slate-500. slate-600 was 2.36:1. */
+  --focus-ring: #c2d0ff; /* [INVENTED] blue-400 — 7.93:1 */
 
   --success: #34d399; /* emerald-400 */
   --success-subtle: #022c22; /* emerald-950 */
@@ -235,6 +241,10 @@
 
   /* -> dark:bg-brand-plate. One consumer, by design: logo.tsx. */
   --color-brand-plate: var(--brand-plate);
+  --color-gold: var(--gold);
+  --color-gold-hover: var(--gold-hover);
+  --color-gold-ink: var(--gold-ink);
+  --color-margin-rule: var(--margin-rule);
 
   /* Elevation roles -> shadow-sm / shadow-md / shadow-lg.
      Encodes the TOKEN_REF(4 roles) <-> PART3(3 shadows) mapping literally. */
@@ -253,8 +263,8 @@
    -------------------------------------------------------------------------- */
 @theme {
   /* Fonts — vars injected by next/font/google via src/lib/fonts.ts */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
 
   /* SPACING — the scale is CLOSED.
      v4's dynamic scale would generate p-7, p-13, etc. on demand, against
@@ -367,18 +377,18 @@
   --bg: var(--bg-inverse);
   --bg-subtle: var(--bg-inverse);
   --surface: var(--bg-inverse);
-  --surface-elevated: #1e293b;
-  --surface-hover: #1e293b;
+  --surface-elevated: #1d2554;
+  --surface-hover: #1d2554;
   --ink: var(--ink-inverse);
   --ink-muted: var(--ink-inverse-muted);
   --ink-subtle: var(--ink-inverse-muted);
   --accent: var(--accent-inverse);
-  --accent-hover: #93c5fd; /* blue-300 — hovers lighter on dark.
+  --accent-hover: #f0c565; /* blue-300 — hovers lighter on dark.
                                              9.90:1 on band; label 11.19:1 */
   --accent-ink: var(--accent-ink-inverse);
   --line: var(--line-inverse);
-  --line-muted: #1e293b;
-  --line-interactive: #64748b; /* 3.75:1 on the band */
+  --line-muted: #1d2554;
+  --line-interactive: #7d86ad; /* 3.75:1 on the band */
   --focus-ring: var(--focus-ring-inverse);
   --shadow-raised: 0 0 #0000;
 
@@ -404,9 +414,9 @@
 @utility text-display-xl {
   font-family: var(--font-display);
   font-size: clamp(2.5rem, 1.974rem + 2.632vw, 4.5rem); /* 40 -> 72 */
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 800;
 }
 
 @utility text-display-l {
@@ -438,7 +448,7 @@
   font-size: clamp(1.25rem, 1.184rem + 0.329vw, 1.5rem); /* 20 -> 24 */
   line-height: 1.3;
   letter-spacing: -0.01em;
-  font-weight: 500;
+  font-weight: 650;
 }
 
 @utility text-h4 {
@@ -446,7 +456,7 @@
   font-size: clamp(1.125rem, 1.092rem + 0.164vw, 1.25rem); /* 18 -> 20 */
   line-height: 1.4;
   letter-spacing: -0.005em;
-  font-weight: 500;
+  font-weight: 650;
 }
 
 @utility text-body-lg {
@@ -955,4 +965,46 @@ details[open] > .faq-answer {
 
 @page {
   margin: 12mm;
+}
+
+/* -----------------------------------------------------------------------------
+   11. SECTION ROWS — single column. Each row: a ruled top border, the section's
+   name, then its content. (The side index column was removed at the owner's request.)
+   -------------------------------------------------------------------------- */
+.register-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--line);
+}
+
+.register-index {
+  padding-block: var(--spacing-10) 0;
+}
+
+.register-entry {
+  padding-block: var(--spacing-6) var(--spacing-16);
+  min-width: 0;
+}
+
+@media (min-width: 64rem) {
+  .register-index {
+    padding-top: var(--spacing-16);
+  }
+
+  .register-entry {
+    padding-bottom: var(--spacing-20);
+  }
+}
+
+/* The hero is the first entry: one orchestrated load moment, nothing else moves. */
+@keyframes ink-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+.ink-in {
+  animation: ink-in var(--duration-slow) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
 }

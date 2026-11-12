@@ -251,9 +251,7 @@ export default function KitchenSinkPage() {
           <Container size="wide">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-caption uppercase tracking-wide text-accent">
-                  Internal reference
-                </p>
+                <p className="text-caption text-accent">Internal reference</p>
                 <h1 className="mt-3 text-h1 text-ink">Kitchen sink</h1>
                 <p className="mt-4 max-w-narrow text-body-lg text-ink-muted">
                   Every design-system primitive, in every variant and state, rendered in light and

@@ -15,7 +15,7 @@ export interface EyebrowProps {
  * chains").
  *
  * `text-caption` is the smallest sanctioned step and already carries weight 500 —
- * the uppercase treatment needs the extra tracking to stay legible at 12px, which
+ * the treatment needs the extra tracking to stay legible at 12px, which
  * is why `tracking-wide` is applied here and not baked into the type utility.
  *
  * `--accent` is 4.94:1 on `--bg` (light) and 5.48:1 (dark). Both pass AA. Inside a
@@ -26,7 +26,7 @@ export interface EyebrowProps {
  */
 export function Eyebrow({ as: Component = 'p', className, children }: EyebrowProps) {
   return (
-    <Component className={cn('text-caption uppercase tracking-wide text-accent', className)}>
+    <Component className={cn('text-small font-semibold text-accent', className)}>
       {children}
     </Component>
   );

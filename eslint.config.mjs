@@ -142,7 +142,8 @@ const eslintConfig = [
     // src/lib/site.ts is the only module allowed to name a URL (it holds the
     // development-only localhost fallback).
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/lib/site.ts', 'src/constants/og-tokens.ts'],
+    // content/products.ts holds external project links (live sites, GitHub).
+    ignores: ['src/lib/site.ts', 'src/constants/og-tokens.ts', 'src/content/products.ts'],
     rules: {
       'no-restricted-syntax': ['error', F8_NO_HARDCODED_DOMAIN, F9_NO_RAW_HEX],
     },

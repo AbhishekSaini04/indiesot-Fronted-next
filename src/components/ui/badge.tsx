@@ -1,4 +1,4 @@
-import { Clock, FlaskConical, Hammer, CircleCheck } from 'lucide-react';
+import { Archive, CircleCheck, Clock, FlaskConical, Globe, Hammer } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import type { Icon } from '@/types/common';
@@ -42,16 +42,20 @@ const VARIANT_STYLES: Record<BadgeVariant, string> = {
  */
 const STATUS_STYLES = {
   Available: 'border-success bg-success-subtle text-success',
+  Live: 'border-success bg-success-subtle text-success',
   'In Development': 'border-warning bg-warning-subtle text-warning',
   Research: 'border-line-interactive bg-surface-hover text-ink-muted',
   'Coming Soon': 'border-line bg-surface-hover text-ink-muted',
+  Archived: 'border-line bg-surface-hover text-ink-muted',
 } satisfies Record<ProductStatus, string>;
 
 const STATUS_ICONS = {
   Available: CircleCheck,
+  Live: Globe,
   'In Development': Hammer,
   Research: FlaskConical,
   'Coming Soon': Clock,
+  Archived: Archive,
 } satisfies Record<ProductStatus, Icon>;
 
 export interface BadgeProps {

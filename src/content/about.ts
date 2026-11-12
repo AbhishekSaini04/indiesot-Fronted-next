@@ -20,8 +20,9 @@ import type { AboutContent } from '@/types/company';
  * durations, no client names. Not one sentence below contains a digit.
  */
 export const about: AboutContent = {
-  mission: 'Crafting Digital Excellence through innovative software and scalable engineering.',
-  vision: 'Build trusted software products that solve real business problems.',
+  mission: 'Build software that small and growing Indian businesses can afford, use and own.',
+  vision:
+    'Be the software partner businesses trust to turn their daily work into software that runs every day.',
 
   // story: TODO(owner) — §14.4.2, "Company story / founding narrative". History.
 
@@ -36,29 +37,19 @@ export const about: AboutContent = {
    */
   howWeBuild: [
     {
-      id: 'products-first',
-      title: 'We build the product before we describe it',
-      body: 'Dairy360, Print360 and Nexora came before this website did, and that ordering is deliberate. Everything we claim about how software should be built is something we have already had to live with on our own products — including the parts we got wrong and had to pay for later.',
+      id: 'business-first',
+      title: 'We learn your business before we write code',
+      body: 'Every project starts with how your work actually happens today: who enters what, where mistakes creep in, and what the owner needs to see at the end of the day. Software built on that understanding gets used. Software built on assumptions gets abandoned.',
       bullets: [
-        'Our own products are the first client',
-        'The second year decides whether the architecture was right',
-        'We maintain what we ship',
-      ],
-    },
-    {
-      id: 'boring-on-purpose',
-      title: 'We reach for the platform first',
-      body: "A dependency is a commitment to someone else's roadmap. We prefer what the browser already does, then a package we have read, then a package we have heard of — in that order. This site is the argument: its accordion is a <details> element and its anchor navigation is an <a href>.",
-      bullets: [
-        'Built-in APIs before libraries',
-        'A dependency needs a reason, not a download count',
-        'Novelty is a cost, paid by whoever is on call',
+        'A free first call, every time',
+        'A written proposal before any payment',
+        'A working demo every week',
       ],
     },
     {
       id: 'finishing',
-      title: 'We treat the last ten percent as the work',
-      body: 'Empty states, error paths, keyboard order, the 320px width, the screen reader. These are the parts that get cut when a deadline moves, and they are the parts that decide whether software is usable by everyone who has to use it. We budget for them at the start, because they cannot be added at the end.',
+      title: 'We finish the job, and stay after it',
+      body: 'The last ten percent is where most projects fall apart: the slow screen on a cheap phone, the report that does not match, the bug found a week after launch. We plan for it from the start, hand over your code and accounts, and keep supporting what we built.',
       bullets: [
         'Accessibility is a requirement, not an audit',
         'Performance is a budget, not a phase',
@@ -76,7 +67,7 @@ export const about: AboutContent = {
    * Direction is writeable; a plan is not.
    */
   futureDirection: [
-    'The direction is more products, not more services. Every engagement we take on teaches us something about a domain, and the ones worth keeping become products we own and maintain rather than projects we hand over.',
+    'We grow by doing good work for clients and keeping them. Every project teaches us more about a trade, and that knowledge goes into the next client’s software.',
     "That constrains what we say yes to. Work we would be learning on someone else's budget is work we would rather decline than deliver badly, and we would rather tell you that at the start than discover it together in month three.",
   ],
 

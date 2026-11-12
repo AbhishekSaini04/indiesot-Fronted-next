@@ -27,7 +27,7 @@ export const hero = {
     'IndieSoft designs and develops software products, enterprise platforms and custom engineering solutions with a focus on performance, maintainability and long-term reliability.',
   primaryCta: { label: 'Explore products', href: ROUTES.products } satisfies CallToAction,
   secondaryCta: {
-    label: 'Start a project',
+    label: 'Book a free call',
     href: ROUTES.contact,
     variant: 'secondary',
   } satisfies CallToAction,
@@ -45,12 +45,11 @@ export const hero = {
  */
 export const ecosystemRoot: EcosystemNodeData = { label: 'IndieSoft' };
 
-export const ecosystemNodes: readonly EcosystemNodeData[] = [
-];
+export const ecosystemNodes: readonly EcosystemNodeData[] = [];
 
 /**
  * The `sr-only` figcaption. This is not decoration — the SVG connector layer is
  * `aria-hidden`, so a screen-reader user gets the `<ol>` of product links plus this
  * sentence, and that IS the information the graphic conveys.
  */
-export const ecosystemCaption = 'IndieSoft builds three products: Dairy360, Print360 and Nexora.';
+export const ecosystemCaption = 'Software products built by IndieSoft.';

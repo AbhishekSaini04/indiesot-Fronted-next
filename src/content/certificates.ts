@@ -31,11 +31,11 @@ export const certificatesHero = {
   eyebrow: 'Verification',
   title: 'Certificate Verification Portal',
   description:
-    'Verify the authenticity of Internship and Industrial Training Certificates issued by IndieSoft Private Limited.',
+    'Verify the authenticity of Internship and Industrial Training Certificates issued by IndieSoft.',
   primaryCta: { label: 'Verify Certificate', href: ROUTES.certificatesVerify },
   secondaryCta: {
-    label: 'Apply for Internship',
-    href: '/careers#internships',
+    label: 'Contact IndieSoft',
+    href: ROUTES.contact,
     variant: 'secondary',
   },
 } as const;
@@ -65,8 +65,7 @@ export const certificatesEmptyState: EmptyStateContent = {
   title: 'No certificates have been published yet',
   description:
     'Verified Internship and Industrial Training certificates will appear here once IndieSoft has issued them. Every issued certificate gets a permanent verification page at its own certificate number.',
-  action: { label: 'Apply for Internship', href: '/careers#internships' },
-  secondaryAction: { label: 'Contact IndieSoft', href: ROUTES.contact, variant: 'secondary' },
+  action: { label: 'Contact IndieSoft', href: ROUTES.contact },
 };
 
 /**

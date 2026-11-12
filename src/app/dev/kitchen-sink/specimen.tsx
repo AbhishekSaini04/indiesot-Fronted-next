@@ -42,7 +42,7 @@ export function SpecimenRow({
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-caption uppercase tracking-wide text-ink-subtle">{title}</p>
+      <p className="text-caption text-ink-subtle">{title}</p>
       <div className="flex flex-wrap items-end gap-6">{children}</div>
     </div>
   );

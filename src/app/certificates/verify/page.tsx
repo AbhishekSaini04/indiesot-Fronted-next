@@ -19,6 +19,7 @@ import type { BreadcrumbItem } from '@/types/navigation';
 import { normalizeCertificateNumber, validateCertificateNumber } from '@/utils/certificate-number';
 
 export const metadata: Metadata = buildMetadata({
+  index: false,
   title: 'Verify a Certificate',
   description: verifyHero.description,
   path: ROUTES.certificatesVerify,

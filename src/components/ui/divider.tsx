@@ -46,7 +46,7 @@ export function Divider({ orientation = 'horizontal', label, className }: Divide
     return (
       <div role="separator" className={cn('flex items-center gap-3', className)}>
         <span className="h-px flex-1 bg-line" />
-        <span className="text-caption uppercase tracking-wide text-ink-muted">{label}</span>
+        <span className="text-caption text-ink-muted">{label}</span>
         <span className="h-px flex-1 bg-line" />
       </div>
     );

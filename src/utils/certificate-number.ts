@@ -192,7 +192,7 @@ export type CertificateNumberValidation =
  * Every string below is FIXED. That is a security property, not a style choice: this
  * runs on `/certificates/verify`, whose `?q=` is attacker-controllable, and a message
  * that echoed its input would make the page a reflector — a crafted link that appears
- * to make indiesoft.cloud say whatever the sender wants. The page decides separately
+ * to make indiesoft.in say whatever the sender wants. The page decides separately
  * whether an input is safe to echo (it is, only once it matches the pattern).
  *
  * The messages also say nothing about the REGISTRY. "Not a valid number" and "no such

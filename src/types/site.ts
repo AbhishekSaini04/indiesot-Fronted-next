@@ -39,6 +39,23 @@ export interface SiteConfig {
    * both the visible number and the link.
    */
   readonly phone: string;
+  readonly whatsapp: string;
+  readonly city: string;
+  readonly address: string;
+  readonly postal: {
+    readonly locality: string;
+    readonly region: string;
+    readonly postalCode: string;
+    readonly country: string;
+  };
+  readonly areaServed: readonly string[];
+  readonly googleSiteVerification: string;
+  readonly availability: string;
+  readonly web3formsKey: string;
+  readonly web3formsEndpoint: string;
+  readonly whatsappBase: string;
+  readonly gaId: string;
+  readonly gaScriptBase: string;
   /**
    * The year IndieSoft was founded, or `0` when not yet configured.
    *

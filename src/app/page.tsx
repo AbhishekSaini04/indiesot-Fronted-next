@@ -1,188 +1,212 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 
-import { AlternatingSections } from '@/components/marketing/alternating-sections';
-import { CtaBanner } from '@/components/marketing/cta-banner';
-import { EcosystemVisualization } from '@/components/marketing/ecosystem-visualization';
-import { EditorialTwoColumn } from '@/components/marketing/editorial-two-column';
-import { FeatureGrid } from '@/components/marketing/feature-grid';
-import { Hero } from '@/components/marketing/hero';
-import { Timeline } from '@/components/marketing/timeline';
-import { ProductGrid } from '@/components/products/product-grid';
+import { FaqAccordion } from '@/components/marketing/faq-accordion';
+import { ContactBand } from '@/components/register/contact-band';
+import { FounderCard } from '@/components/register/founder-card';
+import { PricingTable } from '@/components/register/pricing-table';
+import { ProcessList } from '@/components/register/process-list';
+import { RegisterRow } from '@/components/register/register-row';
+import { ProjectGrid } from '@/components/register/work-list';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
-import { Heading } from '@/components/ui/heading';
-import { Section } from '@/components/ui/section';
-import { principles } from '@/content/company';
-import { careersCta, contactCta } from '@/content/cta';
-import { ecosystemCaption, ecosystemNodes, ecosystemRoot, hero } from '@/content/hero';
-import { processSteps } from '@/content/process';
-import { allProductsCta, productSummaries } from '@/content/products';
-import { serviceBlocks } from '@/content/services';
+import { JsonLd } from '@/components/ui/json-ld';
+import Link from 'next/link';
 import { ROUTES } from '@/constants/routes';
+import {
+  founder,
+  freelanceFaqs,
+  homeHero,
+  paymentTerms,
+  processSteps,
+  serviceRates,
+  testimonials,
+} from '@/content/freelance';
+import { landingPagesOf, landingPath } from '@/content/landing';
+import { ownProducts, projects } from '@/content/products';
+import { whatsappHref } from '@/lib/contact-links';
+import { buildFaqPageSchema, buildLocalBusinessSchema } from '@/lib/json-ld';
 import { buildMetadata } from '@/lib/metadata';
 import { SITE } from '@/lib/site';
+import { absoluteUrl } from '@/lib/url';
 
-/**
- * NO `title`. The root layout declares `title.default`, and `template` applies to
- * CHILD segments only — passing `title: 'IndieSoft'` here would render
- * "IndieSoft · IndieSoft". This exports a canonical and a description and nothing
- * else, which is exactly what §16.2 specifies for `/`.
- */
 export const metadata: Metadata = buildMetadata({
   description: SITE.description,
   path: ROUTES.home,
 });
 
 /**
- * `/` — PART5's Homepage Blueprint, in its order.
- *
- * SERVER COMPONENT WITH ZERO ROUTE-SPECIFIC CLIENT JAVASCRIPT (§13.5). Seven of ten
- * route shapes ship none and this is the one that matters most: it is the LCP-
- * critical route. Every section below is a Server Component; the only client code on
- * this page is the layout's navbar. A homepage section that wants state is an ADR,
- * not a detail.
- *
- * NO `<main>` HERE. The root layout owns `<main id="main" tabIndex={-1}>` and every
- * route renders inside it. (The Phase 0 placeholder this file replaced carried its
- * own `<main id="main">`, which meant `/` shipped two main landmarks and two
- * elements with the same id from Phase 2 until now — a 1.3.1 violation and invalid
- * HTML. Recorded in PROGRESS.md rather than quietly fixed.)
- *
- * THE PAGE OWNS THE H1 (A-3) — it is `Hero`'s title, and `Hero` renders exactly once.
- * Every section heading below is `level={2}`, and the components beneath them use
- * `h3`. No component in `components/` may introduce an `<h1>`.
- *
- * PART3: "Alternate layouts throughout the site. Avoid repeating identical card
- * grids." The backgrounds alternate default → subtle → default, and so do the
- * layouts: a split hero, a card grid, alternating editorial blocks, a sticky
- * two-column, a timeline, a dark band. No layout repeats twice in a row, which is
- * what that rule is actually asking for.
- *
- * CASE STUDIES ARE ABSENT, and that is the honest outcome rather than an oversight.
- * PART5 mandates "Exactly two" — Dairy360 and Print360 — each with Problem /
- * Solution / Architecture / Technology / **Outcome**. §14.3.8 rules that `outcome`
- * "is not writeable under any circumstance": an outcome is a metric and PART5's own
- * Why IndieSoft section says "No fake metrics." `caseStudies` is `[]`, `CaseStudy`
- * requires `outcome`, and MASTER_PROMPT's escape hatch governs — omit it cleanly,
- * document the reason, never leave a broken placeholder. The section returns when
- * the owner supplies two real outcomes. See PROGRESS.md.
+ * `/` — a register. Each section is a ruled row: its name in the margin, the entry
+ * beside it. Order follows what a client checks before messaging: who you are, what
+ * you have built, what it costs, how it runs, who they will deal with, the fine print.
  */
 export default function HomePage() {
+  const whatsapp = whatsappHref();
+  const allWork = [...ownProducts, ...projects];
+  const designs = allWork.filter((item) => item.screenshots?.mobile).slice(0, 6);
+  const faqSchema = buildFaqPageSchema(freelanceFaqs, `${absoluteUrl(ROUTES.home)}#questions`);
+
   return (
     <>
-      {/* 1 & 2 — Hero + the product ecosystem visualization, PART3's Signature
-          Element, in the hero's second column exactly as FIGMA places it. */}
-      <Section padding="none">
-        <Hero
-          eyebrow={hero.eyebrow}
-          title={hero.title}
-          description={hero.description}
-          primaryCta={hero.primaryCta}
-          secondaryCta={hero.secondaryCta}
-          visual={
-            <EcosystemVisualization
-              root={ecosystemRoot}
-              nodes={ecosystemNodes}
-              caption={ecosystemCaption}
-            />
-          }
-        />
-      </Section>
+      <JsonLd schema={buildLocalBusinessSchema()} />
+      {faqSchema ? <JsonLd schema={faqSchema} /> : null}
 
-      {/* 3 — Products. PART5 calls this the CENTREPIECE, which is why it is the
-          first thing under the hero and why the cards carry previews. */}
-      <Section id="products" background="subtle">
-        <Container>
-          <Heading
-            level={2}
-            eyebrow="Products"
-            subtitle="Three products we designed, built and maintain. The engineering standards on this site are the ones they are held to."
-          >
-            Software we own end to end
-          </Heading>
-
-          <ProductGrid products={productSummaries} variant="featured" className="mt-12" />
-
-          {/* PART5 §Products, verbatim: "View all products →". */}
-          <div className="mt-10">
-            <Button href={allProductsCta.href} variant="link">
-              {allProductsCta.label} →
-            </Button>
+      <section aria-label="Introduction">
+        <Container size="wide">
+          <div className="py-10 sm:py-16 lg:py-24">
+            <div>
+              <h1 className="ink-in max-w-5xl text-display-l text-ink sm:text-display-xl">
+                {homeHero.title}
+              </h1>
+              <p
+                className="ink-in mt-5 max-w-2xl text-body-lg text-ink-muted sm:mt-8"
+                style={{ '--i': 1 } as React.CSSProperties}
+              >
+                {homeHero.description}
+              </p>
+              <div
+                className="ink-in mt-8 flex flex-wrap items-center gap-3 sm:mt-10"
+                style={{ '--i': 2 } as React.CSSProperties}
+              >
+                <Button href={ROUTES.contact} size="lg">
+                  Book a free call
+                </Button>
+                {whatsapp ? (
+                  <Button href={whatsapp} size="lg" variant="secondary">
+                    Chat on WhatsApp
+                  </Button>
+                ) : (
+                  <Button href="#work" size="lg" variant="secondary">
+                    See our work
+                  </Button>
+                )}
+              </div>
+              <ul
+                className="ink-in mt-8 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-8"
+                style={{ '--i': 3 } as React.CSSProperties}
+              >
+                {homeHero.promises.map((promise) => (
+                  <li key={promise} className="flex items-center gap-3 text-small text-ink-muted">
+                    <span aria-hidden="true" className="h-px w-4 shrink-0 bg-margin-rule" />
+                    {promise}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </Container>
-      </Section>
+      </section>
 
-      {/* 4 — Services. Six groups, PART5: "Group into six categories only." */}
-      <Section id="services">
-        <Container>
-          <Heading
-            level={2}
-            eyebrow="Services"
-            subtitle="Engineering work in six areas. Each one is something we do on our own products first."
-          >
-            What we can build for you
-          </Heading>
+      <RegisterRow id="services" label="Services" meta={`${serviceRates.length} services`}>
+        <p className="mb-10 max-w-2xl text-h3 font-medium text-ink">
+          What we do for clients, and where the price starts.
+        </p>
+        <PricingTable rates={serviceRates} paymentTerms={paymentTerms} />
+      </RegisterRow>
 
-          <AlternatingSections items={serviceBlocks} className="mt-16" />
-        </Container>
-      </Section>
+      <RegisterRow id="work" label="Recent work" meta={`${allWork.length} projects delivered`}>
+        <p className="mb-10 max-w-2xl text-h3 font-medium text-ink">
+          Websites, apps and ERP systems we have designed and built. Most are live: open them and
+          try.
+        </p>
+        <ProjectGrid
+          projects={allWork.filter((item) => item.screenshots).slice(0, 6)}
+          mobileLimit={4}
+        />
+        <div className="mt-12">
+          <Button href={ROUTES.products} variant="secondary" size="lg">
+            {`See all ${allWork.length} projects`}
+          </Button>
+        </div>
+      </RegisterRow>
 
-      {/* 5 — Why IndieSoft. PART5 attaches "No fake metrics" to this section by
-          name; not one of the six descriptions contains a digit. */}
-      <Section id="why" background="subtle">
-        <Container>
-          <EditorialTwoColumn
-            heading={
-              <Heading
-                level={2}
-                eyebrow="Why IndieSoft"
-                subtitle="No metrics, no logos, no claims about scale. Six engineering principles and what each one costs us."
+      <RegisterRow id="designs" label="Designs" meta="On phones, where most visitors are">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          {designs.map((design) => (
+            <li key={design.slug}>
+              <Link href={`${ROUTES.designs}#${design.slug}`} className="group block">
+                <span className="block overflow-hidden rounded-xl border-4 border-ink bg-ink">
+                  <Image
+                    src={design.screenshots!.mobile!}
+                    alt={`${design.name}, mobile design`}
+                    width={585}
+                    height={1266}
+                    sizes="(min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw"
+                    className="h-auto w-full transition-opacity group-hover:opacity-90"
+                  />
+                </span>
+                <span className="mt-2 block text-small font-medium text-ink">{design.name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-8">
+          <Button href={ROUTES.designs} variant="link">
+            See all designs on desktop and mobile
+          </Button>
+        </div>
+      </RegisterRow>
+
+      <RegisterRow id="industries" label="Industries we know">
+        <ul className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+          {landingPagesOf('industry').map((page) => (
+            <li key={page.slug}>
+              <Link
+                href={landingPath(page)}
+                className="text-h3 text-ink decoration-margin-rule decoration-2 underline-offset-8 hover:underline"
               >
-                How we decide
-              </Heading>
-            }
-          >
-            <FeatureGrid items={principles} columns={2} />
-          </EditorialTwoColumn>
-        </Container>
-      </Section>
+                {page.name}
+              </Link>
+              <p className="mt-1 text-body text-ink-muted">{page.h1}</p>
+            </li>
+          ))}
+        </ul>
+      </RegisterRow>
 
-      {/* 6 — Development Process. PART5: "Render as an ordered sequence" → a real
-          <ol>, seven steps, numbered by the list itself. */}
-      <Section id="process">
-        <Container>
-          <Heading
-            level={2}
-            eyebrow="Development process"
-            subtitle="Seven steps, and the last one is the one most engagements treat as optional."
-          >
-            How we work
-          </Heading>
+      <RegisterRow id="process" label="How a project runs" meta={`${processSteps.length} steps`}>
+        <ProcessList steps={processSteps} />
+      </RegisterRow>
 
-          <Timeline steps={processSteps} className="mt-16" />
-        </Container>
-      </Section>
+      <RegisterRow id="about" label="Who you work with">
+        <div className="grid gap-10 md:grid-cols-[auto_1fr] md:items-start">
+          <FounderCard founder={founder} size="lg" />
+          <div className="flex max-w-2xl flex-col gap-4">
+            {founder.intro.map((paragraph) => (
+              <p key={paragraph} className="text-body-lg text-ink">
+                {paragraph}
+              </p>
+            ))}
+            <div className="mt-2">
+              <Button href={ROUTES.about} variant="link">
+                More about IndieSoft
+              </Button>
+            </div>
+          </div>
+        </div>
+      </RegisterRow>
 
-      {/* 7 — Case Studies: deliberately absent, blocked on owner-supplied outcomes.
-          See the component header above. */}
+      {testimonials.length > 0 ? (
+        <RegisterRow id="clients" label="What clients say">
+          <ul className="grid gap-10 md:grid-cols-2">
+            {testimonials.map((item) => (
+              <li key={item.name}>
+                <figure>
+                  <blockquote className="text-h4 font-medium text-ink">“{item.quote}”</blockquote>
+                  <figcaption className="mt-3 text-small text-ink-muted">
+                    {item.name}, {item.business}
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </RegisterRow>
+      ) : null}
 
-      {/* 8 — Careers CTA. PART3 mandates a "Full-width dark band" and this is it.
-          The band is the SECTION's job — `.surface-inverse` re-points every token in
-          the subtree, so the buttons and focus rings inside are band-correct with no
-          changes to CtaBanner. The "Internships" action is in the data and renders
-          as nothing until Phase 6 adds the anchor. */}
-      <Section background="dark">
-        <Container>
-          <CtaBanner content={careersCta} />
-        </Container>
-      </Section>
+      <RegisterRow id="questions" label="Questions" meta="Before you hire us">
+        <FaqAccordion items={freelanceFaqs} className="max-w-3xl" />
+      </RegisterRow>
 
-      {/* 9 — Contact CTA. PART5, in full: "Simple. No sales jargon." */}
-      <Section background="subtle">
-        <Container>
-          <CtaBanner content={contactCta} />
-        </Container>
-      </Section>
+      <ContactBand />
     </>
   );
 }

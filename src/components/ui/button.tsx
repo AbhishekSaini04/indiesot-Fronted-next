@@ -22,7 +22,7 @@ const BASE_STYLES =
  * transform"; PART3 Motion Language forbids bounce and spin, not tactile feedback.
  */
 const VARIANT_STYLES: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-accent-ink hover:bg-accent-hover active:translate-y-px',
+  primary: 'bg-gold text-gold-ink font-semibold hover:bg-gold-hover active:translate-y-px',
   secondary:
     'border border-line-interactive bg-transparent text-ink hover:bg-surface-hover active:translate-y-px',
   ghost: 'bg-transparent text-ink hover:bg-surface-hover active:translate-y-px',

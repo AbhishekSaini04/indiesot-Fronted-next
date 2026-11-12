@@ -8,4 +8,11 @@
  * colour map is written as `satisfies Record<ProductStatus, …>`, so adding a member
  * without handling it fails the build.
  */
-export const PRODUCT_STATUSES = ['Available', 'In Development', 'Research', 'Coming Soon'] as const;
+export const PRODUCT_STATUSES = [
+  'Available',
+  'Live',
+  'In Development',
+  'Research',
+  'Coming Soon',
+  'Archived',
+] as const;

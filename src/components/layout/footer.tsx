@@ -84,7 +84,7 @@ export function Footer({ columns, social, legalName, foundedYear, email, phone }
               {/* No `priority`: the footer is below the fold on every route. */}
               <Logo as="static" />
               <p className="mt-3 max-w-narrow text-small text-ink-muted">
-                Software products and engineering, built to last.
+                Software development company in Sonipat, Haryana. Websites, apps, ERP and AI videos.
               </p>
 
               {/* The real contact channels (OQ-5), kept to the brand column so the
@@ -99,14 +99,16 @@ export function Footer({ columns, social, legalName, foundedYear, email, phone }
                     {email}
                   </a>
                 </li>
-                <li>
-                  <a
-                    href={`tel:${phone.replace(/\s+/g, '')}`}
-                    className="text-small text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
-                  >
-                    {phone}
-                  </a>
-                </li>
+                {phone ? (
+                  <li>
+                    <a
+                      href={`tel:${phone.replace(/\s+/g, '')}`}
+                      className="text-small text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
+                    >
+                      {phone}
+                    </a>
+                  </li>
+                ) : null}
               </ul>
             </div>
 

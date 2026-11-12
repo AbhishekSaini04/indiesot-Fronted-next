@@ -1,11 +1,9 @@
 import { mockBlogRepository } from '@/lib/repositories/blog.mock';
-import { mockCareerRepository } from '@/lib/repositories/career.mock';
 import { mockCertificateRepository } from '@/lib/repositories/certificate.mock';
 import { mockContactRepository } from '@/lib/repositories/contact.mock';
 import { mockProductRepository } from '@/lib/repositories/product.mock';
 import type {
   BlogRepository,
-  CareerRepository,
   CertificateRepository,
   ContactRepository,
   ProductRepository,
@@ -32,7 +30,6 @@ import type {
  * no content and carries no guard.
  */
 export const productRepository: ProductRepository = mockProductRepository;
-export const careerRepository: CareerRepository = mockCareerRepository;
 export const blogRepository: BlogRepository = mockBlogRepository;
 export const contactRepository: ContactRepository = mockContactRepository;
 

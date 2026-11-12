@@ -42,7 +42,6 @@ export const LIVE_TARGETS: ReadonlySet<string> = new Set<string>([
   ROUTES.home,
   ROUTES.products,
   ROUTES.services,
-  ROUTES.careers,
   ROUTES.about,
   ROUTES.contact,
   ROUTES.blog,
@@ -58,7 +57,6 @@ export const LIVE_TARGETS: ReadonlySet<string> = new Set<string>([
   // the failure it catches is silent: the link lands on a real page and simply does
   // not scroll. **If that section's id is ever renamed, this line is the other half
   // of the change.**
-  '/careers#internships',
   // ROUTES.privacy,           <- Phase 7, if the policy text arrives at all.
   // ROUTES.terms,             <- Phase 7, same.
 ]);
@@ -76,31 +74,6 @@ export const isLiveTarget = (href: string): boolean => LIVE_TARGETS.has(href);
  */
 
 /**
- * PART5 §Homepage/Careers CTA — the headline is verbatim.
- *
- * NOTE THE ONE-WORD DRIFT, flagged rather than resolved: PART5's homepage band says
- * "…software that matters." while CONTENT_DATABASE's `/careers` page hero says
- * "…software that lasts." §14.3.11 rules these are two surfaces with two headlines
- * and both are satisfiable — but they differ by one word, which is a drift risk for
- * editorial review. If the owner wants one line, the homepage band defers to
- * CONTENT_DATABASE.
- *
- * The "Internships" action is present in the data and **renders as nothing today** —
- * its target is the anchor that does not exist until Phase 6. That is the mechanism
- * working: the button appears the moment the anchor does, and nobody has to remember.
- */
-export const careersCta: CtaBannerContent = {
-  id: 'careers-cta',
-  title: 'Join us in building software that matters.',
-  description:
-    'We are a small engineering team that ships products and maintains them. If that is the work you want to do, we would like to hear from you.',
-  actions: [
-    { label: 'View careers', href: ROUTES.careers, variant: 'primary' },
-    { label: 'Internships', href: '/careers#internships', variant: 'secondary' },
-  ],
-};
-
-/**
  * PART5 §Homepage/Contact CTA, in full: "Simple. No sales jargon."
  *
  * Both words are constraints. No urgency, no "let's transform your business", none
@@ -108,10 +81,10 @@ export const careersCta: CtaBannerContent = {
  */
 export const contactCta: CtaBannerContent = {
   id: 'contact-cta',
-  title: 'Start a project',
+  title: 'Book a free call',
   description:
     'Tell us what you are building and what it has to do. We will tell you honestly whether we are the right team for it.',
-  actions: [{ label: 'Start a project', href: ROUTES.contact, variant: 'primary' }],
+  actions: [{ label: 'Book a free call', href: ROUTES.contact, variant: 'primary' }],
 };
 
 /**
@@ -131,9 +104,9 @@ export const productCta: CtaBannerContent = {
   id: 'product-cta',
   title: 'Interested in something like this?',
   description:
-    'We build our own products and take on engineering work in the same areas. Tell us what you need and we will tell you whether we are the right team for it.',
+    'We design and build websites, apps and business software for clients. Tell us what you need and we will tell you honestly whether we are the right team for it.',
   actions: [
-    { label: 'Start a project', href: ROUTES.contact, variant: 'primary' },
+    { label: 'Book a free call', href: ROUTES.contact, variant: 'primary' },
     { label: 'View all products', href: ROUTES.products, variant: 'secondary' },
   ],
 };

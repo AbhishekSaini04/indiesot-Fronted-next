@@ -1,7 +1,6 @@
 import type { BlogPost } from '@/types/blog';
-import type { Career } from '@/types/career';
 import type { Certificate } from '@/types/certificate';
-import type { ApplicationSubmission, ContactSubmission, SubmissionResult } from '@/types/forms';
+import type { ContactSubmission, SubmissionResult } from '@/types/forms';
 import type { Product } from '@/types/product';
 
 /**
@@ -25,12 +24,6 @@ import type { Product } from '@/types/product';
 export interface ProductRepository {
   getAll(): Promise<readonly Product[]>;
   getBySlug(slug: string): Promise<Product | null>;
-}
-
-export interface CareerRepository {
-  getAll(): Promise<readonly Career[]>;
-  getBySlug(slug: string): Promise<Career | null>;
-  apply(submission: ApplicationSubmission): Promise<SubmissionResult>;
 }
 
 export interface BlogRepository {

@@ -66,7 +66,7 @@ export interface OrganizationSchema {
    */
   readonly logo: string;
   readonly description: string;
-  readonly slogan: 'Crafting Digital Excellence';
+  readonly slogan: string;
   /**
    * BLOCKED — OQ-9. Optional so it can be OMITTED, never emitted empty: an empty
    * `sameAs` is a machine-readable claim that the company has no presence anywhere.
@@ -283,7 +283,46 @@ export interface WebPageSchema {
  * are the schema for an entity that exists and that nothing else could describe. If
  * the next addition cannot say that sentence about itself, it does not belong here.
  */
+
+/** The local-search entity: what Google Maps and "near me" results read. */
+export interface LocalBusinessSchema {
+  readonly '@context': SchemaContext;
+  readonly '@type': 'ProfessionalService';
+  readonly '@id': string;
+  readonly name: string;
+  readonly url: string;
+  readonly image: string;
+  readonly logo: string;
+  readonly description: string;
+  readonly email: string;
+  readonly telephone?: string;
+  readonly priceRange: string;
+  readonly address: PostalAddressSchema;
+  readonly areaServed: readonly string[];
+  readonly parentOrganization: { readonly '@id': string };
+}
+
+export interface ServiceSchema {
+  readonly '@context': SchemaContext;
+  readonly '@type': 'Service';
+  readonly '@id': string;
+  readonly name: string;
+  readonly serviceType: string;
+  readonly description: string;
+  readonly url: string;
+  readonly provider: { readonly '@id': string };
+  readonly areaServed: readonly string[];
+  readonly offers?: {
+    readonly '@type': 'Offer';
+    readonly price: string;
+    readonly priceCurrency: 'INR';
+    readonly description: string;
+  };
+}
+
 export type JsonLdSchema =
+  | LocalBusinessSchema
+  | ServiceSchema
   | OrganizationSchema
   | SoftwareApplicationSchema
   | BlogPostingSchema

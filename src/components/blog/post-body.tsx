@@ -1,0 +1,52 @@
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+
+/** Inline: **bold** and [text](href). Nothing else, so post bodies stay plain text. */
+export function inline(text: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  const pattern = /\*\*(.+?)\*\*|\[(.+?)\]\((.+?)\)/g;
+  let last = 0;
+  for (const match of text.matchAll(pattern)) {
+    const index = match.index ?? 0;
+    if (index > last) out.push(text.slice(last, index));
+    if (match[1]) out.push(<strong key={index}>{match[1]}</strong>);
+    else if (match[3]?.startsWith('/'))
+      out.push(
+        <Link key={index} href={match[3]}>
+          {match[2]}
+        </Link>,
+      );
+    else
+      out.push(
+        <a key={index} href={match[3]} rel="noopener">
+          {match[2]}
+        </a>,
+      );
+    last = index + match[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
+/** Renders the light markdown in `BlogPost.body`. Blocks are separated by blank lines. */
+export function PostBody({ body }: { readonly body: string }) {
+  const blocks = body.trim().split(/\n\s*\n/);
+  return (
+    <>
+      {blocks.map((block, i) => {
+        const text = block.trim();
+        if (text.startsWith('### ')) return <h3 key={i}>{inline(text.slice(4))}</h3>;
+        if (text.startsWith('## ')) return <h2 key={i}>{inline(text.slice(3))}</h2>;
+        const lines = text.split('\n');
+        if (lines.every((line) => /^(- |\d+\. )/.test(line.trim()))) {
+          const ordered = /^\d+\. /.test(lines[0]!.trim());
+          const items = lines.map((line) => (
+            <li key={line}>{inline(line.trim().replace(/^(- |\d+\. )/, ''))}</li>
+          ));
+          return ordered ? <ol key={i}>{items}</ol> : <ul key={i}>{items}</ul>;
+        }
+        return <p key={i}>{inline(text.replace(/\n/g, ' '))}</p>;
+      })}
+    </>
+  );
+}

@@ -20,7 +20,7 @@ export default function ProductNotFound() {
         <EmptyState
           level={1}
           title="Product not found"
-          description="We build three products — Dairy360, Print360 and Nexora. The one you asked for is not among them, or the link that brought you here is out of date."
+          description="That product is not one we make, or the link that brought you here is out of date."
           action={{ label: 'View all products', href: ROUTES.products }}
           secondaryAction={{ label: 'Go to the homepage', href: ROUTES.home }}
         />

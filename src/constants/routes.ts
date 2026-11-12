@@ -17,14 +17,16 @@ export type StaticRoute =
   | '/'
   | '/products'
   | '/services'
-  | '/careers'
   | '/about'
   | '/contact'
   | '/blog'
   | '/certificates'
   | '/certificates/verify'
   | '/legal/privacy'
-  | '/legal/terms';
+  | '/legal/terms'
+  | '/legal/refunds'
+  | '/industries'
+  | '/designs';
 
 /**
  * `/certificates/verify/${string}` — NOT `/certificates/${string}`.
@@ -48,9 +50,11 @@ export type StaticRoute =
  */
 export type DynamicRoute =
   | `/products/${string}`
-  | `/careers/${string}`
   | `/blog/${string}`
-  | `/certificates/verify/${string}`;
+  | `/certificates/verify/${string}`
+  | `/services/${string}`
+  | `/industries/${string}`
+  | `/locations/${string}`;
 
 export type Route = StaticRoute | DynamicRoute;
 
@@ -58,7 +62,6 @@ export const ROUTES = {
   home: '/',
   products: '/products',
   services: '/services',
-  careers: '/careers',
   about: '/about',
   contact: '/contact',
   blog: '/blog',
@@ -66,6 +69,9 @@ export const ROUTES = {
   certificatesVerify: '/certificates/verify',
   privacy: '/legal/privacy',
   terms: '/legal/terms',
+  refunds: '/legal/refunds',
+  industries: '/industries',
+  designs: '/designs',
 } as const satisfies Record<string, StaticRoute>;
 
 /**
@@ -128,9 +134,7 @@ export const SITEMAP_PRIORITY = {
   /** §16.4 — trust/supporting page, below the commercial ones PART6 ranks. */
   about: 0.6,
   /** §16.4 — PART1/PART3 insist IndieSoft is "product-first". */
-  careers: 0.6,
   /** §16.4 — time-bound content that churns; lowest non-legal tier. */
-  careerDetail: 0.5,
   /**
    * §16.4 [ENGINEERING DECISION] — the verification hub. Level with `about`/`careers`:
    * a trust/supporting surface, below the commercial pages PART6 ranks, above

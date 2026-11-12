@@ -100,7 +100,25 @@ export interface ProductSummary {
    * §15.3's table lists `dashboard` as page section 5 and its prose says the field
    * was made required — but the interface in that section never grew it. Added here.
    */
-  readonly dashboard: DashboardPreviewSpec;
+  /** Code-built preview. Used when there is no screenshot. */
+  readonly dashboard?: DashboardPreviewSpec;
+  /** 'product' = our own software; 'project' = a website or app we built. */
+  readonly group: 'product' | 'project';
+  /** Real screenshots under /public, e.g. '/work/dairy360-desktop.webp'. */
+  readonly screenshots?: { readonly desktop: string; readonly mobile?: string };
+  readonly liveUrl?: string;
+  readonly githubUrl?: string;
+  /** Short note on the live link, e.g. 'Free server, may take a minute to wake up'. */
+  readonly liveNote?: string;
+  readonly tech: readonly string[];
+  /** e.g. 'June 2026 – Aug 2026'. */
+  readonly period?: string;
+  /** What we did on it, when it was not the whole thing, e.g. 'Backend and APIs'. */
+  readonly role?: string;
+  /** The problem the project solves, in the client's terms. */
+  readonly problem?: string;
+  /** What was built, one line each. */
+  readonly built?: readonly string[];
   readonly cta: CallToAction;
   readonly icon: Icon;
   /** PRODUCT_DESIGN_GUIDELINES (Product Identity) — "may have". */

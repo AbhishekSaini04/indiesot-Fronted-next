@@ -1,5 +1,3 @@
-import type { Career } from '@/types/career';
-
 /**
  * Element shape adopted verbatim from PART13's error array. Reusing it here IS
  * PART13's "Mirror validation on frontend."
@@ -41,30 +39,29 @@ export interface SubmissionResult {
 }
 
 /** PART5 (Contact). */
-export type ContactSubject = 'Sales' | 'Support' | 'Careers' | 'General';
+export type ContactSubject =
+  | 'Business website'
+  | 'Web app or custom software'
+  | 'Mobile app'
+  | 'Fix or improve existing software'
+  | 'Monthly support'
+  | 'Something else';
+
+export type ContactBudget =
+  | 'Under ₹25,000'
+  | '₹25,000 – ₹75,000'
+  | '₹75,000 – ₹2,00,000'
+  | 'Above ₹2,00,000'
+  | 'Not sure yet';
 
 /** PART5 (Contact) — the five fields. */
 export interface ContactSubmission {
   readonly name: string;
   readonly email: string;
   /** PART5: "Company (optional)". */
+  readonly phone?: string;
   readonly company?: string;
   readonly subject: ContactSubject;
+  readonly budget?: ContactBudget;
   readonly message: string;
-}
-
-/**
- * PART13 (Careers) is the contract: apply via `:slug` in the path, plus a phone
- * field. There is no `jobId`.
- *
- * Note the architectural consequence, recorded in INTEGRATION.md: a backend
- * document reached through the repository seam and added a visible field to a UI
- * form. That is the one direction the seam does not insulate.
- */
-export interface ApplicationSubmission {
-  readonly slug: Career['slug'];
-  readonly name: string;
-  readonly email: string;
-  readonly phone: string;
-  readonly message?: string;
 }

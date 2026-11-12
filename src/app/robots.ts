@@ -31,7 +31,7 @@ import { absoluteUrl } from '@/lib/url';
  *    placement rule no file can enforce. Do not add a kitchen-sink link to the
  *    footer "for convenience".
  *
- * `host` is `SITE.url` — the apex, `https://indiesoft.cloud`. It is a non-standard
+ * `host` is `SITE.url` — the apex, `https://indiesoft.in`. It is a non-standard
  * directive that only Yandex documents, and it is harmless elsewhere; it costs one
  * line and states the canonical host for the crawlers that read it.
  */

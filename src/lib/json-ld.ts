@@ -6,6 +6,8 @@ import type { BlogPost } from '@/types/blog';
 import type { Certificate } from '@/types/certificate';
 import type { FAQ } from '@/types/faq';
 import type {
+  LocalBusinessSchema,
+  ServiceSchema,
   BlogPostingSchema,
   EducationalOccupationalCredentialSchema,
   FAQPageSchema,
@@ -61,7 +63,73 @@ export const ORGANIZATION_ID = `${SITE.url}/#organization`;
  *   empty:** an empty `sameAs` is a machine-readable claim that the company has no
  *   presence anywhere, which is a different and worse statement than saying nothing.
  */
+/** Parses a display price like '₹1,000 / month' to '1000'. null if none. */
+function priceValue(display: string | null): string | null {
+  const digits = display?.replace(/[^0-9]/g, '') ?? '';
+  return digits ? digits : null;
+}
+
+export function buildLocalBusinessSchema(): LocalBusinessSchema {
+  const phone: string = SITE.phone;
+  return {
+    '@context': SCHEMA_CONTEXT,
+    '@type': 'ProfessionalService',
+    '@id': `${SITE.url}/#business`,
+    name: SITE.name,
+    url: SITE.url,
+    image: absoluteUrl(SITE.ogImage),
+    logo: absoluteUrl(BRAND.logo.src),
+    description: SITE.description,
+    email: SITE.email,
+    ...(phone ? { telephone: phone.replace(/\s+/g, '') } : {}),
+    priceRange: '₹₹',
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: SITE.postal.locality,
+      addressRegion: SITE.postal.region,
+      postalCode: SITE.postal.postalCode,
+      addressCountry: SITE.postal.country,
+    },
+    areaServed: SITE.areaServed,
+    parentOrganization: { '@id': ORGANIZATION_ID },
+  };
+}
+
+export function buildServiceSchema(input: {
+  readonly name: string;
+  readonly serviceType: string;
+  readonly description: string;
+  readonly path: string;
+  readonly areaServed?: readonly string[];
+  readonly price?: string | null;
+}): ServiceSchema {
+  const url = absoluteUrl(input.path);
+  const price = priceValue(input.price ?? null);
+  return {
+    '@context': SCHEMA_CONTEXT,
+    '@type': 'Service',
+    '@id': `${url}#service`,
+    name: input.name,
+    serviceType: input.serviceType,
+    description: input.description,
+    url,
+    provider: { '@id': `${SITE.url}/#business` },
+    areaServed: input.areaServed ?? SITE.areaServed,
+    ...(price
+      ? {
+          offers: {
+            '@type': 'Offer',
+            price,
+            priceCurrency: 'INR',
+            description: `Starting price: ${input.price}`,
+          },
+        }
+      : {}),
+  };
+}
+
 export function buildOrganizationSchema(): OrganizationSchema {
+  const phone: string = SITE.phone;
   return {
     '@context': SCHEMA_CONTEXT,
     '@type': 'Organization',
@@ -76,7 +144,7 @@ export function buildOrganizationSchema(): OrganizationSchema {
         '@type': 'ContactPoint',
         contactType: 'customer support',
         email: SITE.email,
-        telephone: SITE.phone.replace(/\s+/g, ''),
+        ...(phone ? { telephone: phone.replace(/\s+/g, '') } : {}),
       },
     ],
   };

@@ -1,4 +1,4 @@
-import type { ApplicationSubmission, ContactSubmission, FieldError } from '@/types/forms';
+import type { ContactSubmission, FieldError } from '@/types/forms';
 
 /**
  * PART13: "Mirror validation on frontend." PART5: "Client-side validation."
@@ -28,33 +28,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Trim-aware presence check — "   " is not a name. */
 const isBlank = (value: string): boolean => value.trim().length === 0;
-
-/**
- * PART5 §Career Detail (Apply Form); PART13's payload: `slug` + name + email + phone,
- * with an optional message. There is no `jobId` — see `types/forms.ts`.
- *
- * `message` is optional and therefore unvalidated when absent. A blank-but-present
- * message is also fine: "I have nothing to add" is a legitimate application.
- */
-export function validateApplication(submission: ApplicationSubmission): readonly FieldError[] {
-  const errors: FieldError[] = [];
-
-  if (isBlank(submission.name)) {
-    errors.push({ field: 'name', message: 'Tell us your name.' });
-  }
-
-  if (isBlank(submission.email)) {
-    errors.push({ field: 'email', message: 'We need an email address to reply to.' });
-  } else if (!EMAIL_PATTERN.test(submission.email)) {
-    errors.push({ field: 'email', message: 'That does not look like an email address.' });
-  }
-
-  if (isBlank(submission.phone)) {
-    errors.push({ field: 'phone', message: 'Add a phone number we can reach you on.' });
-  }
-
-  return errors;
-}
 
 /**
  * PART5 §Contact: "Client-side validation." The five fields are PART5's — Name,
@@ -88,11 +61,11 @@ export function validateContact(submission: ContactSubmission): readonly FieldEr
   }
 
   if (isBlank(submission.subject)) {
-    errors.push({ field: 'subject', message: 'Choose what this is about.' });
+    errors.push({ field: 'subject', message: 'Choose what you need.' });
   }
 
   if (isBlank(submission.message)) {
-    errors.push({ field: 'message', message: 'Tell us what you are building.' });
+    errors.push({ field: 'message', message: 'Tell us a little about the project.' });
   }
 
   return errors;

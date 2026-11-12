@@ -21,7 +21,6 @@ export type {
 } from '@/types/common';
 
 export type { Author, BlogCategory, BlogPost } from '@/types/blog';
-export type { Benefit, Career, CareersPage, EmploymentType } from '@/types/career';
 export type {
   Certificate,
   CertificateStatistics,
@@ -31,7 +30,6 @@ export type {
 export type { Company, ContactDetails } from '@/types/company';
 export type { FAQ, FAQCategory } from '@/types/faq';
 export type {
-  ApplicationSubmission,
   ContactSubject,
   ContactSubmission,
   FieldError,
@@ -51,11 +49,6 @@ export type {
   TechItem,
   TechStack,
 } from '@/types/product';
-export type {
-  BlogRepository,
-  CareerRepository,
-  ContactRepository,
-  ProductRepository,
-} from '@/types/repositories';
+export type { BlogRepository, ContactRepository, ProductRepository } from '@/types/repositories';
 export type { Industry, ServiceGroup } from '@/types/service';
 export type { SiteConfig } from '@/types/site';
