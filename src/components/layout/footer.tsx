@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 import { FooterColumn } from '@/components/layout/footer-column';
 import { Logo } from '@/components/layout/logo';
 import { Container } from '@/components/ui/container';
@@ -131,18 +129,18 @@ export function Footer({ columns, social, legalName, foundedYear, email, phone }
                 [OWNER INPUT REQUIRED] (OQ-9) and an invented profile link is worse
                 than no icon row. */}
             {social.length > 0 ? (
-              <ul className="flex items-center gap-1">
+              <ul className="flex items-center gap-6">
                 {social.map((link) => (
                   <li key={link.href}>
-                    <Link
+                    <a
                       href={link.href}
-                      // A social link leaves the site; the icon is decorative and
-                      // the label is the only accessible name (A-8).
-                      aria-label={link.label}
-                      className="flex size-(--touch-target-min) items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-(--touch-target-min) items-center gap-2 text-small font-medium text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
                     >
-                      <link.icon className="size-5" aria-hidden="true" />
-                    </Link>
+                      {link.icon ? <link.icon className="size-5" aria-hidden="true" /> : null}
+                      {link.label}
+                    </a>
                   </li>
                 ))}
               </ul>

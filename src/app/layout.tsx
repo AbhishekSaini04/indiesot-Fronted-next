@@ -9,7 +9,7 @@ import { ThemeProvider } from '@/components/layout/theme-provider';
 import { JsonLd } from '@/components/ui/json-ld';
 import { SkipLink } from '@/components/ui/skip-link';
 import { footer, navigation } from '@/content/navigation';
-import { schibsted } from '@/lib/fonts';
+import { kalam, schibsted } from '@/lib/fonts';
 import { buildOrganizationSchema } from '@/lib/json-ld';
 import { SITE } from '@/lib/site';
 import '@/styles/globals.css';
@@ -69,7 +69,11 @@ export const viewport: Viewport = {
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang={SITE.locale} suppressHydrationWarning className={schibsted.variable}>
+    <html
+      lang={SITE.locale}
+      suppressHydrationWarning
+      className={`${schibsted.variable} ${kalam.variable}`}
+    >
       <body>
         <JsonLd schema={buildOrganizationSchema()} />
         <ThemeProvider>
@@ -103,7 +107,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           */}
           <Footer
             columns={footer.columns}
-            social={footer.social}
+            social={[
+              { label: 'LinkedIn', href: SITE.social.linkedin },
+              { label: 'GitHub', href: SITE.social.github },
+            ]}
             legalName={SITE.legalName}
             foundedYear={SITE.foundedYear}
             email={SITE.email}

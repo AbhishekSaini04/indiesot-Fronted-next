@@ -9,7 +9,7 @@ import type { Founder, ProcessStep, ServiceRate, Testimonial } from '@/types/fre
 export const homeHero = {
   title: 'We design and build websites, apps and software for your business.',
   description:
-    'IndieSoft is a software development company in Sonipat, Haryana. Websites, mobile apps, ERP software, UI/UX design and AI videos for businesses across India.',
+    'Websites, apps, ERP and AI videos for businesses still running on registers and Excel.',
   promises: [
     'Free first call and a written quote',
     '40% advance, 60% after delivery',

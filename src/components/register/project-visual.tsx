@@ -20,7 +20,24 @@ export function ProjectVisual({
   readonly className?: string;
 }) {
   const shots = product.screenshots;
-  if (!shots) {
+  if (!shots?.desktop) {
+    if (shots?.mobile) {
+      return (
+        <figure className={cn('mx-auto w-56 sm:w-64', className)}>
+          <div className="overflow-hidden rounded-[2rem] border-8 border-ink bg-ink shadow-lg">
+            <Image
+              src={shots.mobile}
+              alt={`${product.name} app on a phone`}
+              width={585}
+              height={1266}
+              priority={priority}
+              sizes="256px"
+              className="h-auto w-full"
+            />
+          </div>
+        </figure>
+      );
+    }
     return product.dashboard ? (
       <DashboardPreview spec={product.dashboard} className={className} />
     ) : null;

@@ -19,7 +19,9 @@ export const metadata: Metadata = buildMetadata({
 
 /** Every project with real screenshots, shown as design work: desktop beside mobile. */
 export default function DesignsPage() {
-  const designs = products.filter((product) => product.screenshots?.mobile);
+  const designs = products.filter(
+    (product) => product.screenshots?.desktop && product.screenshots.mobile,
+  );
   return (
     <>
       <RegisterRow
@@ -47,7 +49,7 @@ export default function DesignsPage() {
           <div className="grid items-start gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
             <div className="overflow-hidden rounded-lg border border-line shadow-md">
               <Image
-                src={design.screenshots!.desktop}
+                src={design.screenshots!.desktop!}
                 alt={`${design.name}, desktop design`}
                 width={1440}
                 height={900}

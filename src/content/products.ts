@@ -128,6 +128,7 @@ export const products: readonly Product[] = [
     problem:
       'Shops and field staff need to print a bill in seconds on a Bluetooth thermal printer, even when there is no internet.',
     tech: ['React Native', 'Bluetooth', 'Offline storage'],
+    screenshots: { mobile: '/work/print360-mobile.webp' },
     cta: { label: 'Explore Print360', href: '/products/print360' },
     icon: Printer,
     dashboard: {

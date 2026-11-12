@@ -1008,3 +1008,51 @@ details[open] > .faq-answer {
   animation: ink-in var(--duration-slow) var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * 90ms);
 }
+
+/* -----------------------------------------------------------------------------
+   12. HERO VISUAL — a page from a shop's register, and the software it becomes.
+   Light notebook colours on purpose in both themes: it is a picture of paper.
+   -------------------------------------------------------------------------- */
+.register-page {
+  background:
+    linear-gradient(
+      90deg,
+      transparent 2.75rem,
+      #e2685f 2.75rem,
+      #e2685f calc(2.75rem + 2px),
+      transparent calc(2.75rem + 2px),
+      transparent calc(2.75rem + 6px),
+      #e2685f calc(2.75rem + 6px),
+      #e2685f calc(2.75rem + 7px),
+      transparent calc(2.75rem + 7px)
+    ),
+    repeating-linear-gradient(180deg, transparent 0 2.2rem, #bccbec 2.2rem calc(2.2rem + 1px)),
+    #f8faff;
+  color: #1f3a9a;
+  font-family: var(--font-kalam), cursive;
+  box-shadow: var(--shadow-modal);
+}
+
+.register-page .line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 2.2rem;
+  align-items: flex-end;
+  padding: 0 1rem 0.2rem 3.5rem;
+  font-size: clamp(0.95rem, 0.8rem + 0.5vw, 1.15rem);
+  white-space: nowrap;
+}
+
+.register-page s {
+  text-decoration-color: #c0392b;
+  text-decoration-thickness: 2px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

@@ -75,12 +75,12 @@ export function ProjectGrid({
               : 'flex flex-col'
           }
         >
-          {project.screenshots ? (
+          {project.screenshots?.desktop ? (
             <Link href={`/products/${project.slug}`} tabIndex={-1} aria-hidden="true">
               <ProjectVisual product={project} showMobile={false} />
             </Link>
           ) : null}
-          <div className={project.screenshots ? 'mt-5' : ''}>
+          <div className={project.screenshots?.desktop ? 'mt-5' : ''}>
             <div className="flex flex-wrap items-center gap-3">
               <h3 className="text-h3 text-ink">
                 <Link

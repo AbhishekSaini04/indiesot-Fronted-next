@@ -178,6 +178,9 @@ export const SITE = {
    */
   themeColor: '#FFFFFF',
   backgroundColor: '#FFFFFF',
-  /** [OWNER INPUT REQUIRED] — no social handles appear in any document. */
-  social: {},
+  /** The founder's public profiles, from his resume (12 Nov 2026). */
+  social: {
+    linkedin: 'https://www.linkedin.com/in/abhisheksaini04/',
+    github: 'https://github.com/AbhishekSaini04',
+  },
 } as const satisfies SiteConfig;

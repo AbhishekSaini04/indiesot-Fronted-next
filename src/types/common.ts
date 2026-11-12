@@ -45,7 +45,8 @@ export interface Principle {
 export interface SocialLink {
   readonly label: string;
   readonly href: string;
-  readonly icon: Icon;
+  /** Optional: without one, the link renders as its label. */
+  readonly icon?: Icon;
 }
 
 export interface UseCase {

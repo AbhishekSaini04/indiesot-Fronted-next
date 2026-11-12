@@ -105,7 +105,7 @@ export interface ProductSummary {
   /** 'product' = our own software; 'project' = a website or app we built. */
   readonly group: 'product' | 'project';
   /** Real screenshots under /public, e.g. '/work/dairy360-desktop.webp'. */
-  readonly screenshots?: { readonly desktop: string; readonly mobile?: string };
+  readonly screenshots?: { readonly desktop?: string; readonly mobile?: string };
   readonly liveUrl?: string;
   readonly githubUrl?: string;
   /** Short note on the live link, e.g. 'Free server, may take a minute to wake up'. */

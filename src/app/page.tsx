@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { FaqAccordion } from '@/components/marketing/faq-accordion';
 import { ContactBand } from '@/components/register/contact-band';
 import { FounderCard } from '@/components/register/founder-card';
+import { HeroVisual } from '@/components/register/hero-visual';
 import { PricingTable } from '@/components/register/pricing-table';
 import { ProcessList } from '@/components/register/process-list';
 import { RegisterRow } from '@/components/register/register-row';
@@ -53,9 +54,9 @@ export default function HomePage() {
 
       <section aria-label="Introduction">
         <Container size="wide">
-          <div className="py-10 sm:py-16 lg:py-24">
+          <div className="grid items-center gap-12 py-10 sm:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:py-20">
             <div>
-              <h1 className="ink-in max-w-5xl text-display-l text-ink sm:text-display-xl">
+              <h1 className="ink-in max-w-3xl text-display-l text-ink sm:text-display-xl">
                 {homeHero.title}
               </h1>
               <p
@@ -65,7 +66,7 @@ export default function HomePage() {
                 {homeHero.description}
               </p>
               <div
-                className="ink-in mt-8 flex flex-wrap items-center gap-3 sm:mt-10"
+                className="ink-in mt-8 flex flex-wrap items-center justify-center gap-3 sm:mt-10 sm:justify-start"
                 style={{ '--i': 2 } as React.CSSProperties}
               >
                 <Button href={ROUTES.contact} size="lg">
@@ -82,7 +83,7 @@ export default function HomePage() {
                 )}
               </div>
               <ul
-                className="ink-in mt-8 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-8"
+                className="ink-in mt-8 hidden flex-wrap gap-x-8 gap-y-2 sm:flex"
                 style={{ '--i': 3 } as React.CSSProperties}
               >
                 {homeHero.promises.map((promise) => (
@@ -92,6 +93,9 @@ export default function HomePage() {
                   </li>
                 ))}
               </ul>
+            </div>
+            <div className="ink-in" style={{ '--i': 2 } as React.CSSProperties}>
+              <HeroVisual />
             </div>
           </div>
         </Container>
@@ -110,7 +114,7 @@ export default function HomePage() {
           try.
         </p>
         <ProjectGrid
-          projects={allWork.filter((item) => item.screenshots).slice(0, 6)}
+          projects={allWork.filter((item) => item.screenshots?.desktop).slice(0, 6)}
           mobileLimit={4}
         />
         <div className="mt-12">
@@ -169,7 +173,14 @@ export default function HomePage() {
 
       <RegisterRow id="about" label="Who you work with">
         <div className="grid gap-10 md:grid-cols-[auto_1fr] md:items-start">
-          <FounderCard founder={founder} size="lg" />
+          <FounderCard
+            founder={founder}
+            size="lg"
+            links={[
+              { label: 'LinkedIn', href: SITE.social.linkedin },
+              { label: 'GitHub', href: SITE.social.github },
+            ]}
+          />
           <div className="flex max-w-2xl flex-col gap-4">
             {founder.intro.map((paragraph) => (
               <p key={paragraph} className="text-body-lg text-ink">
