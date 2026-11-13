@@ -19,6 +19,122 @@ type Draft = Omit<BlogPost, 'readingMinutes' | 'author' | 'featured'> & {
 
 const drafts: readonly Draft[] = [
   {
+    slug: 'website-vs-instagram-for-small-business',
+    title: 'I have Instagram and WhatsApp. Does my business still need a website?',
+    description:
+      'What a website does that a social page cannot: show up on Google, look trustworthy, and keep working when an app changes its rules.',
+    category: 'Guides',
+    publishedAt: '2026-11-13',
+    relatedSlugs: ['website-cost-in-india', 'questions-before-hiring-a-software-developer'],
+    body: `
+Many small businesses in India run entirely on an Instagram page and a WhatsApp number, and for a while that works. Customers find you, message you, and you reply. So why spend on a website at all?
+
+Because Instagram and WhatsApp are good at talking to people who already know you. A website is how new people find you, and how they decide whether to trust you.
+
+## 1. People search on Google, not on Instagram
+
+When someone needs a service, they type it into Google: "AC repair near me", "coaching centre Sonipat", "dairy software". Google shows websites and Google Business Profiles. It does not show Instagram posts.
+
+Without a website, you are invisible to the customer who has never heard of you, which is the customer you most want.
+
+## 2. A website makes you look like a real business
+
+Before paying an advance, most customers check you out. A proper website with your services, address, photos of real work and a contact number answers their questions before they ask. An Instagram page with a few posts can look like a side project, even when your business is not.
+
+## 3. You own it
+
+Your Instagram reach can drop overnight when the app changes how it shows posts. Accounts get hacked or restricted. WhatsApp Business has its own limits on broadcasts.
+
+A website on your own domain belongs to you. Nobody can change its rules, and everything you put there keeps working for years.
+
+## 4. It answers questions while you sleep
+
+How many times a day do you reply to the same messages: timings, location, price list, "do you deliver?". A website answers all of these once, for everyone, at any hour, and sends only serious enquiries to your phone.
+
+## 5. Instagram and WhatsApp work better with a website
+
+This is not a choice between the two. The best setup uses all three together:
+
+- **Instagram** to show your work and build a following
+- **A website** as the home base, linked in your Instagram bio
+- **WhatsApp** as the button on every page, so a visitor can message you in one tap
+
+Your posts bring people in, the website convinces them, and WhatsApp closes the conversation.
+
+## What a small business website needs
+
+You do not need anything complicated to start:
+
+- What you do, in plain words, on the first screen
+- Photos of your actual work, shop or products
+- Your address with a Google Maps pin
+- A WhatsApp and call button that are always visible
+- A simple enquiry form
+- Fast loading on a cheap phone, because that is how most of your customers will open it
+
+## What to do next
+
+If you already have an active Instagram page, you have most of the content a website needs: photos, descriptions and customer reviews. Turning it into a website is the easy part.
+
+If you want help, [book a free consultation](/contact) and we will tell you what your business actually needs. Read [what a website costs in India](/blog/website-cost-in-india) to know what to expect.
+`,
+  },
+  {
+    slug: 'college-fest-website-checklist',
+    title: 'Building a college fest website? A checklist from the fests we have built',
+    description:
+      'Registrations, schedules, contest submissions and a site that stays up on the busiest day. What we learned building Rhythm and Technova for DCRUST Murthal.',
+    category: 'Engineering',
+    publishedAt: '2026-11-13',
+    relatedSlugs: [
+      'questions-before-hiring-a-software-developer',
+      'website-vs-instagram-for-small-business',
+    ],
+    body: `
+A college fest website has an unusual life. For most of the year nobody visits it. Then, for a few weeks, everyone does: students checking events, teams racing to register before the deadline, parents looking for directions, sponsors checking where their logo is.
+
+We have built websites for [Rhythm](/products/rhythm-dcrust), the cultural fest, and [Technova](/products/technova-26), the technical fest, at DCRUST Murthal. Here is the checklist we now start every fest website with.
+
+## Before the fest: what the website must do
+
+### Event pages that students can actually use
+Every event needs its own clear section: what it is, the rules, team size, timing, venue and the coordinator to contact. Students open these on their phones between classes, so they must load fast and be easy to read on a small screen.
+
+### Registration that does not break at the deadline
+Most registrations arrive in the last two days. Plan for that rush from the start:
+
+- One simple form per event, not a long common form
+- A confirmation on screen and by email, so students do not register twice
+- A registration ID they can show at the venue
+- A clear message when registration closes, instead of a broken form
+
+### Contest submissions
+Technical fests need more than registration. Coding contests and hackathons need submissions, and email inboxes full of attachments are where entries get lost. Submissions should go straight to a dashboard the organising team can sort and download.
+
+### A schedule that can change
+Fest schedules change constantly: venues move, events get delayed. The schedule on the website must be easy for the organisers to update themselves, so the website never shows old timings.
+
+## During the fest: what matters on the day
+
+- **Speed.** On fest day, the site is opened by everyone at once. Pages that are generated in advance (static pages), like the event list and schedule, stay fast under that load. Rhythm's site was built with Next.js for exactly this reason.
+- **Directions.** "Getting here" with a map, gate numbers and parking is one of the most opened pages on the day.
+- **Live updates.** A clear banner for announcements: results, delays, venue changes.
+
+## After the fest: do not let it die
+
+- Put up results and winners within a day
+- Add a gallery while the excitement is fresh
+- Thank the sponsors with their logos and links
+- Keep the website live, because next year's team will build on it, and sponsors will look at it
+
+## For the organising committee
+
+Start the website at least a month before registrations open. Decide early who can edit events and schedules, and who gets access to the registration data. Most website problems during a fest are actually planning problems.
+
+If your college fest needs a website, [talk to us](/contact). We know how busy that last week before the fest gets.
+`,
+  },
+  {
     slug: 'website-cost-in-india',
     title: 'How much does a business website cost in India in 2026?',
     description:
@@ -38,7 +154,7 @@ This is the work of designing and building the pages. It depends on three things
 - **What the site has to do.** Showing information is simple. Taking payments, bookings or logins means real software behind the page.
 - **Who writes the content.** If you give the text and photos, the cost stays low. If the developer has to write copy, take photos or design a logo, that is extra work.
 
-As a rough guide in India today, a simple business website starts around ₹3,000 to ₹15,000, a catalogue or larger site from ₹15,000 to ₹50,000, and an online store or a site with custom features from ₹40,000 upwards. Our own [starting prices](/services#pricing) are published, so you can see where we stand before calling.
+As a rough guide in India today, a simple business website starts around ₹3,000 to ₹15,000, a catalogue or larger site from ₹15,000 to ₹50,000, and an online store or a site with custom features from ₹40,000 upwards.
 
 ## The yearly cost: domain and hosting
 
@@ -52,7 +168,7 @@ Make sure the domain and hosting are registered in **your name**, with your emai
 
 ## The ongoing cost: keeping it working
 
-Websites need small changes and updates: new prices, new photos, security updates. Some owners do this themselves; many prefer a small monthly support plan. Ours starts at ₹1,000 a month.
+Websites need small changes and updates: new prices, new photos, security updates. Some owners do this themselves; many prefer a small monthly support plan.
 
 ## Why cheap quotes sometimes cost more
 
@@ -144,7 +260,7 @@ The trouble starts when you change your process to fit the software, or keep a s
 - Mistakes in rates, stock or payments are costing you money every month.
 - You want your customers, dealers or staff to use the same system.
 
-Custom does not have to mean expensive. Our [custom software](/services/custom-software-development) starts at ₹25,000, beginning with the one process that hurts most and adding the rest in phases. And it can work alongside Tally: we export entries in a format Tally imports, so your accountant changes nothing.
+Custom does not have to mean expensive. Our [custom software](/services/custom-software-development) begins with the one process that hurts most and adding the rest in phases. And it can work alongside Tally: we export entries in a format Tally imports, so your accountant changes nothing.
 
 ## A simple test
 
@@ -232,7 +348,7 @@ Most bad software projects go wrong for reasons that were visible on day one. As
 
 ## Our answers
 
-You own the code and every account. Payment is 40% to start and 60% after delivery. You see a working demo every week, you deal directly with the people building it, and support plans start at ₹1,000 a month. All of it is in our [terms](/legal/terms) and [FAQ](/#questions). If you have a project in mind, [book a free call](/contact).
+You own the code and every account. Payment is 40% to start and 60% after delivery. You see a working demo every week, you deal directly with the people building it. All of it is in our [terms](/legal/terms) and [FAQ](/#questions). If you have a project in mind, [book a free call](/contact).
 `,
   },
   {
@@ -258,7 +374,7 @@ You own the code and every account. Payment is 40% to start and 60% after delive
 
 ## कितना खर्च आता है
 
-एक साधारण बिज़नेस वेबसाइट लगभग ₹3,000 से शुरू होती है। पेज ज़्यादा हों, ऑनलाइन पेमेंट चाहिए, या कोई ख़ास फ़ीचर हो, तो कीमत बढ़ती है। हमारी [शुरुआती कीमतें](/services#pricing) साइट पर लिखी हुई हैं।
+एक साधारण बिज़नेस वेबसाइट लगभग ₹3,000 से शुरू होती है। पेज ज़्यादा हों, ऑनलाइन पेमेंट चाहिए, या कोई ख़ास फ़ीचर हो, तो कीमत बढ़ती है।
 
 इसके अलावा हर साल दो खर्च होते हैं:
 

@@ -20,7 +20,14 @@ const PAUSE_AFTER_TOUCH_MS = 6000;
  * scroll position. Each slide links to its project page. Auto-play is off for people
  * who ask for reduced motion.
  */
-export function PhoneCarousel({ slides }: { readonly slides: readonly PhoneSlide[] }) {
+export function PhoneCarousel({
+  slides,
+  onChange,
+}: {
+  readonly slides: readonly PhoneSlide[];
+  /** Called with the slide index whenever the visible slide changes. */
+  readonly onChange?: (index: number) => void;
+}) {
   const track = useRef<HTMLDivElement>(null);
   const pausedUntil = useRef(0);
   const [index, setIndex] = useState(0);
@@ -57,7 +64,11 @@ export function PhoneCarousel({ slides }: { readonly slides: readonly PhoneSlide
         ref={track}
         onScroll={(event) => {
           const el = event.currentTarget;
-          setIndex(Math.round(el.scrollLeft / el.clientWidth));
+          const next = Math.round(el.scrollLeft / el.clientWidth);
+          if (next !== index) {
+            setIndex(next);
+            onChange?.(next);
+          }
         }}
         onPointerDown={pause}
         onTouchStart={pause}

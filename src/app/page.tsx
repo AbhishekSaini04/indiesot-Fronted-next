@@ -102,9 +102,7 @@ export default function HomePage() {
       </section>
 
       <RegisterRow id="services" label="Services" meta={`${serviceRates.length} services`}>
-        <p className="mb-10 max-w-2xl text-h3 font-medium text-ink">
-          What we do for clients, and where the price starts.
-        </p>
+        <p className="mb-10 max-w-2xl text-h3 font-medium text-ink">What we do for clients.</p>
         <PricingTable rates={serviceRates} paymentTerms={paymentTerms} />
       </RegisterRow>
 

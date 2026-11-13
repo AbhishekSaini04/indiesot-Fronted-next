@@ -1056,3 +1056,14 @@ details[open] > .faq-answer {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+.note-in {
+  animation: note-in var(--duration-medium) var(--ease-out) both;
+}

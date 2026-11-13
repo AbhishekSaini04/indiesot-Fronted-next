@@ -10,11 +10,7 @@ export const homeHero = {
   title: 'We design and build websites, apps and software for your business.',
   description:
     'Websites, apps, ERP and AI videos for businesses still running on registers and Excel.',
-  promises: [
-    'Free first call and a written quote',
-    '40% advance, 60% after delivery',
-    'You own the code and every account',
-  ],
+  promises: ['Free consultation', 'Written quote before work starts', '100% source code ownership'],
 } as const;
 
 /**
@@ -28,7 +24,7 @@ export const serviceRates: readonly ServiceRate[] = [
     work: 'UI/UX design',
     includes:
       'Screens and clickable prototypes for your website or app, designed around your users, then built as production frontend code if you want.',
-    from: '₹5,000',
+    from: null,
     time: null,
   },
   {
@@ -36,7 +32,7 @@ export const serviceRates: readonly ServiceRate[] = [
     work: 'Web development',
     includes:
       'Business websites and web apps that load fast on phones, show up on Google and bring enquiries.',
-    from: '₹3,000',
+    from: null,
     time: null,
   },
   {
@@ -44,7 +40,7 @@ export const serviceRates: readonly ServiceRate[] = [
     work: 'Enterprise applications',
     includes:
       'ERP, CRM, billing, inventory and portals, built around how your business runs, with logins and roles for your staff.',
-    from: '₹25,000',
+    from: null,
     time: null,
   },
   {
@@ -52,7 +48,7 @@ export const serviceRates: readonly ServiceRate[] = [
     work: 'Mobile applications',
     includes:
       'Android and iOS apps, including apps that keep working offline and print to Bluetooth printers.',
-    from: '₹20,000',
+    from: null,
     time: null,
   },
   {
@@ -60,7 +56,7 @@ export const serviceRates: readonly ServiceRate[] = [
     work: 'AI videos',
     includes:
       'Short AI-made videos for ads, product explainers and Instagram reels, with script, voiceover and captions.',
-    from: '₹2,000 / video',
+    from: null,
     time: null,
   },
   {
@@ -68,12 +64,12 @@ export const serviceRates: readonly ServiceRate[] = [
     work: 'Support and maintenance',
     includes:
       'Updates, backups, bug fixes and small changes, for software we built or someone else did.',
-    from: '₹1,000 / month',
+    from: null,
     time: null,
   },
 ];
 
-export const paymentTerms: string | null = 'Payment: 40% advance to start, 60% after delivery.';
+export const paymentTerms: string | null = null;
 
 export const processSteps: readonly ProcessStep[] = [
   {

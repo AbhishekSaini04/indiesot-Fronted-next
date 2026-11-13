@@ -8,13 +8,13 @@ export interface PricingTableProps {
   readonly paymentTerms: string | null;
 }
 
-/** The ledger itself: what you get, where it starts, how long it usually takes. */
+/** What we do and what each service includes. Prices are given in the written quote. */
 export function PricingTable({ rates, paymentTerms }: PricingTableProps) {
   const showTime = rates.some((rate) => rate.time);
   return (
     <div>
       <table className="w-full border-collapse text-left">
-        <caption className="visually-hidden">Services and starting prices</caption>
+        <caption className="visually-hidden">Our services</caption>
         <thead className="hidden md:table-header-group">
           <tr className="border-b-2 border-ink text-small text-ink-muted">
             <th scope="col" className="py-3 pr-6 font-semibold">
@@ -22,9 +22,6 @@ export function PricingTable({ rates, paymentTerms }: PricingTableProps) {
             </th>
             <th scope="col" className="py-3 pr-6 font-semibold">
               What you get
-            </th>
-            <th scope="col" className="py-3 pr-6 text-right font-semibold whitespace-nowrap">
-              Starts at
             </th>
             {showTime ? (
               <th scope="col" className="py-3 text-right font-semibold whitespace-nowrap">
@@ -37,7 +34,7 @@ export function PricingTable({ rates, paymentTerms }: PricingTableProps) {
           {rates.map((rate) => (
             <tr
               key={rate.id}
-              className="grid grid-cols-[1fr_auto] gap-x-4 border-b border-line py-5 md:table-row md:py-0"
+              className="grid grid-cols-1 gap-x-4 border-b border-line py-5 md:table-row md:py-0"
             >
               <th
                 scope="row"
@@ -59,15 +56,8 @@ export function PricingTable({ rates, paymentTerms }: PricingTableProps) {
                   );
                 })()}
               </th>
-              <td className="col-span-2 row-start-2 mt-2 max-w-prose text-body text-ink-muted md:mt-0 md:py-6 md:pr-6 md:align-top">
+              <td className="mt-2 max-w-prose text-body text-ink-muted md:mt-0 md:py-6 md:pr-6 md:align-top">
                 {rate.includes}
-              </td>
-              <td className="col-start-2 row-start-1 text-right md:py-6 md:pr-6 md:align-top md:whitespace-nowrap">
-                {rate.from ? (
-                  <span className="text-h4 text-ink whitespace-nowrap">{rate.from}</span>
-                ) : (
-                  <span className="text-small text-ink-muted">Quote after a call</span>
-                )}
               </td>
               {showTime ? (
                 <td className="col-span-2 mt-1 text-small text-ink-muted md:mt-0 md:py-6 md:text-right md:align-top md:whitespace-nowrap">

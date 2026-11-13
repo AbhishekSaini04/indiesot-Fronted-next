@@ -30,7 +30,14 @@ export function inline(text: string): ReactNode[] {
 
 /** Renders the light markdown in `BlogPost.body`. Blocks are separated by blank lines. */
 export function PostBody({ body }: { readonly body: string }) {
-  const blocks = body.trim().split(/\n\s*\n/);
+  // A heading line followed directly by text (no blank line) starts its own block.
+  const blocks = body
+    .trim()
+    .split(/\n\s*\n/)
+    .flatMap((block) => {
+      const [first, ...rest] = block.trim().split('\n');
+      return first!.startsWith('#') && rest.length > 0 ? [first!, rest.join('\n')] : [block];
+    });
   return (
     <>
       {blocks.map((block, i) => {

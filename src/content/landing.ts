@@ -24,7 +24,7 @@ export const landingPages: readonly LandingPage[] = [
     rateId: 'design',
     metaTitle: 'UI/UX Design & Frontend Development in Sonipat, Haryana | IndieSoft',
     metaDescription:
-      'Website and app design: wireframes, screens, clickable prototypes and production frontend code in React and Next.js. From ₹5,000. See our live designs.',
+      'Website and app design: wireframes, screens, clickable prototypes and production frontend code in React and Next.js. See our live designs.',
     h1: 'Website and app design that people understand on the first visit.',
     intro: [
       'Good design is not decoration. It is the difference between a visitor who calls you and one who leaves, and between staff who use your software and staff who go back to the register.',
@@ -71,9 +71,9 @@ export const landingPages: readonly LandingPage[] = [
     kind: 'service',
     name: 'Web development',
     rateId: 'website',
-    metaTitle: 'Website Development in Sonipat, Haryana | From ₹3,000',
+    metaTitle: 'Website Development in Sonipat, Haryana | IndieSoft',
     metaDescription:
-      'Fast, mobile-first business websites from ₹3,000. Built to show up on Google, with WhatsApp, maps and enquiry forms. Written quote before work starts.',
+      'Fast, mobile-first business websites. Built to show up on Google, with WhatsApp, maps and enquiry forms. Written quote before work starts.',
     h1: 'Business websites that load fast and bring enquiries.',
     intro: [
       'Most of your customers will see your website on a phone, often on a slow connection, after searching on Google. We build for exactly that visit: a site that opens quickly, says clearly what you do, and makes it one tap to call or WhatsApp you.',
@@ -135,9 +135,9 @@ export const landingPages: readonly LandingPage[] = [
     kind: 'service',
     name: 'Enterprise applications',
     rateId: 'software',
-    metaTitle: 'Custom Software & ERP Development | Sonipat, Haryana | From ₹25,000',
+    metaTitle: 'Custom Software & ERP Development | Sonipat, Haryana | IndieSoft',
     metaDescription:
-      'Custom ERP, CRM, billing and inventory software built around how your business works. Starting ₹25,000. Direct contact with your developers, and you own the code.',
+      'Custom ERP, CRM, billing and inventory software built around how your business works. Direct contact with your developers, and you own the code.',
     h1: 'Custom software and ERP, built around how your business runs.',
     intro: [
       'Ready-made software makes you change how you work to fit it. Custom software fits the way your business already works: your rate charts, your approval steps, your reports, your staff roles.',
@@ -298,7 +298,7 @@ export const landingPages: readonly LandingPage[] = [
     name: 'Fix or upgrade existing software',
     metaTitle: 'Fix, Speed Up or Upgrade Existing Software & Websites | IndieSoft',
     metaDescription:
-      'Website or app broken, slow, or abandoned by the last developer? We fix bugs, add features and move old systems to something you can maintain. From ₹2,000.',
+      'Website or app broken, slow, or abandoned by the last developer? We fix bugs, add features and move old systems to something you can maintain.',
     h1: 'Software that is broken, slow, or left half-done by someone else.',
     intro: [
       'Many of our first conversations start the same way: the last developer stopped answering, and the business still depends on the software. We look at what you have, tell you honestly what it will take, and fix it.',
@@ -337,9 +337,9 @@ export const landingPages: readonly LandingPage[] = [
     kind: 'service',
     name: 'Support and maintenance',
     rateId: 'support',
-    metaTitle: 'Website & Software Maintenance Plans | From ₹1,000/month',
+    metaTitle: 'Website & Software Maintenance Plans | IndieSoft',
     metaDescription:
-      'Monthly maintenance for websites, apps and business software: updates, backups, small changes and fast help when something breaks. From ₹1,000 a month.',
+      'Monthly maintenance for websites, apps and business software: updates, backups, small changes and fast help when something breaks.',
     h1: 'Monthly support, so someone picks up when something breaks.',
     intro: [
       'Software needs care after launch: security updates, backups, a new price list, a changed GST rate, a report your accountant wants. A monthly plan covers all of that for a fixed fee.',
@@ -558,7 +558,7 @@ export const landingPages: readonly LandingPage[] = [
     name: 'Software company in Sonipat',
     metaTitle: 'Software & Website Development Company in Sonipat, Haryana | IndieSoft',
     metaDescription:
-      'IndieSoft is a software company based in Sonipat. Websites from ₹3,000, custom ERP from ₹25,000, mobile apps. Meet in person, pay 40% to start.',
+      'IndieSoft is a software company based in Sonipat: websites, custom ERP and mobile apps. Meet in person, get a written quote first.',
     h1: 'A software and website development company based in Sonipat.',
     intro: [
       'IndieSoft is based in Sonipat, Haryana. If your business is here, we can meet at your shop, factory, school or office, see how the work actually happens, and build software around it.',

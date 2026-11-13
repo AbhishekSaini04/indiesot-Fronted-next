@@ -13,7 +13,7 @@ import { buildMetadata } from '@/lib/metadata';
 export const metadata: Metadata = buildMetadata({
   title: 'Services and pricing',
   description:
-    'UI/UX design, web development, enterprise applications, mobile apps, AI videos and support, with starting prices and a written quote before any work begins.',
+    'UI/UX design, web development, enterprise applications, mobile apps, AI videos and support, with a written quote before any work begins.',
   path: ROUTES.services,
 });
 
@@ -22,14 +22,14 @@ export default function ServicesPage() {
   return (
     <>
       <RegisterRow index={<p className="text-h4 text-ink">Services</p>}>
-        <h1 className="max-w-3xl text-display-l text-ink">What we build, and what it costs.</h1>
+        <h1 className="max-w-3xl text-display-l text-ink">What we build for you.</h1>
         <p className="mt-5 max-w-2xl text-body-lg text-ink-muted">
-          Design, websites, apps, business software and AI videos, priced up front. Every project
-          starts with a free call and a written quote.
+          Design, websites, apps, business software and AI videos. Every project starts with a free
+          call and a written quote.
         </p>
       </RegisterRow>
 
-      <RegisterRow id="pricing" label="Starting prices">
+      <RegisterRow id="pricing" label="Services at a glance">
         <PricingTable rates={serviceRates} paymentTerms={paymentTerms} />
       </RegisterRow>
 

@@ -8,7 +8,7 @@ import { WorkList } from '@/components/register/work-list';
 import { Button } from '@/components/ui/button';
 import { JsonLd } from '@/components/ui/json-ld';
 import { ROUTES } from '@/constants/routes';
-import { paymentTerms, serviceRates } from '@/content/freelance';
+import { serviceRates } from '@/content/freelance';
 import { landingPath, landingPages } from '@/content/landing';
 import { products } from '@/content/products';
 import { whatsappHref } from '@/lib/contact-links';
@@ -84,23 +84,6 @@ export function LandingPageView({ page }: { readonly page: LandingPage }) {
           ) : null}
         </div>
       </RegisterRow>
-
-      {rate ? (
-        <RegisterRow id="price" label="Price" meta="Starting at">
-          <p className="text-display-l text-ink tabular-nums">
-            {rate.from ?? 'Quote after a call'}
-          </p>
-          <p className="mt-3 max-w-2xl text-body text-ink-muted">
-            {rate.includes} The final price depends on scope and is fixed in a written quote before
-            work starts.{paymentTerms ? ` ${paymentTerms}` : ''}
-          </p>
-          <div className="mt-4">
-            <Button href={`${ROUTES.services}#pricing`} variant="link">
-              Compare all prices
-            </Button>
-          </div>
-        </RegisterRow>
-      ) : null}
 
       <RegisterRow id="details" label="Details">
         <div className="flex max-w-3xl flex-col gap-12">
