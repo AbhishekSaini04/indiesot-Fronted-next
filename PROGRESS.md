@@ -1433,7 +1433,7 @@ commit**; the real content was restored from a copy taken beforehand. Same metho
 
 `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, `opengraph-image` and `icon.svg`, plus the
 audit of the metadata and JSON-LD that have shipped since Phase 0. **Unblocked by OQ-4** —
-`https://indiesoft.cloud`, answered the same day.
+`https://indiesoft.in`, answered the same day.
 
 **No service worker** (IMPLEMENTATION_ORDER Phase 9, explicit).
 
@@ -1550,7 +1550,7 @@ and the fix was the missing `OG_TOKENS.accentInk`, not an exemption.
   disallowed in robots.txt. The real protection is the third thing no file can enforce: **nothing
   indexable links to it.**
 - **No indexable route carries `noindex` by mistake** — all seven checked, all `index, follow`.
-- **12 canonicals, all on `https://indiesoft.cloud`.** Every JSON-LD `@id` too.
+- **12 canonicals, all on `https://indiesoft.in`.** Every JSON-LD `@id` too.
 - `robots.txt` and the manifest were read as emitted, not as authored.
 - Off-scale sweep **CLEAN** (held since Phase 7). Emails, domains: none.
 
@@ -1848,7 +1848,7 @@ structured data a search engine will index.
 | **OQ-1** | Which licence does this repository carry? | Phase 0 (open) | `LICENSE` is absent. A public repo with no licence grants no rights. |
 | **OQ-2** | Are the footer columns Company / Products / Resources / Legal — four, or five with Services split out? | Phase 2 | Content edit only. The footer is data-driven, so this is not a rework risk. |
 | ~~**OQ-3**~~ | ~~Confirm `--accent-ink: #020617`~~ | — | ✅ **RESOLVED 2026-07-16 → ADR-018.** Owner reviewed it rendered and ruled: *"Accessibility takes priority over white text."* Closed; reopens only if the brand palette changes. |
-| ~~**OQ-4**~~ | ~~What is the production domain?~~ | — | ✅ **RESOLVED 2026-07-16 — `https://indiesoft.cloud`.** Owner-supplied; it appears in no specification document. Recorded in `.env.example`; the real value belongs in the **deploy platform's environment**, and `.env.local` stays on localhost so local renders do not emit production canonicals. **The apex, not `www`** — `resolveSiteUrl()` normalises to `.origin`, so this value IS the canonical host. If the site is ever served from `www`, that line and the deployment change together; canonicals on the apex while the site answers on `www` is a duplicate-content split no test catches. **Unblocks Phase 9** (sitemap, robots, manifest, OG) and the Rich Results Test. |
+| ~~**OQ-4**~~ | ~~What is the production domain?~~ | — | ✅ **RESOLVED 2026-07-16 — `https://indiesoft.in`.** Owner-supplied; it appears in no specification document. Recorded in `.env.example`; the real value belongs in the **deploy platform's environment**, and `.env.local` stays on localhost so local renders do not emit production canonicals. **The apex, not `www`** — `resolveSiteUrl()` normalises to `.origin`, so this value IS the canonical host. If the site is ever served from `www`, that line and the deployment change together; canonicals on the apex while the site answers on `www` is a duplicate-content split no test catches. **Unblocks Phase 9** (sitemap, robots, manifest, OG) and the Rich Results Test. |
 | **OQ-5** | Legal entity name, founded year, registered address, ~~contact email~~ · ~~contact phone~~. | Phase 7 (`/contact`) | **PARTLY ANSWERED (2026-07-16): email + phone supplied.** `work.indiesoft@gmail.com` and `+91 9350069551` are now in `SITE` (single source) and rendered on the contact page (`mailto:`/`tel:`), the footer, and `Organization.contactPoint`. **`/contact` now has a real destination.** Still open: **legal entity name** (footer copyright still shows the trade name `IndieSoft` — ordinary and true, not false), **founded year** (footer shows `© 2026`, the publication year alone; set `SITE.foundedYear` to widen the range), and a **street address** (`Organization` omits `PostalAddress`; a guessed one bounces). No response time is shown — a commitment, not copy, and none was supplied. |
 | **OQ-6** | **Access to the Dairy360 / Print360 / Nexora repositories** — or their READMEs and architecture docs pasted across. Needed: overview, features (what/why/who each), stack with a reason per item, roadmap, FAQs. | Phase 4 (`[slug]` pages only) | **Reframed 2026-07-16 — this is an ACCESS question, not an authorship one.** The consolidation is done: `productSummaries` holds every fact this repo states (name, status, summary, cta.label, highlights, slug — six fields, exhaustively searched across all 47 docs, the full git history and the parent directory). **PART9 §Repository Principles is why there is no more: "It is not the codebase for Dairy360, Print360 or Nexora. Each product lives in its own repository."** Those repos are not here. `/products` (the listing) is unblocked and buildable off `productSummaries`; only the three `[slug]` pages are blocked. |
 | **OQ-7** | Are there real open roles? | Phase 6 | `careers.ts` is `[]` — a valid shippable state that renders the empty state. **Do not invent openings:** a fabricated JobPosting is an honesty violation and, as structured data, a search-engine one. |

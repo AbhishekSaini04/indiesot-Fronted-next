@@ -2,7 +2,7 @@
 
 **IndieSoft website — production launch sign-off.**
 Reviewer: Staff Engineer + Design Director (final release gate). Date: 2026-07-16.
-Commit reviewed: `da684e1`. Working tree clean. Domain: `https://indiesoft.cloud`.
+Commit reviewed: `da684e1`. Working tree clean. Domain: `https://indiesoft.in`.
 
 Sources of record: `PROGRESS.md`, `KNOWN_ISSUES.md`, `RELEASE_CHECKLIST.md`, `VISUAL_REVIEW.md`.
 Gates verified green at this commit: `npm run build`, `npm run lint`, `npx tsc --noEmit`, `prettier`.

@@ -158,7 +158,7 @@ Two things to check that the static pass cannot:
   `ProductCard` and `AlternatingSections` take `headingLevel` (tag, never size).
 - **Never `hover:shadow-md` on a card** (ADR-008). **Never set focus styles on a component** —
   globals.css §5 owns `:focus-visible`. **`overflow-x: auto` clips that ring.**
-- `npm run build` needs `NEXT_PUBLIC_SITE_URL` — `https://indiesoft.cloud` in production.
+- `npm run build` needs `NEXT_PUBLIC_SITE_URL` — `https://indiesoft.in` in production.
 
 ---
 
@@ -182,7 +182,7 @@ without Story or Open Source, `/careers` without Hiring process or Benefits. Eac
 ## Owner questions
 
 **Settled:** `--accent-ink: #020617` (ADR-018). OQ-2 footer columns (four, ADR-016). The footer
-copyright. **OQ-4 — the production domain is `https://indiesoft.cloud`** (2026-07-16).
+copyright. **OQ-4 — the production domain is `https://indiesoft.in`** (2026-07-16).
 
 **`RELEASE_CHECKLIST.md` §8 is the full table with what each unblocks.** In order:
 

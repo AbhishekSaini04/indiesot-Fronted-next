@@ -245,7 +245,7 @@ is a 404 from a file that was never generated. The registry is not enumerable.
 The QR code printed on a certificate encodes **exactly** its verification URL:
 
 ```
-https://indiesoft.cloud/certificates/verify/IS-INT-2026-0001
+https://indiesoft.in/certificates/verify/IS-INT-2026-0001
 ```
 
 - Built by `certificateVerifyPath()` + `absoluteUrl()`. **Never stored** — F8 forbids a
@@ -479,7 +479,7 @@ All four verified by execution.
 npx tsc --noEmit
 npx eslint .
 npx prettier --check .
-NEXT_DIST_DIR=.next-verify NEXT_PUBLIC_SITE_URL=https://indiesoft.cloud npx next build
+NEXT_DIST_DIR=.next-verify NEXT_PUBLIC_SITE_URL=https://indiesoft.in npx next build
 ```
 
 Watch for the silent ones: the **closed spacing scale** (only `0 1 2 3 4 5 6 8 10 12 16
