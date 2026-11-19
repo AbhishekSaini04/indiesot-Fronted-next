@@ -139,6 +139,9 @@ export function buildOrganizationSchema(): OrganizationSchema {
     logo: absoluteUrl(BRAND.logo.src),
     description: SITE.description,
     slogan: SITE.tagline,
+    ...(SITE.social && Object.values(SITE.social).some((url) => url.trim().length > 0)
+      ? { sameAs: Object.values(SITE.social).filter((url) => url.trim().length > 0) }
+      : {}),
     contactPoint: [
       {
         '@type': 'ContactPoint',

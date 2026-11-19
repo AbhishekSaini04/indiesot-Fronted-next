@@ -164,5 +164,11 @@ export const footerColumns: readonly FooterColumn[] = [
  */
 export const footer: Footer = {
   columns: footerColumns,
-  social: [],
+  // Replace each placeholder with its official profile URL when available.
+  social: [
+    { label: 'Instagram', href: '#' },
+    { label: 'YouTube', href: '#' },
+    { label: 'X', href: '#' },
+    { label: 'Threads', href: '#' },
+  ],
 };
