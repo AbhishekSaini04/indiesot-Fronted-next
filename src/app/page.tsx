@@ -3,7 +3,6 @@ import Image from 'next/image';
 
 import { FaqAccordion } from '@/components/marketing/faq-accordion';
 import { ContactBand } from '@/components/register/contact-band';
-import { FounderCard } from '@/components/register/founder-card';
 import { HeroVisual } from '@/components/register/hero-visual';
 import { PricingTable } from '@/components/register/pricing-table';
 import { ProcessList } from '@/components/register/process-list';
@@ -15,7 +14,6 @@ import { JsonLd } from '@/components/ui/json-ld';
 import Link from 'next/link';
 import { ROUTES } from '@/constants/routes';
 import {
-  founder,
   freelanceFaqs,
   homeHero,
   paymentTerms,
@@ -169,31 +167,6 @@ export default function HomePage() {
         <ProcessList steps={processSteps} />
       </RegisterRow>
 
-      <RegisterRow id="about" label="Who you work with">
-        <div className="grid gap-10 md:grid-cols-[auto_1fr] md:items-start">
-          <FounderCard
-            founder={founder}
-            size="lg"
-            links={[
-              { label: 'LinkedIn', href: SITE.social.linkedin },
-              { label: 'GitHub', href: SITE.social.github },
-            ]}
-          />
-          <div className="flex max-w-2xl flex-col gap-4">
-            {founder.intro.map((paragraph) => (
-              <p key={paragraph} className="text-body-lg text-ink">
-                {paragraph}
-              </p>
-            ))}
-            <div className="mt-2">
-              <Button href={ROUTES.about} variant="link">
-                More about IndieSoft
-              </Button>
-            </div>
-          </div>
-        </div>
-      </RegisterRow>
-
       {testimonials.length > 0 ? (
         <RegisterRow id="clients" label="What clients say">
           <ul className="grid gap-10 md:grid-cols-2">
@@ -212,7 +185,10 @@ export default function HomePage() {
       ) : null}
 
       <RegisterRow id="questions" label="Questions" meta="Before you hire us">
-        <FaqAccordion items={freelanceFaqs} className="max-w-3xl" />
+        <FaqAccordion
+          items={freelanceFaqs}
+          className="max-w-none md:grid md:grid-cols-2 md:gap-x-12"
+        />
       </RegisterRow>
 
       <ContactBand />

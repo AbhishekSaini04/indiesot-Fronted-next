@@ -107,10 +107,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           */}
           <Footer
             columns={footer.columns}
-            social={[
-              { label: 'LinkedIn', href: SITE.social.linkedin },
-              { label: 'GitHub', href: SITE.social.github },
-            ]}
+            social={[]}
             legalName={SITE.legalName}
             foundedYear={SITE.foundedYear}
             email={SITE.email}

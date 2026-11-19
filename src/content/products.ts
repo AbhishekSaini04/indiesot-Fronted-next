@@ -27,6 +27,7 @@ export const products: readonly Product[] = [
   {
     slug: 'dairy360',
     name: 'Dairy360',
+    seoTitle: 'Dairy360: Dairy ERP & Milk Collection Software',
     group: 'product',
     status: 'Available',
     summary:
@@ -99,6 +100,7 @@ export const products: readonly Product[] = [
   {
     slug: 'gsm360',
     name: 'GSM360',
+    seoTitle: 'GSM360: Mobile Repair Shop & Inventory Software',
     group: 'product',
     status: 'In Development',
     summary:
@@ -121,6 +123,7 @@ export const products: readonly Product[] = [
   {
     slug: 'print360',
     name: 'Print360',
+    seoTitle: 'Print360: Offline Billing App with Thermal Printing',
     group: 'product',
     status: 'Available',
     summary: 'Offline-first thermal printing and billing app for Android devices.',

@@ -6,7 +6,7 @@ import type { Author, BlogPost } from '@/types/blog';
  * Body format: see `BlogPost.body`.
  */
 
-const abhishek: Author = { name: 'Abhishek', role: 'Founder, IndieSoft' };
+const abhishek: Author = { name: 'IndieSoft', role: 'Editorial team' };
 
 /** ~200 words a minute, never less than 1. */
 function minutes(body: string): number {
@@ -18,6 +18,203 @@ type Draft = Omit<BlogPost, 'readingMinutes' | 'author' | 'featured'> & {
 };
 
 const drafts: readonly Draft[] = [
+  {
+    slug: 'ai-agents-vs-automation-small-business',
+    title: 'AI agents vs automation: what should a small business use first?',
+    description:
+      'AI agents are everywhere in 2026. Here is the practical difference between an agent and automation, and where a small business should begin.',
+    category: 'AI',
+    publishedAt: '2026-11-20',
+    featured: true,
+    relatedSlugs: [
+      'custom-erp-vs-tally-vs-ready-made',
+      'questions-before-hiring-a-software-developer',
+    ],
+    body: `
+AI agents are one of the biggest technology conversations of 2026. But for a business owner, the useful question is not “Should we get an AI agent?” It is: “Which repetitive job should stop depending on someone remembering it?”
+
+The answer is often simpler than the marketing makes it sound.
+
+## Automation follows rules. An agent handles variation.
+
+An **automation** follows a known path. When a website enquiry arrives, it can add the lead to a spreadsheet, send a confirmation and notify the sales person. It does the same steps every time, quickly and reliably.
+
+An **AI agent** is useful when the work needs judgement across messy information. It can read an enquiry, identify whether the person needs a website, billing software or support, draft a useful reply, and flag the conversation for a person when it is unsure.
+
+Neither is automatically better. A clean, repeatable process usually needs automation first. An agent becomes useful when your team is spending time reading, sorting, summarising or drafting.
+
+## Start with a process that already happens every week
+
+Good first projects are small enough to check and useful enough to notice:
+
+- Turn website and WhatsApp enquiries into a single lead list
+- Summarise daily sales or collection data into a report for the owner
+- Sort support requests by urgency and route them to the right person
+- Prepare a first draft of product descriptions, quotations or follow-up messages
+- Search approved company documents for an answer, then send it to a staff member for review
+
+Do not begin by giving an agent access to every business system. Begin with one workflow, decide what a good result looks like, and keep a person responsible for the final decision.
+
+## The three checks before you build one
+
+### 1. Is the source data usable?
+
+An agent cannot fix a process that has no consistent records. If customer details are split between registers, WhatsApp and three Excel files, first decide where the current record lives. That is often an ERP or a simple central dashboard, not an AI project.
+
+### 2. What is it allowed to do?
+
+Reading a support request and suggesting a reply is low risk. Changing a price, issuing a refund or sending a message without approval is not. Define the actions it may take, the actions requiring approval, and the point where it must hand off to a person.
+
+### 3. How will you catch mistakes?
+
+Test with real examples before using it with customers. Keep a simple review log: what the agent suggested, what the person changed, and why. This turns a demo into a business tool that can improve safely.
+
+## A sensible rollout
+
+1. Map the current process in plain language.
+2. Automate the predictable steps.
+3. Add AI only where understanding language or making a classification genuinely saves time.
+4. Start with a review queue, not autonomous customer actions.
+5. Measure time saved, errors avoided and follow-up speed after a month.
+
+The current direction of business AI is toward agents that work with approved tools, permissions and human oversight, rather than a chatbot that is allowed to do everything. [OpenAI’s guide to working with agents](https://cdn.openai.com/business-guides-and-resources/a-business-leaders-guide-to-working-with-agents.pdf) makes the same distinction between predictable automation and work that benefits from agent judgement.
+
+## The practical decision
+
+If the task has clear rules, use automation. If it needs someone to read, compare, summarise or draft, consider an AI-assisted workflow with review. If the process itself is still manual and scattered, fix that foundation first.
+
+We build the websites, dashboards and business software that make those foundations usable. If you have one workflow in mind, [book a free call](/contact) and we can help you decide whether it needs automation, AI, custom software, or none of the above.
+`,
+  },
+  {
+    slug: 'prepare-business-data-for-ai',
+    title: 'Before you add AI to your business: get these five things in order',
+    description:
+      'The useful AI projects start with reliable data, clear permissions and a process people can actually follow. A practical readiness checklist for small businesses.',
+    category: 'AI',
+    publishedAt: '2026-11-20',
+    relatedSlugs: ['ai-agents-vs-automation-small-business', 'custom-erp-vs-tally-vs-ready-made'],
+    body: `
+AI can turn a daily sales sheet into a summary, draft a reply to an enquiry, or help staff find the right policy in seconds. But AI is not a replacement for organised business information. If the inputs are unclear, the output will be unclear too.
+
+Before you pay for an AI tool or ask a developer to add AI to an app, work through this checklist.
+
+## 1. Give each important fact one home
+
+Where is the current price list? Where do you find a customer’s payment status? Which file has the latest stock number?
+
+If the answer is “ask someone” or “check a few WhatsApp chats,” AI will repeat that confusion. Pick one source for each important business fact. It can be a spreadsheet at first, but everyone should know which one is current.
+
+For businesses with frequent transactions, a shared system is safer than a master Excel file passed around on phones. This is the point where an ERP, billing app or simple portal starts paying for itself.
+
+## 2. Clean the information you want to use
+
+You do not need perfect data to start. You do need data that means the same thing every time.
+
+- Use one customer name and phone-number format
+- Remove duplicate records
+- Mark old prices and policies clearly
+- Keep dates in a consistent format
+- Separate confirmed facts from notes or guesses
+
+This work sounds unexciting, but it determines whether a summary is useful or misleading.
+
+## 3. Decide who can see what
+
+Not every staff member needs access to every document. Salary information, payment records, customer contact details and supplier prices should have clear access rules before they are connected to an AI tool.
+
+Write down three levels: information anyone on the team can use, information limited to specific roles, and information that should not be added to an AI workflow at all. Use a tool only if it supports those boundaries.
+
+## 4. Keep a person accountable for customer-facing work
+
+AI can create a good first draft, but the business still owns the answer. For quotations, policy replies, payment messages and customer complaints, decide who reviews the output and when it can be sent without a second check.
+
+This is especially important when a response could promise a price, a delivery date or a refund. Start with assistance and approval; expand only after you have seen enough correct results.
+
+## 5. Choose one measurable first use case
+
+“Use AI in the business” is too broad to evaluate. Instead, choose a job such as:
+
+- Turn five daily reports into a one-page owner summary
+- Draft first replies to website enquiries
+- Categorise incoming support messages
+- Search a staff knowledge base for the right procedure
+
+Set a simple measure before you begin: time saved, faster response time, or fewer missed enquiries. If it does not improve one of these, change or stop the experiment.
+
+## AI works best with connected business tools
+
+The latest small-business AI products are increasingly designed to work with the tools owners already use, such as business profiles, ads, office suites, ecommerce and accounting tools. [Google’s October 2026 update for small businesses](https://blog.google/intl/en-in/products/new-gemini-tools-for-small-business-owners/) is a useful example of this shift. The opportunity is not just a clever chatbot; it is reducing the gap between your business data and the decisions you make every day.
+
+## What to do next
+
+Pick one workflow, list the information it needs, and identify the person who will check the output. If the process currently lives in registers, Excel and WhatsApp, begin by bringing it into one reliable system. [Talk to IndieSoft](/contact) if you want to map that first step into software your staff will actually use.
+`,
+  },
+  {
+    slug: 'how-to-make-your-business-easy-to-find-in-ai-search',
+    title: 'How to make your business easy to find in AI search',
+    description:
+      'Customers are starting to ask AI tools for recommendations. The same fundamentals that help Google understand your business now matter in AI-driven discovery too.',
+    category: 'Guides',
+    publishedAt: '2026-11-20',
+    relatedSlugs: ['website-vs-instagram-for-small-business', 'website-cost-in-india'],
+    body: `
+People have always asked friends, Google and WhatsApp for recommendations. Now they also ask AI tools questions such as “Who can build dairy software near me?” or “What should a small shop use for billing?”
+
+There is no secret switch that puts a business at the top of an AI answer. The practical work is the same work that makes a business clear and trustworthy everywhere else on the web.
+
+## Make the basics consistent
+
+Your business name, phone number, email, address and website should agree everywhere they appear. Check your website, Google Business Profile, social profiles and directories. A different phone number or old address creates doubt for customers and for search systems.
+
+On your own website, make it easy to find:
+
+- What you do
+- Who you serve
+- Where you work
+- How a customer can contact you
+- Evidence that you have done this work before
+
+Do not hide the useful details inside images or only on social media. Put them in clear page text that a visitor can read and a search engine can understand.
+
+## Write pages for real customer questions
+
+The best content is not a page that repeats “best software company” twenty times. It is a page that genuinely answers a specific question.
+
+For example, a dairy software page can explain milk collection, FAT/SNF rates, payments, offline use and the questions a society should ask. A billing-software page can explain Bluetooth printing, stock and how the app works without internet. These details help a buyer decide whether you understand their work.
+
+This is why we maintain dedicated pages for [dairy software](/industries/dairy-software), [billing software for print shops](/industries/print-shop-billing-software) and [school ERP](/industries/school-erp-software), rather than one generic services page.
+
+## Show proof that can be checked
+
+AI-generated answers, Google results and human customers all respond better to evidence than claims. Include:
+
+- Real projects, with a clear description of what was built
+- Live links where they can be shared
+- Screenshots that show the product in use
+- Named testimonials only when the client has given permission
+- A transparent process, contact details and legal pages
+
+Avoid invented ratings, copied testimonials or exaggerated claims. They may look useful for a day, but they damage trust when a buyer asks a follow-up question.
+
+## Keep your technical SEO healthy
+
+Technical SEO is still the foundation: one clear page title, a useful meta description, one main heading, a canonical URL, fast mobile pages and a sitemap that includes your important pages. Structured data can also help machines understand the business, but it must describe facts that are actually visible on the site.
+
+IndieSoft already uses this approach: its business, service and article information is published as structured data from the same content that visitors see. That avoids a common mistake: adding attractive but untrue schema just to chase a rich result.
+
+## Keep information current
+
+AI discovery is moving quickly. OpenAI recently introduced a beta that lets eligible businesses manage how their business information appears in ChatGPT; the feature begins with selected US businesses, but it is a useful signal of where discovery is heading. [Read OpenAI’s announcement](https://openai.com/index/introducing-businesses-chatgpt/). Whether or not a new platform is available in your market yet, current contact details, helpful service pages and credible proof remain the work worth doing.
+
+## A simple monthly check
+
+Once a month, check your contact information, add one useful project or FAQ, and remove anything outdated. A small, accurate website beats a large site that has not been touched for two years.
+
+If you need a website that explains your business clearly, ranks for the work you actually want, and turns visitors into enquiries, [book a free call](/contact).
+`,
+  },
   {
     slug: 'website-vs-instagram-for-small-business',
     title: 'I have Instagram and WhatsApp. Does my business still need a website?',

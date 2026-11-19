@@ -56,6 +56,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     article: {
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt,
+      authors: [post.author.name],
       section: post.category,
     },
   });

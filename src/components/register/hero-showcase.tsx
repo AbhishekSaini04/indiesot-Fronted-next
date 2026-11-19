@@ -28,15 +28,19 @@ function ink(text: string) {
  */
 export function HeroShowcase({ slides }: { readonly slides: readonly ShowcaseSlide[] }) {
   const [index, setIndex] = useState(0);
-  const note = slides[index]?.note ?? slides[0]!.note;
+  const activeSlide = slides[index] ?? slides[0]!;
+  const note = activeSlide.note;
 
   return (
     <div className="relative mx-auto h-[24rem] w-full max-w-xl sm:h-[30rem]">
       <div
         aria-hidden="true"
-        className="register-page absolute top-0 left-0 w-[86%] -rotate-3 overflow-hidden rounded-md pt-10 pb-6"
+        className="register-page absolute top-0 right-0 w-[82%] rotate-3 overflow-hidden rounded-md pt-7 pb-6 sm:left-0 sm:right-auto sm:w-[86%] sm:-rotate-3 sm:pt-10"
       >
         <div key={index} className="note-in">
+          <p className="px-14 pb-1 text-[0.7rem] font-bold tracking-[0.14em] uppercase opacity-65 sm:pb-2">
+            Before: {activeSlide.name}
+          </p>
           <div className="line" style={{ fontWeight: 700 }}>
             <span>{note.title}</span>
           </div>
@@ -49,14 +53,14 @@ export function HeroShowcase({ slides }: { readonly slides: readonly ShowcaseSli
         </div>
       </div>
 
-      <div className="absolute right-3 bottom-0 w-[42%] max-w-[15rem] rotate-3">
+      <div className="absolute bottom-0 left-3 z-10 w-[45%] max-w-[15rem] -rotate-3 sm:right-3 sm:left-auto sm:w-[42%] sm:rotate-3">
         <PhoneCarousel slides={slides} onChange={setIndex} />
       </div>
 
       <svg
         aria-hidden="true"
         viewBox="0 0 120 60"
-        className="absolute right-[38%] bottom-[18%] w-24 text-gold sm:w-28"
+        className="pointer-events-none absolute bottom-[18%] left-[36%] z-20 w-24 -scale-x-100 text-gold sm:right-[38%] sm:left-auto sm:w-28 sm:scale-x-100"
         fill="none"
         stroke="currentColor"
         strokeWidth="4"

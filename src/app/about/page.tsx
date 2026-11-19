@@ -4,7 +4,6 @@ import { ContactBand } from '@/components/register/contact-band';
 import { RegisterRow } from '@/components/register/register-row';
 import { ROUTES } from '@/constants/routes';
 import { about } from '@/content/about';
-import { founder } from '@/content/freelance';
 import { buildMetadata } from '@/lib/metadata';
 
 export const metadata: Metadata = buildMetadata({
@@ -22,11 +21,6 @@ export default function AboutPage() {
           A software development company that builds what your business needs.
         </h1>
         <div className="mt-8 flex max-w-2xl flex-col gap-4">
-          {founder.intro.map((paragraph) => (
-            <p key={paragraph} className="text-body-lg text-ink-muted">
-              {paragraph}
-            </p>
-          ))}
           {about.story?.map((paragraph) => (
             <p key={paragraph} className="text-body-lg text-ink-muted">
               {paragraph}

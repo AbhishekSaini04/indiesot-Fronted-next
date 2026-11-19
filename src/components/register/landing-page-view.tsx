@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { inline } from '@/components/blog/post-body';
+import { Breadcrumb } from '@/components/layout/breadcrumb';
 import { FaqAccordion } from '@/components/marketing/faq-accordion';
 import { ContactBand } from '@/components/register/contact-band';
 import { RegisterRow } from '@/components/register/register-row';
@@ -15,6 +16,8 @@ import { whatsappHref } from '@/lib/contact-links';
 import { buildFaqPageSchema, buildServiceSchema } from '@/lib/json-ld';
 import { absoluteUrl } from '@/lib/url';
 import type { LandingKind, LandingPage } from '@/types/landing';
+import type { BreadcrumbItem } from '@/types/navigation';
+import type { Route } from '@/constants/routes';
 
 const KIND_LABEL: Record<LandingKind, string> = {
   service: 'Service',
@@ -22,11 +25,32 @@ const KIND_LABEL: Record<LandingKind, string> = {
   location: 'Location',
 };
 
-const KIND_INDEX: Record<LandingKind, { label: string; href: string }> = {
+const KIND_INDEX: Record<LandingKind, { label: string; href: Route }> = {
   service: { label: 'All services', href: ROUTES.services },
   industry: { label: 'All industries', href: ROUTES.industries },
   location: { label: 'Contact', href: ROUTES.contact },
 };
+
+function relatedPages(page: LandingPage): readonly LandingPage[] {
+  const sameProduct = landingPages.filter(
+    (candidate) => candidate.slug !== page.slug && candidate.productSlug === page.productSlug,
+  );
+  const sameService = landingPages.filter(
+    (candidate) =>
+      candidate.slug !== page.slug &&
+      candidate.rateId === page.rateId &&
+      !sameProduct.includes(candidate),
+  );
+  const sameKind = landingPages.filter(
+    (candidate) =>
+      candidate.slug !== page.slug &&
+      candidate.kind === page.kind &&
+      !sameProduct.includes(candidate) &&
+      !sameService.includes(candidate),
+  );
+
+  return [...sameProduct, ...sameService, ...sameKind].slice(0, 6);
+}
 
 /** Renders any service / industry / location page from its content record. */
 export function LandingPageView({ page }: { readonly page: LandingPage }) {
@@ -35,7 +59,12 @@ export function LandingPageView({ page }: { readonly page: LandingPage }) {
   const product = products.find((item) => item.slug === page.productSlug);
   const whatsapp = whatsappHref(`Hi IndieSoft, I found you through your ${page.name} page.`);
   const faqSchema = buildFaqPageSchema(page.faqs, `${absoluteUrl(path)}#questions`);
-  const related = landingPages.filter((item) => item.slug !== page.slug).slice(0, 8);
+  const related = relatedPages(page);
+  const trail: readonly BreadcrumbItem[] = [
+    { label: 'Home', href: ROUTES.home },
+    { label: KIND_INDEX[page.kind].label, href: KIND_INDEX[page.kind].href },
+    { label: page.name },
+  ];
 
   return (
     <>
@@ -56,12 +85,7 @@ export function LandingPageView({ page }: { readonly page: LandingPage }) {
         index={
           <>
             <p className="text-h4 text-ink">{KIND_LABEL[page.kind]}</p>
-            <Link
-              href={KIND_INDEX[page.kind].href}
-              className="mt-1 inline-block text-small text-ink-muted underline underline-offset-4 hover:text-ink"
-            >
-              {KIND_INDEX[page.kind].label}
-            </Link>
+            <Breadcrumb items={trail} className="mt-2" />
           </>
         }
       >

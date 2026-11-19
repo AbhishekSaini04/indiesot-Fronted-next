@@ -87,6 +87,8 @@ export interface RoadmapPhaseGroup {
 export interface ProductSummary {
   readonly slug: string;
   readonly name: string;
+  /** Search-result title for a public product. Falls back to the product name when absent. */
+  readonly seoTitle?: string;
   readonly status: ProductStatus;
   /** CONTENT_DATABASE one-line summary. */
   readonly summary: string;

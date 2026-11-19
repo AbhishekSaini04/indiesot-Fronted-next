@@ -24,7 +24,10 @@ export const about: AboutContent = {
   vision:
     'Be the software partner businesses trust to turn their daily work into software that runs every day.',
 
-  // story: TODO(owner) — §14.4.2, "Company story / founding narrative". History.
+  story: [
+    'IndieSoft builds practical software for businesses that have outgrown paper registers, scattered Excel files and patchwork tools.',
+    'We work with dairies, shops, schools, startups and growing companies on ERP systems, websites, web applications and mobile apps.',
+  ],
 
   /**
    * PART5 §About "How We Build". Approach, in IndieSoft's voice, asserting nothing

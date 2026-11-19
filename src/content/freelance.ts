@@ -7,9 +7,9 @@ import type { Founder, ProcessStep, ServiceRate, Testimonial } from '@/types/fre
  */
 
 export const homeHero = {
-  title: 'We design and build websites, apps and software for your business.',
+  title: 'We build business software that replaces registers and Excel.',
   description:
-    'Websites, apps, ERP and AI videos for businesses still running on registers and Excel.',
+    'From dairy ERP and offline billing to websites and mobile apps: practical tools built around how your business already works.',
   promises: ['Free consultation', 'Written quote before work starts', '100% source code ownership'],
 } as const;
 

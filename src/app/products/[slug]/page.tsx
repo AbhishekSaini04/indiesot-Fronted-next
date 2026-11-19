@@ -36,7 +36,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       index: false,
     });
   return buildMetadata({
-    title: `${product.name}: ${product.group === 'product' ? 'software by IndieSoft' : 'project by IndieSoft'}`,
+    title:
+      product.seoTitle ??
+      `${product.name}: ${product.group === 'product' ? 'software by IndieSoft' : 'project by IndieSoft'}`,
     description: product.summary,
     path: `/products/${product.slug}`,
   });

@@ -8,9 +8,9 @@ import { buildMetadata } from '@/lib/metadata';
 import { blogRepository } from '@/lib/repositories';
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Blog: guides on websites, apps and business software',
+  title: 'Blog: practical guides on AI, websites and business software',
   description:
-    'Plain-language guides for Indian business owners: what software costs, how to choose it, and what to ask before you hire a developer.',
+    'Practical guides for Indian business owners on AI, websites and business software: what to buy, what to build and how to choose well.',
   path: ROUTES.blog,
 });
 
@@ -29,10 +29,11 @@ export default async function BlogPage() {
         }
       >
         <h1 className="max-w-3xl text-display-l text-ink">
-          Guides for business owners buying software.
+          Practical guides on AI, websites and business software.
         </h1>
         <p className="mt-5 max-w-2xl text-body-lg text-ink-muted">
-          What things cost, how to choose, and what to ask, written from the work we do every week.
+          What to automate, what to build, what things cost, and the questions worth asking before
+          you invest.
         </p>
         <ul className="mt-12 flex flex-col">
           {posts.map((post) => (
