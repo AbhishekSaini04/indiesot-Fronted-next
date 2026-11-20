@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 import { ContactBand } from '@/components/register/contact-band';
 import { RegisterRow } from '@/components/register/register-row';
@@ -27,21 +28,40 @@ export default function ProductsPage() {
           </>
         }
       >
-        <h1 className="max-w-3xl text-display-l text-ink">Everything we have built.</h1>
+        <h1 className="max-w-3xl text-display-l text-ink">
+          Business software and digital projects, built by IndieSoft.
+        </h1>
         <p className="mt-5 max-w-2xl text-body-lg text-ink-muted">
-          Websites, apps and business software we have designed and built, from festival portals
-          with thousands of visitors to dairy ERP. Most of them are live: open them and try.
+          Explore our business software products first, then see selected websites and apps we have
+          built. If you need software shaped around your own process, browse our{' '}
+          <Link
+            href={ROUTES.services}
+            className="text-ink underline decoration-margin-rule underline-offset-4 hover:text-accent"
+          >
+            development services
+          </Link>
+          .
         </p>
+        <nav aria-label="On this page" className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-small">
+          <Link
+            href="#products"
+            className="font-medium text-ink underline decoration-margin-rule underline-offset-4 hover:text-accent"
+          >
+            Business software ({ownProducts.length})
+          </Link>
+          <Link
+            href="#projects"
+            className="font-medium text-ink underline decoration-margin-rule underline-offset-4 hover:text-accent"
+          >
+            Websites and apps ({projects.length})
+          </Link>
+        </nav>
       </RegisterRow>
-      <RegisterRow id="projects" label="Websites and apps" meta={`${projects.length} projects`}>
-        <ProjectGrid projects={projects} />
-      </RegisterRow>
-      <RegisterRow
-        id="products"
-        label="Business software we built"
-        meta={`${ownProducts.length} systems`}
-      >
+      <RegisterRow id="products" label="Software products" meta={`${ownProducts.length} products`}>
         <WorkList products={ownProducts} headingLevel={2} />
+      </RegisterRow>
+      <RegisterRow id="projects" label="Selected projects" meta={`${projects.length} projects`}>
+        <ProjectGrid projects={projects} />
       </RegisterRow>
       <ContactBand />
     </>

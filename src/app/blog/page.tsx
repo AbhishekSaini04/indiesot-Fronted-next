@@ -16,8 +16,10 @@ export const metadata: Metadata = buildMetadata({
 
 export default async function BlogPage() {
   const posts = await blogRepository.getAll();
-  const featured = posts.find((post) => post.featured) ?? posts[0];
-  const remaining = posts.filter((post) => post.slug !== featured?.slug);
+  const englishPosts = posts.filter((post) => post.lang !== 'hi');
+  const hindiPosts = posts.filter((post) => post.lang === 'hi');
+  const featured = englishPosts.find((post) => post.featured) ?? englishPosts[0];
+  const remaining = englishPosts.filter((post) => post.slug !== featured?.slug);
 
   return (
     <>
@@ -40,31 +42,71 @@ export default async function BlogPage() {
             Clear advice on AI, websites and business software, written for the decisions owners
             actually have to make.
           </p>
+          <nav aria-label="Choose article language" className="mt-6 flex flex-wrap gap-3">
+            <a
+              href="#english-articles"
+              className="rounded-full border border-line px-4 py-2 text-small font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+            >
+              English articles
+            </a>
+            {hindiPosts.length > 0 ? (
+              <a
+                href="#hindi-articles"
+                lang="hi"
+                className="rounded-full border border-line px-4 py-2 text-small font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+              >
+                हिंदी लेख
+              </a>
+            ) : null}
+          </nav>
         </header>
 
-        {featured ? (
-          <section className="mt-12" aria-labelledby="featured-article">
-            <div className="mb-4 flex items-center gap-3">
-              <span className="h-px w-6 bg-margin-rule" aria-hidden="true" />
-              <h2 id="featured-article" className="text-small font-semibold text-ink-muted">
-                Featured article
-              </h2>
-            </div>
-            <PostCard post={featured} variant="featured" />
-          </section>
-        ) : null}
+        <section id="english-articles" className="mt-12" aria-labelledby="english-title">
+          <h2 id="english-title" className="sr-only">
+            English articles
+          </h2>
+          {featured ? (
+            <section aria-labelledby="featured-article">
+              <div className="mb-4 flex items-center gap-3">
+                <span className="h-px w-6 bg-margin-rule" aria-hidden="true" />
+                <h2 id="featured-article" className="text-small font-semibold text-ink-muted">
+                  Featured article
+                </h2>
+              </div>
+              <PostCard post={featured} variant="featured" />
+            </section>
+          ) : null}
 
-        {remaining.length > 0 ? (
-          <section className="mt-14" aria-labelledby="all-articles">
+          {remaining.length > 0 ? (
+            <section className="mt-14" aria-labelledby="all-articles">
+              <div className="mb-6 flex items-end justify-between gap-4">
+                <h2 id="all-articles" className="text-h2 text-ink">
+                  More to explore
+                </h2>
+                <p className="text-small text-ink-muted">{remaining.length} more articles</p>
+              </div>
+              <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {remaining.map((post) => (
+                  <li key={post.slug} lang={post.lang}>
+                    <PostCard post={post} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </section>
+
+        {hindiPosts.length > 0 ? (
+          <section id="hindi-articles" className="mt-16" aria-labelledby="hindi-title" lang="hi">
             <div className="mb-6 flex items-end justify-between gap-4">
-              <h2 id="all-articles" className="text-h2 text-ink">
-                More to explore
+              <h2 id="hindi-title" className="text-h2 text-ink">
+                हिंदी में पढ़ें
               </h2>
-              <p className="text-small text-ink-muted">{remaining.length} more articles</p>
+              <p className="text-small text-ink-muted">{hindiPosts.length} लेख</p>
             </div>
             <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {remaining.map((post) => (
-                <li key={post.slug} lang={post.lang}>
+              {hindiPosts.map((post) => (
+                <li key={post.slug}>
                   <PostCard post={post} />
                 </li>
               ))}

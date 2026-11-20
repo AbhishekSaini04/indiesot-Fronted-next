@@ -10,6 +10,7 @@ import { freelanceFaqs } from '@/content/freelance';
 import { emailHref, whatsappHref } from '@/lib/contact-links';
 import { buildFaqPageSchema, buildLocalBusinessSchema } from '@/lib/json-ld';
 import { buildMetadata } from '@/lib/metadata';
+import { productRepository } from '@/lib/repositories';
 import { SITE } from '@/lib/site';
 import { absoluteUrl } from '@/lib/url';
 
@@ -23,7 +24,17 @@ export const metadata: Metadata = buildMetadata({
 const linkClass =
   'text-body font-medium text-accent underline underline-offset-4 hover:text-accent-hover';
 
-export default function ContactPage() {
+interface ContactPageProps {
+  readonly searchParams: Promise<{ readonly product?: string | readonly string[] }>;
+}
+
+export default async function ContactPage({ searchParams }: ContactPageProps) {
+  const { product: productSlug } = await searchParams;
+  const selectedProduct =
+    typeof productSlug === 'string' ? await productRepository.getBySlug(productSlug) : null;
+  const inquiryProductName =
+    selectedProduct?.group === 'product' ? selectedProduct.name : undefined;
+
   const faqSchema = buildFaqPageSchema(freelanceFaqs, `${absoluteUrl(ROUTES.contact)}#questions`);
   const whatsapp = whatsappHref();
   const phone: string = SITE.phone;
@@ -71,7 +82,11 @@ export default function ContactPage() {
           ) : null}
         </dl>
         <div className="mt-12 max-w-2xl">
-          <ContactForm subjects={contact.subjects} budgets={contactBudgets} />
+          <ContactForm
+            subjects={contact.subjects}
+            budgets={contactBudgets}
+            productName={inquiryProductName}
+          />
         </div>
       </RegisterRow>
 

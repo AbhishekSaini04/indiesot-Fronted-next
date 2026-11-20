@@ -10,6 +10,7 @@ import type { ContactBudget, ContactSubject } from '@/types/forms';
  * submission type cannot carry.
  */
 export const contactSubjects = [
+  'Business software product',
   'Business website',
   'Web app or custom software',
   'Mobile app',

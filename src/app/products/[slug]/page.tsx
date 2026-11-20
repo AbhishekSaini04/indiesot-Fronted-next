@@ -7,6 +7,7 @@ import { ProjectLinks } from '@/components/register/project-links';
 import { ProjectVisual } from '@/components/register/project-visual';
 import { RegisterRow } from '@/components/register/register-row';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { JsonLd } from '@/components/ui/json-ld';
 import { ROUTES } from '@/constants/routes';
 import { buildSoftwareApplicationSchema } from '@/lib/json-ld';
@@ -67,7 +68,12 @@ export default async function ProductPage({ params }: PageProps) {
         </Badge>
         <h1 className="mt-4 max-w-4xl text-display-l text-ink">{product.name}</h1>
         <p className="mt-5 max-w-2xl text-body-lg text-ink-muted">{product.summary}</p>
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
+          {product.group === 'product' ? (
+            <Button href={`${ROUTES.contact}?product=${encodeURIComponent(product.slug)}`}>
+              Ask about {product.name}
+            </Button>
+          ) : null}
           <ProjectLinks product={product} />
         </div>
         <div className="mt-12 max-w-5xl">

@@ -40,6 +40,7 @@ export interface SubmissionResult {
 
 /** PART5 (Contact). */
 export type ContactSubject =
+  | 'Business software product'
   | 'Business website'
   | 'Web app or custom software'
   | 'Mobile app'

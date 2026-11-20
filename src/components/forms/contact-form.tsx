@@ -20,6 +20,8 @@ export interface ContactFormProps {
   /** PART5: "Select: Sales / Support / Careers / General." */
   readonly subjects: readonly ContactSubject[];
   readonly budgets: readonly ContactBudget[];
+  /** Verified business software product selected on a product page. */
+  readonly productName?: string;
 }
 
 /**
@@ -64,7 +66,7 @@ export interface ContactFormProps {
  * custom behavior required." Nothing here requires custom behaviour, so the platform
  * gets the keyboard handling, the type-ahead and the mobile picker for free.
  */
-export function ContactForm({ subjects, budgets }: ContactFormProps) {
+export function ContactForm({ subjects, budgets, productName }: ContactFormProps) {
   const fieldId = useId();
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<SubmissionResult | null>(null);
@@ -175,6 +177,7 @@ export function ContactForm({ subjects, budgets }: ContactFormProps) {
           name="subject"
           options={options}
           placeholder="Choose one"
+          defaultValue={productName ? 'Business software product' : undefined}
           state={errorFor(errors, 'subject') ? 'error' : 'default'}
         />
       </FormField>
@@ -194,7 +197,11 @@ export function ContactForm({ subjects, budgets }: ContactFormProps) {
       <FormField
         id={`${fieldId}-message`}
         label="About the project"
-        hint="What does your business do, and what should the software do for it?"
+        hint={
+          productName
+            ? `Your enquiry is about ${productName}. Add your questions or what you would like to know.`
+            : 'What does your business do, and what should the software do for it?'
+        }
         error={errorFor(errors, 'message')}
         required
       >
@@ -202,6 +209,11 @@ export function ContactForm({ subjects, budgets }: ContactFormProps) {
           id={`${fieldId}-message`}
           name="message"
           rows={6}
+          defaultValue={
+            productName
+              ? `I’m interested in ${productName}. Please share more information.`
+              : undefined
+          }
           state={errorFor(errors, 'message') ? 'error' : 'default'}
         />
       </FormField>
