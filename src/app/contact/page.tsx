@@ -38,57 +38,65 @@ export default function ContactPage() {
       {faqSchema ? <JsonLd schema={faqSchema} /> : null}
 
       <RegisterRow index={<p className="text-h4 text-ink">Contact</p>}>
-        <h1 className="max-w-3xl text-display-l text-ink">{contact.headline}</h1>
-        <p className="mt-5 max-w-2xl text-body-lg text-ink-muted">{contact.description}</p>
-        <dl className="mt-8 flex border-y border-line py-6 flex-col gap-4 sm:flex-row sm:flex-wrap sm:gap-x-12">
-          <div>
-            <dt className="text-small text-ink-muted">Email</dt>
-            <dd>
-              <a href={emailHref()} className={linkClass}>
-                {SITE.email}
-              </a>
-            </dd>
-          </div>
-          {whatsapp ? (
+        <div className="mx-auto w-full max-w-4xl">
+          <h1 className="mx-auto max-w-3xl text-center text-display-l text-ink">
+            {contact.headline}
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-center text-body-lg text-ink-muted">
+            {contact.description}
+          </p>
+          <dl className="mt-8 flex flex-col justify-center gap-4 border-y border-line py-6 text-center sm:flex-row sm:flex-wrap sm:gap-x-12">
             <div>
-              <dt className="text-small text-ink-muted">WhatsApp</dt>
+              <dt className="text-small text-ink-muted">Email</dt>
               <dd>
-                <a href={whatsapp} className={linkClass}>
-                  Start a chat
+                <a href={emailHref()} className={linkClass}>
+                  {SITE.email}
                 </a>
               </dd>
             </div>
-          ) : null}
-          <div>
-            <dt className="text-small text-ink-muted">Office</dt>
-            <dd className="text-body text-ink">{SITE.address}</dd>
-          </div>
-          {phone ? (
+            {whatsapp ? (
+              <div>
+                <dt className="text-small text-ink-muted">WhatsApp</dt>
+                <dd>
+                  <a href={whatsapp} className={linkClass}>
+                    Start a chat
+                  </a>
+                </dd>
+              </div>
+            ) : null}
             <div>
-              <dt className="text-small text-ink-muted">Phone</dt>
-              <dd>
-                <a href={`tel:${phone.replace(/\s+/g, '')}`} className={linkClass}>
-                  {phone}
-                </a>
-              </dd>
+              <dt className="text-small text-ink-muted">Office</dt>
+              <dd className="text-body text-ink">{SITE.address}</dd>
             </div>
-          ) : null}
-        </dl>
-        <div className="mt-12 max-w-2xl">
-          <Suspense fallback={<ContactForm subjects={contact.subjects} budgets={contactBudgets} />}>
-            <ProductContactForm
-              subjects={contact.subjects}
-              budgets={contactBudgets}
-              products={products}
-            />
-          </Suspense>
+            {phone ? (
+              <div>
+                <dt className="text-small text-ink-muted">Phone</dt>
+                <dd>
+                  <a href={`tel:${phone.replace(/\s+/g, '')}`} className={linkClass}>
+                    {phone}
+                  </a>
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+          <div className="mx-auto mt-12 w-full max-w-2xl">
+            <Suspense
+              fallback={<ContactForm subjects={contact.subjects} budgets={contactBudgets} />}
+            >
+              <ProductContactForm
+                subjects={contact.subjects}
+                budgets={contactBudgets}
+                products={products}
+              />
+            </Suspense>
+          </div>
         </div>
       </RegisterRow>
 
       <RegisterRow id="questions" label="Questions" meta="Before you hire us">
         <FaqAccordion
           items={freelanceFaqs}
-          className="max-w-none md:grid md:grid-cols-2 md:gap-x-12"
+          className="mx-auto max-w-4xl md:grid md:grid-cols-2 md:gap-x-12"
         />
       </RegisterRow>
     </>
