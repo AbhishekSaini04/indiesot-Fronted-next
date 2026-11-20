@@ -1,16 +1,18 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 
 import { ContactForm } from '@/components/forms/contact-form';
+import { ProductContactForm } from '@/components/forms/product-contact-form';
 import { FaqAccordion } from '@/components/marketing/faq-accordion';
 import { RegisterRow } from '@/components/register/register-row';
 import { JsonLd } from '@/components/ui/json-ld';
 import { ROUTES } from '@/constants/routes';
 import { contact, contactBudgets } from '@/content/contact';
 import { freelanceFaqs } from '@/content/freelance';
+import { ownProducts } from '@/content/products';
 import { emailHref, whatsappHref } from '@/lib/contact-links';
 import { buildFaqPageSchema, buildLocalBusinessSchema } from '@/lib/json-ld';
 import { buildMetadata } from '@/lib/metadata';
-import { productRepository } from '@/lib/repositories';
 import { SITE } from '@/lib/site';
 import { absoluteUrl } from '@/lib/url';
 
@@ -24,20 +26,11 @@ export const metadata: Metadata = buildMetadata({
 const linkClass =
   'text-body font-medium text-accent underline underline-offset-4 hover:text-accent-hover';
 
-interface ContactPageProps {
-  readonly searchParams: Promise<{ readonly product?: string | readonly string[] }>;
-}
-
-export default async function ContactPage({ searchParams }: ContactPageProps) {
-  const { product: productSlug } = await searchParams;
-  const selectedProduct =
-    typeof productSlug === 'string' ? await productRepository.getBySlug(productSlug) : null;
-  const inquiryProductName =
-    selectedProduct?.group === 'product' ? selectedProduct.name : undefined;
-
+export default function ContactPage() {
   const faqSchema = buildFaqPageSchema(freelanceFaqs, `${absoluteUrl(ROUTES.contact)}#questions`);
   const whatsapp = whatsappHref();
   const phone: string = SITE.phone;
+  const products = ownProducts.map(({ slug, name }) => ({ slug, name }));
 
   return (
     <>
@@ -82,11 +75,13 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           ) : null}
         </dl>
         <div className="mt-12 max-w-2xl">
-          <ContactForm
-            subjects={contact.subjects}
-            budgets={contactBudgets}
-            productName={inquiryProductName}
-          />
+          <Suspense fallback={<ContactForm subjects={contact.subjects} budgets={contactBudgets} />}>
+            <ProductContactForm
+              subjects={contact.subjects}
+              budgets={contactBudgets}
+              products={products}
+            />
+          </Suspense>
         </div>
       </RegisterRow>
 
