@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
+import { PostCard } from '@/components/blog/post-card';
 import { ContactBand } from '@/components/register/contact-band';
 import { RegisterRow } from '@/components/register/register-row';
 import { ROUTES } from '@/constants/routes';
@@ -14,10 +14,11 @@ export const metadata: Metadata = buildMetadata({
   path: ROUTES.blog,
 });
 
-const dateFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'UTC' });
-
 export default async function BlogPage() {
   const posts = await blogRepository.getAll();
+  const featured = posts.find((post) => post.featured) ?? posts[0];
+  const remaining = posts.filter((post) => post.slug !== featured?.slug);
+
   return (
     <>
       <RegisterRow
@@ -28,36 +29,48 @@ export default async function BlogPage() {
           </>
         }
       >
-        <h1 className="max-w-3xl text-display-l text-ink">
-          Practical guides on AI, websites and business software.
-        </h1>
-        <p className="mt-5 max-w-2xl text-body-lg text-ink-muted">
-          What to automate, what to build, what things cost, and the questions worth asking before
-          you invest.
-        </p>
-        <ul className="mt-12 flex flex-col">
-          {posts.map((post) => (
-            <li
-              key={post.slug}
-              lang={post.lang}
-              className="border-t border-line py-8 last:border-b"
-            >
-              <p className="text-small text-ink-muted">
-                {post.category}, {dateFormat.format(new Date(post.publishedAt))},{' '}
-                {post.readingMinutes} min read
-              </p>
-              <h2 className="mt-2 text-h2 text-ink">
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="decoration-margin-rule decoration-2 underline-offset-8 hover:underline"
-                >
-                  {post.title}
-                </Link>
+        <header className="max-w-3xl">
+          <p className="text-small font-semibold tracking-[0.14em] text-accent uppercase">
+            IndieSoft journal
+          </p>
+          <h1 className="mt-4 text-display-l text-ink">
+            Practical guides for running a better business.
+          </h1>
+          <p className="mt-5 max-w-2xl text-body-lg text-ink-muted">
+            Clear advice on AI, websites and business software, written for the decisions owners
+            actually have to make.
+          </p>
+        </header>
+
+        {featured ? (
+          <section className="mt-12" aria-labelledby="featured-article">
+            <div className="mb-4 flex items-center gap-3">
+              <span className="h-px w-6 bg-margin-rule" aria-hidden="true" />
+              <h2 id="featured-article" className="text-small font-semibold text-ink-muted">
+                Featured article
               </h2>
-              <p className="mt-2 max-w-2xl text-body-lg text-ink-muted">{post.description}</p>
-            </li>
-          ))}
-        </ul>
+            </div>
+            <PostCard post={featured} variant="featured" />
+          </section>
+        ) : null}
+
+        {remaining.length > 0 ? (
+          <section className="mt-14" aria-labelledby="all-articles">
+            <div className="mb-6 flex items-end justify-between gap-4">
+              <h2 id="all-articles" className="text-h2 text-ink">
+                More to explore
+              </h2>
+              <p className="text-small text-ink-muted">{remaining.length} more articles</p>
+            </div>
+            <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {remaining.map((post) => (
+                <li key={post.slug} lang={post.lang}>
+                  <PostCard post={post} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </RegisterRow>
       <ContactBand />
     </>

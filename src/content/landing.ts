@@ -71,10 +71,10 @@ export const landingPages: readonly LandingPage[] = [
     kind: 'service',
     name: 'Web development',
     rateId: 'website',
-    metaTitle: 'Website Development in Sonipat, Haryana | IndieSoft',
+    metaTitle: 'Web Development Company in Sonipat, Haryana | IndieSoft',
     metaDescription:
-      'Fast, mobile-first business websites. Built to show up on Google, with WhatsApp, maps and enquiry forms. Written quote before work starts.',
-    h1: 'Business websites that load fast and bring enquiries.',
+      'IndieSoft builds fast, mobile-friendly business websites in Sonipat and Haryana, with enquiry forms, WhatsApp, maps and a search-ready technical setup.',
+    h1: 'Web development for businesses that need more enquiries.',
     intro: [
       'Most of your customers will see your website on a phone, often on a slow connection, after searching on Google. We build for exactly that visit: a site that opens quickly, says clearly what you do, and makes it one tap to call or WhatsApp you.',
       'You get a written quote first, and you own the website, the domain and the code once it is paid for.',
@@ -97,6 +97,12 @@ export const landingPages: readonly LandingPage[] = [
         heading: 'Kinds of websites we build',
         body: [
           'A simple business website for a shop, clinic, coaching centre or service business. A catalogue site with product pages and enquiry buttons. An e-commerce store with online payments through Razorpay or a similar gateway. Or a custom web application when the website also has to do work, like bookings, logins or reports.',
+        ],
+      },
+      {
+        heading: 'A solid foundation for Google Search',
+        body: [
+          'We organize pages around your services, write clear page titles and descriptions, make the site usable on phones, and provide a sitemap and Google Search Console setup. These steps help search engines understand and discover your website; they do not guarantee a particular position in search results.',
         ],
       },
       {
@@ -135,7 +141,7 @@ export const landingPages: readonly LandingPage[] = [
     kind: 'service',
     name: 'Enterprise applications',
     rateId: 'software',
-    metaTitle: 'Custom Software & ERP Development | Sonipat, Haryana | IndieSoft',
+    metaTitle: 'Custom Software & ERP Development Company | Sonipat | IndieSoft',
     metaDescription:
       'Custom ERP, CRM, billing and inventory software built around how your business works. Direct contact with your developers, and you own the code.',
     h1: 'Custom software and ERP, built around how your business runs.',
@@ -200,9 +206,9 @@ export const landingPages: readonly LandingPage[] = [
     kind: 'service',
     name: 'Mobile applications',
     rateId: 'mobile',
-    metaTitle: 'Android & iOS App Development in Haryana | IndieSoft',
+    metaTitle: 'Mobile App Development Company in Haryana | IndieSoft',
     metaDescription:
-      'Android and iOS apps for businesses, including offline apps and Bluetooth printer support. Written quote first, weekly demos, you own the code.',
+      'IndieSoft develops Android and iOS apps for businesses in Haryana, including offline-first apps and Bluetooth printer support. Get a written quote first.',
     h1: 'Android and iOS apps that work where your business works.',
     intro: [
       'A field agent in a village, a counter with a thermal printer, a delivery boy with a cheap phone: the app has to work for them first. We build apps that stay fast on budget Android phones and keep working when the network does not.',

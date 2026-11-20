@@ -76,7 +76,10 @@ export default function ContactPage() {
       </RegisterRow>
 
       <RegisterRow id="questions" label="Questions" meta="Before you hire us">
-        <FaqAccordion items={freelanceFaqs} className="max-w-3xl" />
+        <FaqAccordion
+          items={freelanceFaqs}
+          className="max-w-none md:grid md:grid-cols-2 md:gap-x-12"
+        />
       </RegisterRow>
     </>
   );

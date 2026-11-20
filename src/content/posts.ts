@@ -593,6 +593,121 @@ You own the code and every account. Payment is 40% to start and 60% after delive
 अगर आप सोनीपत, पानीपत या हरियाणा में कहीं भी हैं, तो [फ़्री कॉल बुक करें](/contact) या WhatsApp पर मैसेज करें। हम आपकी ज़रूरत समझकर लिखित quote देंगे।
 `,
   },
+  {
+    slug: 'on-device-ai-business-apps',
+    title: 'On-device AI in business apps: when should a company use it?',
+    description:
+      'On-device AI can make selected app features work faster and with less network dependence. Learn where it fits, its limits, and what to ask before building.',
+    category: 'AI',
+    publishedAt: '2026-11-20',
+    relatedSlugs: [
+      'ai-agents-vs-automation-small-business',
+      'prepare-business-data-for-ai',
+      'questions-before-hiring-a-software-developer',
+    ],
+    body: `
+AI in a business app does not always have to send every request to a cloud service. A newer option is **on-device AI**: the phone runs a supported AI model locally for a specific task.
+
+That can be useful for field staff, delivery teams, shop counters and other work that happens on the move. But local AI is not automatically the right choice. The task, phone and data all matter.
+
+## What on-device AI can help with
+
+When the phone and model support it, local AI can assist with short, bounded tasks such as:
+
+- Turning a voice note into a structured draft
+- Summarising a short note for a staff handover
+- Classifying a photo or a simple text request
+- Helping a user find a feature or fill a form
+
+Because the request is processed on the phone, some features can respond without a network round trip. That can reduce waiting and may keep the prompt on the device. The exact privacy guarantees depend on the platform and implementation, so check the documentation for the model and APIs you choose. [Android’s Gemini Nano documentation](https://developer.android.com/ai/gemini-nano/) describes supported on-device use cases and the role of AICore.
+
+## Where it is a poor fit
+
+A small phone model is not a replacement for a full business system or a powerful cloud model. It may have limited context, capability and speed, and availability can differ across devices. It should not be trusted to calculate a final invoice, approve a refund or update a customer’s account without ordinary application rules and verification.
+
+On-device AI also does not mean an app works completely offline. The AI feature may run locally while login, syncing, payments, maps or shared records still need internet access. Design and explain each offline behaviour separately.
+
+## A practical split: device, cloud and business rules
+
+Use normal code for predictable calculations and permissions. Consider on-device AI for small tasks where low latency, intermittent connectivity or data minimisation matter. Use a cloud model when a task needs a larger context or more capable reasoning, and only send the information required for that task.
+
+For example, a field app could let a worker dictate a visit note offline, create a draft locally, and sync it when the connection returns. A manager could then review it before it becomes part of the official customer record. The AI helps enter information; the system remains responsible for access, validation and saving.
+
+## Questions to ask before adding it
+
+1. What exact step will become easier for the person using the app?
+2. Which phone models and operating-system versions must support it?
+3. What happens when the model is unavailable or returns a poor answer?
+4. Does the feature send any data to a server, and what is retained?
+5. Can the user review and correct the result before it changes a business record?
+6. How will you measure usefulness: fewer repeated entries, faster completion or fewer support calls?
+
+Prototype on the actual range of phones your team uses. Keep a non-AI path for unsupported devices, and test with messy real-world inputs before rollout.
+
+## Start with one useful task
+
+On-device AI makes sense when a small, well-defined task benefits from quick local processing and the limitations are acceptable. If the task needs current shared records, complex reasoning or guaranteed calculations, use a different approach or a carefully designed hybrid.
+
+If you are planning an [Android or iOS business app](/services/mobile-app-development), begin by mapping the workflow and devices first. Add AI only where it solves a specific user problem.
+`,
+  },
+  {
+    slug: 'chhote-business-ke-liye-ai-chatbot',
+    lang: 'hi',
+    ogTitle: 'How small businesses can choose an AI chatbot',
+    title: 'छोटे कारोबार के लिए AI चैटबॉट: चुनने से पहले ये बातें देखें',
+    description:
+      'AI chatbot ग्राहक सवालों के जवाब और enquiry संभाल सकता है, लेकिन हर काम के लिए सही नहीं। भाषा, जानकारी, इंसानी मदद और खर्च जाँचने की आसान गाइड।',
+    category: 'AI',
+    publishedAt: '2026-11-20',
+    relatedSlugs: [
+      'ai-agents-vs-automation-small-business',
+      'prepare-business-data-for-ai',
+      'website-vs-instagram-for-small-business',
+    ],
+    body: `
+AI chatbot अब सिर्फ बड़ी कंपनियों के लिए नहीं हैं। छोटी दुकान, क्लिनिक, कोचिंग सेंटर या सर्विस बिज़नेस भी इनका इस्तेमाल आम सवालों के जवाब देने और enquiry दर्ज करने के लिए कर सकते हैं। पर chatbot लगाने से पहले यह तय करें कि वह कौन-सा काम करेगा और गलती होने पर क्या होगा।
+
+## पहले सवालों की सूची बनाइए
+
+पिछले कुछ हफ्तों के WhatsApp और फोन पर आए सवाल देखें। जैसे:
+
+- दुकान का समय और पता क्या है?
+- कौन-सी सेवाएँ या प्रोडक्ट उपलब्ध हैं?
+- बुकिंग या enquiry कैसे करें?
+- ऑर्डर या सेवा की स्थिति कहाँ देखें?
+
+अगर सवाल बार-बार आते हैं और जवाब आपकी वेबसाइट, प्राइस-लिस्ट या नीति में साफ़ मौजूद हैं, तो chatbot उपयोगी हो सकता है। अगर हर ग्राहक की स्थिति अलग है, तो chatbot को जानकारी इकट्ठा करके इंसान तक पहुँचाना चाहिए।
+
+## हिंदी और स्थानीय भाषा में खुद जाँचें
+
+डेमो में सिर्फ अंग्रेज़ी के साफ़ सवाल न पूछें। हिंदी, Hinglish, टाइपिंग की गलतियाँ, आवाज़ से लिखे संदेश और छोटे अस्पष्ट सवाल आज़माएँ। देखें कि जवाब सही है या chatbot आत्मविश्वास से गलत बात कह रहा है।
+
+अपने काम के कम-से-कम 20 असली सवालों की सूची बनाकर हर विकल्प को उसी से जाँचें। पूछें कि जवाब किस जानकारी पर आधारित है और जानकारी बदलने पर उसे कौन अपडेट करेगा।
+
+## chatbot को सीमित जानकारी दें
+
+शुरुआत में उसे केवल स्वीकृत और सार्वजनिक जानकारी दें: काम के घंटे, पता, सेवाएँ और सामान्य प्रक्रिया। ग्राहक की निजी जानकारी, भुगतान रिकॉर्ड या कर्मचारी विवरण जोड़ने से पहले पहुँच और डेटा-सुरक्षा की शर्तें पढ़ें। Google की [छोटे व्यवसायों में AI के उपयोग की गाइड](https://cloud.google.com/blog/topics/startups/how-to-grow-your-small-business-using-google-gemini) भी AI को रोज़मर्रा के काम में सोच-समझकर जोड़ने के व्यावहारिक उदाहरण देती है।
+
+## इंसान तक पहुँचने का रास्ता ज़रूर रखें
+
+हर जवाब के बाद ग्राहक को विकल्प मिलना चाहिए: फोन करें, WhatsApp पर टीम से बात करें, या callback माँगें। शिकायत, refund, कीमत में बदलाव और किसी खास ग्राहक के ऑर्डर जैसे मामलों में chatbot को निर्णय लेने के बजाय कर्मचारी तक बात पहुँचानी चाहिए।
+
+यह भी तय करें कि कोई संदेश कब कर्मचारी को दिखेगा, कितनी देर में जवाब दिया जाएगा, और chatbot किन बातों पर साफ़ कहेगा कि उसे जानकारी नहीं है।
+
+## खर्च को पूरे साल के हिसाब से देखें
+
+केवल शुरुआती सेटअप की कीमत न पूछें। संदेशों या बातचीत की सीमा, हर महीने का शुल्क, अतिरिक्त उपयोग का खर्च, भाषा-सहायता, वेबसाइट या WhatsApp से जोड़ने का खर्च और जानकारी अपडेट करने का काम भी जोड़ें। ग्राहक को गलत जवाब मिलने से होने वाली परेशानी भी निर्णय में शामिल करें।
+
+पहले एक छोटा परीक्षण चलाएँ। उदाहरण के लिए, दो हफ्ते तक केवल समय, पता और बुकिंग से जुड़े सवाल chatbot से संभालें। देखें कि कितने सवाल सही हल हुए, कितने कर्मचारी तक पहुँचे और कहाँ गलतफहमी हुई।
+
+## सही शुरुआत क्या है?
+
+अगर आपके पास बार-बार पूछे जाने वाले सवालों के सही जवाब लिखे हुए हैं, तो सीमित chatbot का परीक्षण करें। अगर जानकारी अलग-अलग WhatsApp संदेशों और पुरानी फाइलों में बिखरी है, तो पहले उसे व्यवस्थित करें। AI की गुणवत्ता उतनी ही अच्छी होगी जितनी साफ़ जानकारी और प्रक्रिया उसे मिलेगी।
+
+अपने बिज़नेस के लिए chatbot या पूरा ग्राहक-पोर्टल चाहिए, तो पहले प्रक्रिया तय करें और फिर [सॉफ्टवेयर समाधान पर बात करें](/contact)।
+`,
+  },
 ];
 
 export const posts: readonly BlogPost[] = drafts.map((draft) => ({
