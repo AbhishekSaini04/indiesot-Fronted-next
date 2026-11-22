@@ -185,6 +185,8 @@ export interface Product extends ProductSummary {
   readonly roadmap?: readonly RoadmapPhaseGroup[];
   /** PART5/PART9: an FAQ on every product page. TODO(owner) — OQ-6. */
   readonly faqs?: readonly FAQ[];
+  /** Extra screenshots shown as a strip on the product page. */
+  readonly gallery?: readonly { readonly src: string; readonly alt: string }[];
 }
 
 /**

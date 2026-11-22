@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
 import { Breadcrumb } from '@/components/layout/breadcrumb';
@@ -94,6 +95,25 @@ export default async function ProductPage({ params }: PageProps) {
               <li key={line} className="flex gap-4 text-body-lg text-ink">
                 <span aria-hidden="true" className="mt-4 h-px w-4 shrink-0 bg-margin-rule" />
                 {line}
+              </li>
+            ))}
+          </ul>
+        </RegisterRow>
+      ) : null}
+
+      {product.gallery?.length ? (
+        <RegisterRow id="screens" label="Screens">
+          <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+            {product.gallery.map((shot) => (
+              <li key={shot.src} className="w-44 shrink-0 snap-start sm:w-52">
+                <Image
+                  src={shot.src}
+                  alt={shot.alt}
+                  width={720}
+                  height={1280}
+                  sizes="208px"
+                  className="h-auto w-full rounded-xl border border-line"
+                />
               </li>
             ))}
           </ul>

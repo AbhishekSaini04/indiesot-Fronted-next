@@ -10,6 +10,7 @@ import {
   School,
   Smartphone,
   Users,
+  Wallet,
 } from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes';
@@ -159,6 +160,64 @@ export const products: readonly Product[] = [
       caption:
         'Illustrative preview of the Print360 mobile app showing an offline invoice queue, sync counts, and recent invoices. All values are sample data.',
     },
+  },
+  {
+    slug: 'split360',
+    name: 'Split360',
+    seoTitle: 'Split360: Expense Tracker & Bill Splitting App for India',
+    group: 'product',
+    status: 'Available',
+    summary:
+      'Track your daily spending, split bills with friends and settle up over UPI. Free, with no ads.',
+    highlights: [
+      'Daily expense tracking',
+      'Group and one-on-one splits',
+      'Trip pool',
+      'UPI settle-up',
+      'Voice entry',
+      'WhatsApp reminders',
+    ],
+    problem:
+      'After a trip or a month with flatmates, nobody remembers who paid for what. The hisaab lives in a WhatsApp chat or a notebook, and settling it means an awkward evening with a calculator.',
+    built: [
+      'A website that installs like an app (PWA), with light and dark mode, plus an Android app built from the same code with Capacitor.',
+      'Splits equally, by exact amounts, by percentage or by shares, with more than one payer, and works out the fewest payments to settle a group.',
+      'A trip pool: everyone puts money with one person up front, and only the difference is settled at the end.',
+      'Add an expense by voice, for example “Expense 200 for lunch, paid by UPI”.',
+      'Node.js and Express API on PostgreSQL and Redis, with push notifications and a separate admin panel.',
+    ],
+    tech: ['React', 'Vite', 'PWA', 'Capacitor', 'Node.js', 'Express', 'PostgreSQL', 'Redis', 'FCM'],
+    period: 'November 2026',
+    liveUrl: 'https://split360.indiesoft.in',
+    screenshots: { mobile: '/work/split360-mobile.webp' },
+    gallery: [
+      {
+        src: '/work/split360/01-home.webp',
+        alt: 'Split360 home screen with total balance, what you are owed and this month’s spending',
+      },
+      {
+        src: '/work/split360/02-pool.webp',
+        alt: 'A Goa trip group with a shared pool showing money collected, spent and paid extra',
+      },
+      {
+        src: '/work/split360/03-balances.webp',
+        alt: 'Group balances showing who pays whom, with reminder and record buttons',
+      },
+      {
+        src: '/work/split360/04-spending.webp',
+        alt: 'Monthly spending total with a breakdown by category',
+      },
+      {
+        src: '/work/split360/05-group-list.webp',
+        alt: 'List of group expenses and pool contributions with who paid and who lent',
+      },
+      {
+        src: '/work/split360/06-spending-list.webp',
+        alt: 'Personal expenses grouped by day, each with payment method and category',
+      },
+    ],
+    cta: { label: 'Explore Split360', href: '/products/split360' },
+    icon: Wallet,
   },
   {
     slug: 'rhythm-dcrust',

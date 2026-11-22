@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -28,7 +29,8 @@ export function inline(text: string): ReactNode[] {
   return out;
 }
 
-/** Renders the light markdown in `BlogPost.body`. Blocks are separated by blank lines. */
+/** Renders the light markdown in `BlogPost.body`. Blocks are separated by blank lines.
+ * A block made only of `![alt](/path)` lines renders as a row of images. */
 export function PostBody({ body }: { readonly body: string }) {
   // A heading line followed directly by text (no blank line) starts its own block.
   const blocks = body
@@ -45,6 +47,25 @@ export function PostBody({ body }: { readonly body: string }) {
         if (text.startsWith('### ')) return <h3 key={i}>{inline(text.slice(4))}</h3>;
         if (text.startsWith('## ')) return <h2 key={i}>{inline(text.slice(3))}</h2>;
         const lines = text.split('\n');
+        // One or more `![alt](/src)` lines: a row of images (sized for phone screenshots).
+        const images = lines.map((line) => /^!\[(.+?)\]\((\/.+?)\)$/.exec(line.trim()));
+        if (images.every(Boolean)) {
+          return (
+            <figure key={i} className="my-8 flex flex-wrap justify-center gap-4">
+              {images.map((match) => (
+                <Image
+                  key={match![2]}
+                  src={match![2]!}
+                  alt={match![1]!}
+                  width={720}
+                  height={1280}
+                  sizes="240px"
+                  className="m-0 h-auto w-40 rounded-xl border border-line sm:w-52"
+                />
+              ))}
+            </figure>
+          );
+        }
         if (lines.every((line) => /^(- |\d+\. )/.test(line.trim()))) {
           const ordered = /^\d+\. /.test(lines[0]!.trim());
           const items = lines.map((line) => (

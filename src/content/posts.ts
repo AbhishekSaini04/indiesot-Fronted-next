@@ -19,6 +19,74 @@ type Draft = Omit<BlogPost, 'readingMinutes' | 'author' | 'featured'> & {
 
 const drafts: readonly Draft[] = [
   {
+    slug: 'split360-expense-tracker-bill-splitting-app',
+    title: 'Introducing Split360: track your spending and split bills with friends',
+    description:
+      'Split360 is our new free app for India: log daily expenses, split trip and flat bills with friends, pool money up front and settle up over UPI.',
+    category: 'Company',
+    publishedAt: '2026-11-22',
+    relatedSlugs: ['on-device-ai-business-apps', 'website-vs-instagram-for-small-business'],
+    body: `
+Every trip with friends ends the same way. Someone paid for the hotel, someone else for fuel, three people paid for dinner on different nights, and a week later nobody remembers who owes whom. The hisaab ends up in a WhatsApp chat or a notebook, and settling it takes an evening with a calculator.
+
+We built **Split360** to fix that. It is a free app that does two jobs: it tracks what you spend every day, and it keeps the accounts for your groups.
+
+![Split360 home screen showing total balance and this month’s spending](/work/split360/01-home.webp)
+![A trip group with a shared pool](/work/split360/02-pool.webp)
+
+## Track your daily spending
+
+Adding an expense takes a few seconds: the amount, what it was for, and how you paid, whether UPI, cash or card. Split360 picks a category for you, such as food, travel, fuel, bills, groceries or stay.
+
+The monthly view shows your **real spending**: your own expenses plus your share of group bills. That is the number most expense apps miss, because a ₹6,000 hotel split four ways is ₹1,500 of your money, not ₹6,000 and not zero.
+
+You can also add an expense by voice. Say “Expense 200 for lunch, paid by UPI” and it is saved.
+
+## Split bills any way you like
+
+Create a group for a trip, your flat, your office or a couple, or split one-on-one with a friend. Then split each bill the way it was actually shared:
+
+- **Equally** between everyone
+- By **exact amounts**
+- By **percentage**
+- By **shares**, for example when one person had two drinks and another had none
+
+If several people paid for one bill, you can record all of them. You can also add a friend by name before they install the app. When they join through your invite link, they claim their spot and see everything that was already added.
+
+## Collect money up front with a pool
+
+Many Indian trips work like this: before leaving, everyone gives money to one person, who pays for everything on the way. Split360 has a **pool** for exactly this.
+
+Each member adds what they gave, anyone can add more during the trip, and the app shows what was collected, what was spent and what is left. At the end, only the difference is settled, not every single bill.
+
+![Group balances showing who pays whom](/work/split360/03-balances.webp)
+![Monthly spending broken down by category](/work/split360/04-spending.webp)
+
+## Settle up with the fewest payments
+
+When a group has many bills, the number of payments can get messy. Split360 works out the **fewest payments** needed to settle everyone. Instead of everyone sending money back and forth, a few transfers clear the whole group.
+
+You can pay through your own UPI app straight from Split360, or record a cash payment. Need to nudge a friend? Send a WhatsApp reminder with one tap.
+
+## Private and free
+
+- No ads and no daily limits
+- Your personal expenses are visible only to you; group members see only the group’s shared bills
+- Split360 only records who owes whom. It never holds or moves your money; UPI payments happen in your own UPI app
+- You can delete your account at any time from Settings
+
+## How we built it
+
+Split360 is a website that installs on your phone like an app (a PWA), with light and dark mode. The Android app is built from the same code using Capacitor, so the website and the app stay in step. Behind it is a Node.js and Express API with PostgreSQL and Redis, push notifications, and a separate admin panel for our team.
+
+## Try it
+
+Split360 is live at [split360.indiesoft.in](https://split360.indiesoft.in). Sign in with your Google account, add your first expense, or create a group for your next trip. The Android app is on its way to Google Play.
+
+Want an app like this for your own business, with your branding and your workflow? [Talk to us](/contact). You can also see Split360 alongside our other work on the [Split360 product page](/products/split360).
+`,
+  },
+  {
     slug: 'gta-6-budget-sales-price-in-india',
     title:
       'GTA 6 by the numbers: what it cost to make, what it earned and what it costs to play in India',

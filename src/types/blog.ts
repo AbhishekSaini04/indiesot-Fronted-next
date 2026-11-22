@@ -34,7 +34,8 @@ export interface BlogPost {
    * articles is a speculative abstraction.
    */
   readonly relatedSlugs: readonly string[];
-  /** Light markdown: blank-line paragraphs, '## ' / '### ' headings, '- ' lists, **bold**, [text](/link). */
+  /** Light markdown: blank-line paragraphs, '## ' / '### ' headings, '- ' lists, **bold**,
+   * [text](/link), and blocks of ![alt](/image) lines. */
   readonly body: string;
   /** Set for posts not written in English, e.g. 'hi'. */
   readonly lang?: string;
