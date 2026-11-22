@@ -19,6 +19,139 @@ type Draft = Omit<BlogPost, 'readingMinutes' | 'author' | 'featured'> & {
 
 const drafts: readonly Draft[] = [
   {
+    slug: 'gta-6-budget-sales-price-in-india',
+    title:
+      'GTA 6 by the numbers: what it cost to make, what it earned and what it costs to play in India',
+    description:
+      'GTA 6 launched on 19 November 2026. Here is what is confirmed and what is only estimated about its budget, its record launch, and the real cost of playing it in India.',
+    category: 'Guides',
+    publishedAt: '2026-11-22',
+    relatedSlugs: ['gta-6-technology-rage-engine-ray-tracing-ai', 'on-device-ai-business-apps'],
+    body: `
+Grand Theft Auto VI finally launched on Thursday, 19 November 2026, on PlayStation 5 and Xbox Series X|S. It arrived after two public delays: Rockstar first aimed for autumn 2025, then moved to 26 May 2026, and in November 2025 settled on the November date.
+
+The numbers around it are huge, and many of them are guesses. This article separates what Rockstar and Take-Two have confirmed from what analysts have only estimated.
+
+## How much did GTA 6 cost to make?
+
+**Nobody outside Rockstar knows the exact figure.** Neither Rockstar nor its parent company, Take-Two Interactive, has published a budget. Take-Two's CEO has only said that the game was expensive.
+
+What exists are estimates, and they vary a lot:
+
+- Several analysts put development at roughly **$1 billion to $1.5 billion**, which would make it the most expensive game ever made.
+- Estimates built from the public accounts of Rockstar's UK studios go further. By adding up staff costs since 2019, some put the total, including marketing, at **$2 billion to $3 billion**.
+- Sceptics point out that early years of development were far cheaper than the final ones, so the highest figures may be inflated.
+
+For comparison, the commonly cited estimates for other big games are much smaller: GTA V at around **$265 million** in total production cost, Red Dead Redemption 2 at roughly **$370–540 million**, and Cyberpunk 2077 at around **$436 million**.
+
+Why so expensive? Development began after Red Dead Redemption 2 shipped in 2018, so this is roughly seven years of work by thousands of people across several studios. Rockstar's worlds are also built by hand, street by street, which takes far more people and time than generating content automatically.
+
+## What did it earn at launch?
+
+This part is confirmed. On 20 November, Take-Two said GTA VI generated **$3.79 billion in day-one retail sales**, counting pre-orders, by its own estimate through the end of launch day. Rockstar called it the biggest entertainment launch in history, across games, films and music.
+
+Take-Two also said the game had sold **32.5 million units before release**. Market intelligence firm Sensor Tower separately estimated about $2.36 billion in pre-release revenue.
+
+So even if the highest budget estimates are right, the game earned back more than its reported cost on its first day. GTA V shows how long the money keeps coming: Take-Two said in early 2024 that it had sold more than 195 million copies since 2013, helped by GTA Online.
+
+## What does it cost to play in India?
+
+On the PlayStation Store in India, the game is priced at:
+
+- **Standard Edition: ₹5,999**
+- **Ultimate Edition: ₹7,499** (adds a classic car collection, Vice City outfits and personalised weapons)
+
+In the US the same editions cost $79.99 and $99.99, so Indian regional pricing is noticeably lower. It is still a lot more than GTA V's ₹2,499 PC launch price in 2015.
+
+For many Indian players the console is the real cost. There is **no PC version at launch**, and no PS4 or Xbox One version. In late October, Amazon India listed the PS5 Slim Digital Edition at ₹64,990, so a new player buying the digital console and the Standard Edition spends roughly **₹71,000** before buying a controller or a subscription.
+
+Plan your storage and data too. Launch reports put the download above **200 GB**, which is a big share of a PS5's built-in storage and of a monthly broadband limit.
+
+## What the numbers mean
+
+GTA 6 is an extreme example of a simple idea: spend years getting the product right, and the launch can pay for all of it. Most businesses cannot spend seven years on one release, but the principle scales down. Know what your customers actually want, build it properly, and tell them clearly what it costs.
+
+That last part is where many businesses fall short. If your pricing or availability is hard to find online, customers will assume the worst. A clear website with real prices, like a clear game launch page, saves everyone a lot of questions. If you want one built, [talk to us](/contact).
+
+Sources: [CNN on the launch figures](https://www.cnn.com/2026/11/20/media/gta-vi-launch-sales-numbers), [Tom's Hardware on the November delay](https://www.tomshardware.com/video-games/gta-6-delayed-again-this-time-to-november-2026-rockstar-says-extra-time-needed-to-deliver-quality-that-players-have-come-to-expect-and-deserve), and [YourStory's guide for Indian players](https://yourstory.com/2026/11/gta-6-is-here-everything-indian-players-need-to-know).
+`,
+  },
+  {
+    slug: 'gta-6-technology-rage-engine-ray-tracing-ai',
+    title: 'The technology behind GTA 6: RAGE engine, ray tracing, console GPUs and AI',
+    description:
+      'What actually runs GTA 6: Rockstar’s RAGE engine, ray-traced lighting, why it targets 30 fps, what the PS5 Pro adds, when PC might arrive, and where AI does and does not fit.',
+    category: 'Engineering',
+    publishedAt: '2026-11-22',
+    relatedSlugs: ['gta-6-budget-sales-price-in-india', 'on-device-ai-business-apps'],
+    body: `
+GTA 6 is the first Grand Theft Auto built only for the current console generation. Here is what is known about the technology behind it, explained without the hype.
+
+## The engine: RAGE
+
+Rockstar does not use Unreal or Unity. Its games run on its own in-house engine, the **Rockstar Advanced Game Engine (RAGE)**, which has powered its open worlds since the late 2000s, including GTA IV, GTA V and Red Dead Redemption 2.
+
+GTA 6 runs on the newest version of RAGE. You will often see it called “RAGE 9” online, but Rockstar has not used that name, so treat it as a fan label.
+
+Owning the engine is a big advantage for a studio this size. Rockstar can build exactly the systems its game needs, such as crowds, traffic, weather and water, without waiting for a third-party engine to support them.
+
+## The lighting: ray tracing
+
+The biggest visual change is lighting. Analysis of Rockstar's footage, including Digital Foundry's, shows heavy use of **ray-traced global illumination (RTGI)**. Instead of faking how light bounces, the engine traces rays of light to calculate how the sun, neon signs and headlights light up the world, and how one surface colours another.
+
+This is not an optional extra. Digital Foundry argued that RTGI is built into how the game looks, so it cannot simply be switched off. Rockstar's footage also shows ray-traced reflections on glass, water and wet roads.
+
+## The hardware: what the consoles bring
+
+GTA 6 launched on three consoles, all using AMD hardware:
+
+- **PS5**: an AMD RDNA 2 GPU rated at about 10.3 teraflops, with an 8-core Zen 2 CPU
+- **Xbox Series X**: an RDNA 2 GPU at about 12 teraflops, with a similar 8-core CPU
+- **Xbox Series S**: a smaller GPU at about 4 teraflops, aimed at lower resolutions
+
+Rockstar says the game targets **30 frames per second** on all of them. Many players hoped for 60 fps. The reason it does not get there is mostly the **CPU, not the graphics card**.
+
+A city full of people, cars, police and animals that all react to you is a simulation problem. Every pedestrian needs decisions, animation and physics on every frame. That work runs on the processor, and the console CPUs are not fast enough to double the frame rate for a world this dense.
+
+## What the PS5 Pro adds
+
+The PS5 Pro has a much stronger GPU but a CPU only about **7% faster** than the base PS5. So Rockstar spent the extra power on image quality, not frame rate.
+
+On PS5 Pro, GTA 6 adds:
+
+- **PSSR (PlayStation Spectral Super Resolution)**, Sony's machine-learning upscaler, which renders a lower-resolution image and uses AI to reconstruct a sharper one
+- **Ray-traced shadows**, which Rockstar has not confirmed for the other consoles
+
+The frame-rate target stays at 30 fps.
+
+## What about PC and graphics cards?
+
+There is **no PC version at launch**, and Rockstar has not announced a date. That follows its pattern. GTA V reached PC about a year and a half after console, and Red Dead Redemption 2 about a year after.
+
+GamesBeat has reported, citing unnamed industry sources, that Rockstar is targeting the first quarter of 2027 for PC. That is not confirmed.
+
+Rockstar has not published PC system requirements either, so any list of “recommended graphics cards” you see online is a guess. A reasonable expectation is that you will need a modern GPU with hardware ray tracing and an upscaler such as DLSS or FSR, plus a strong CPU, for the same reason the consoles stop at 30 fps.
+
+## Where does AI fit in?
+
+This is one of the most asked questions, and the answer is clear. Take-Two's CEO Strauss Zelnick has said that “generative AI has zero part” in what Rockstar is building for GTA 6. He described Rockstar's worlds as handcrafted, building by building, and said they are not procedurally generated.
+
+That does not mean no AI at all:
+
+- **Game AI**, meaning the rules that drive pedestrians, drivers and police, is classic hand-written behaviour, not a chatbot.
+- **Machine learning in hardware**: the PS5 Pro's PSSR upscaler is an AI model, running on the console to sharpen the image.
+- **AI in the company**: Take-Two says it is running many AI pilots for testing and productivity, but not for creative work on GTA 6.
+
+## The lesson for software teams
+
+GTA 6's technology choices are a good reminder that the fastest option is not always the right one. Rockstar picked a stable 30 fps and a dense, believable world over a higher frame rate, because the world is the product.
+
+Business software works the same way. Decide what actually matters to your users, put your budget there, and be honest about the trade-offs. If you are planning an app and want help making those calls, [talk to us](/contact).
+
+Sources: [TweakTown on the 30 fps target and PS5 Pro features](https://www.tweaktown.com/news/114598/rockstar-confirms-gta-6-targets-30-fps-on-ps5-pro-with-pssr-and-ray-traced-shadows/index.html), [Digital Trends on the reported PC window](https://digitaltrends.com/gaming/gta-6-could-be-coming-to-pc-in-early-2027/), and [GamesRadar on Take-Two and generative AI](https://www.gamesradar.com/games/grand-theft-auto/their-worlds-are-handcrafted-gta-6-owner-says-generative-ai-has-zero-part-in-what-rockstar-games-is-building-despite-take-two-boss-being-enthusiastic-about-ai-in-game-development).
+`,
+  },
+  {
     slug: 'ai-agents-vs-automation-small-business',
     title: 'AI agents vs automation: what should a small business use first?',
     description:

@@ -159,16 +159,16 @@ export const footerColumns: readonly FooterColumn[] = [
  * `SITE` (F3), so `app/layout.tsx` passes it to `Footer` — which is how it already
  * arrived, so no component changed. One string, one home.
  *
- * `social` is empty: no document contains a single handle (OQ-9). The footer renders
- * no social row rather than an invented one.
+ * `social` holds IndieSoft's official profiles. X stays hidden until it has a real URL.
  */
 export const footer: Footer = {
   columns: footerColumns,
-  // Replace each placeholder with its official profile URL when available.
+  // IndieSoft's official profiles (22 Nov 2026).
   social: [
-    { label: 'Instagram', href: '#' },
-    { label: 'YouTube', href: '#' },
-    { label: 'X', href: '#' },
-    { label: 'Threads', href: '#' },
+    { label: 'Instagram', href: 'https://www.instagram.com/indiesoft.in/' },
+    { label: 'YouTube', href: 'https://www.youtube.com/@IndieSoft' },
+    // X is hidden for now. Uncomment with the real profile URL to show it again.
+    // { label: 'X', href: '#' },
+    { label: 'Threads', href: 'https://www.threads.com/@indiesoft.in' },
   ],
 };
