@@ -30,7 +30,8 @@ export function inline(text: string): ReactNode[] {
 }
 
 /** Renders the light markdown in `BlogPost.body`. Blocks are separated by blank lines.
- * A block made only of `![alt](/path)` lines renders as a row of images. */
+ * A block made only of `![alt](/path)` lines renders images: one alone full width,
+ * several as a row of phone screenshots. */
 export function PostBody({ body }: { readonly body: string }) {
   // A heading line followed directly by text (no blank line) starts its own block.
   const blocks = body
@@ -47,8 +48,24 @@ export function PostBody({ body }: { readonly body: string }) {
         if (text.startsWith('### ')) return <h3 key={i}>{inline(text.slice(4))}</h3>;
         if (text.startsWith('## ')) return <h2 key={i}>{inline(text.slice(3))}</h2>;
         const lines = text.split('\n');
-        // One or more `![alt](/src)` lines: a row of images (sized for phone screenshots).
+        // `![alt](/src)` lines: one alone is a full-width picture; several are a row of
+        // phone screenshots.
         const images = lines.map((line) => /^!\[(.+?)\]\((\/.+?)\)$/.exec(line.trim()));
+        if (images.length === 1 && images[0]) {
+          const [, alt, src] = images[0];
+          return (
+            <figure key={i} className="my-8">
+              <Image
+                src={src!}
+                alt={alt!}
+                width={1400}
+                height={788}
+                sizes="(min-width: 768px) 720px, 100vw"
+                className="m-0 h-auto w-full rounded-xl border border-line"
+              />
+            </figure>
+          );
+        }
         if (images.every(Boolean)) {
           return (
             <figure key={i} className="my-8 flex flex-wrap justify-center gap-4">

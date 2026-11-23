@@ -19,6 +19,140 @@ type Draft = Omit<BlogPost, 'readingMinutes' | 'author' | 'featured'> & {
 
 const drafts: readonly Draft[] = [
   {
+    slug: 'dairy360-dairy-erp-milk-collection-software',
+    title: 'Dairy360: milk collection, payments and accounts for your dairy in one system',
+    description:
+      'Dairy360 is our dairy ERP for collection centres, societies and plants: FAT and SNF based milk collection, member payments, accounting and a member app for farmers.',
+    category: 'ERP',
+    publishedAt: '2026-11-23',
+    featured: true,
+    relatedSlugs: ['milk-collection-software-guide', 'custom-erp-vs-tally-vs-ready-made'],
+    body: `
+Most dairies in India still run on registers. Every morning and evening, someone writes down each farmer's milk, works out the FAT and SNF, looks up the rate, and adds it all up by hand. At the end of the payment cycle, the same numbers are added again for payouts. One wrong digit means a farmer gets paid the wrong amount, and nobody finds out until there is an argument.
+
+We built **Dairy360** to take that work off paper. It is a dairy ERP for everyone from a small collection centre to a chilling or processing plant: milk collection, payments, accounts and reports, all in one system.
+
+![Dairy360 admin dashboard with today's collection, members and payments](/blog/dairy360/dashboard.webp)
+
+## Milk collection with FAT and SNF built in
+
+Each entry takes a few seconds: the member, the shift, the quantity, and the FAT and SNF readings. Dairy360 calculates the rate from your own rate list and works out the amount on the spot, so nobody has to look up a chart or use a calculator.
+
+You can print a receipt for the farmer on a thermal printer, and every entry is saved with the date and shift. If you already have records in Excel or PDF, they can be imported instead of typed again.
+
+![Milk collection screen with shift, quantity, FAT, SNF and amount for each entry](/blog/dairy360/milk-collection.webp)
+
+## Payments and accounts that match
+
+Because every collection is already recorded, payouts are worked out from the same data. Dairy360 tracks what each member is owed, what has been paid and what is pending, whether you pay in cash, by bank transfer, by cheque or over UPI.
+
+Behind it is proper accounting: ledgers for every member and supplier, bank accounts, and reports you can hand to your accountant. The numbers in the collection register, the payment list and the accounts all come from one place, so they cannot drift apart.
+
+![Payments screen showing amounts paid, pending dues and recent payments](/blog/dairy360/payments.webp)
+
+## Everything else a dairy runs on
+
+- **Milk sales** to buyers, alongside what you collect
+- **Members and suppliers**, with their full history
+- **Inventory** for feed, products and supplies
+- **Routes and vehicles** for collection runs
+- **Reports and analytics**: daily and monthly collection, FAT and SNF trends, payouts
+- **Staff roles and audit logs**, so each person sees only what they need, and every change is recorded
+- **Cloud backup**, so a broken computer does not mean lost records
+
+## A member app for your farmers
+
+Farmers no longer have to wait for a paper slip or call the dairy office to know where they stand. With the **Dairy360 Member** app, each member sees their own milk collections, FAT and SNF, payments, wallet balance and ledger on their phone. They get a notification the moment milk is recorded or a payment is credited, and they can download monthly statements.
+
+![Member app dashboard with wallet balance and this month's milk](/blog/dairy360/member-dashboard.webp)
+![Member app milk history with quantity, FAT, SNF and amount](/blog/dairy360/member-milk-history.webp)
+![Member app notifications for milk collected and payments](/blog/dairy360/member-notifications.webp)
+
+When farmers can check their own records, there are fewer disputes, and the people who run the dairy spend less time answering the same questions.
+
+## Runs on the devices you already have
+
+The dairy team can use Dairy360 in any web browser, as a desktop application on Windows, or as an Android app at the collection centre. Members use their own Android phones.
+
+## Plans and free trial
+
+Dairy360 has three annual plans, **Silver, Gold and Platinum**, so a small collection centre does not pay for what only a large plant needs. Every plan starts with a **14-day free trial** using your own data, and our team helps you set it up.
+
+## Try Dairy360
+
+See the features and plans at [dairy360.online](https://dairy360.online), or open the app at [app.dairy360.online](https://app.dairy360.online). To start your free trial or see a demo with your own rate list, [talk to the Dairy360 team](https://dairy360.online/book-demo).
+
+Comparing options before you decide? Read our guide on [what a dairy society should check before buying milk collection software](/blog/milk-collection-software-guide), or see Dairy360 on our [product page](/products/dairy360).
+`,
+  },
+  {
+    slug: 'how-to-split-trip-expenses-with-friends',
+    title: 'How to split trip expenses with friends without the end-of-trip fight',
+    description:
+      'A simple method for sharing trip costs with friends: collect a pool, record every bill, split it the way it was shared, and settle with the fewest payments. With Split360.',
+    category: 'Guides',
+    publishedAt: '2026-11-23',
+    relatedSlugs: [
+      'split360-expense-tracker-bill-splitting-app',
+      'split360-kharcha-aur-hisaab-app',
+    ],
+    body: `
+The trip was great. Then someone says “bhai, hisaab kar lete hain” and the group chat goes quiet.
+
+Splitting money with friends goes wrong for three reasons: bills are not written down when they happen, people split things differently in their heads, and at the end there are far too many small payments to make. Here is a simple method that fixes all three. We will use [Split360](https://split360.indiesoft.in), the free app we built for exactly this, but the ideas work on paper too.
+
+## Step 1: Agree on one rule before you leave
+
+Decide in the group chat how you will split. The most common rule is: shared things (stay, fuel, cabs) are split equally, and personal things (your own shopping, your own drinks) are paid by you. Writing this down once prevents most arguments later.
+
+## Step 2: Collect a pool up front
+
+For most Indian trips, the easiest way is a **pool**: everyone gives some money to one person before the trip, and that person pays for the shared costs.
+
+In Split360, create a group for the trip and turn on the pool. Each person's contribution is recorded, so nobody has to remember who gave ₹3,000 and who gave ₹2,500. If the pool runs low during the trip, anyone can add more.
+
+![A trip group with a pool showing money collected, spent and paid extra](/work/split360/02-pool.webp)
+![Group expenses and pool contributions with who paid and who lent](/work/split360/05-group-list.webp)
+
+## Step 3: Record every bill when it happens
+
+The single most important habit: **add the bill the moment it is paid**, not at the end of the trip. It takes ten seconds in the app: the amount, what it was for, and who paid. In Split360 you can even say it out loud: “Expense 1,200 for dinner, paid by UPI”.
+
+If someone pays outside the pool, record that too. Split360 keeps track of who paid from the pool and who paid from their own pocket.
+
+## Step 4: Split each bill the way it was actually shared
+
+Not every bill is shared by everyone. Split it the way it really happened:
+
+- **Equally**, for the hotel or fuel
+- **By exact amounts**, when you know what each person ordered
+- **By shares**, when one person had two drinks and another had none
+- **Only between the people who used it**, for the scooty three of you rented
+
+## Step 5: Settle with the fewest payments
+
+At the end, do not settle bill by bill. Split360 adds everything up, subtracts what each person already put in the pool, and works out the **fewest payments** that settle the whole group. Instead of everyone sending money to everyone, a few transfers clear it.
+
+![Balances showing who pays whom, with reminder and record buttons](/work/split360/03-balances.webp)
+
+Each person can pay straight from their own UPI app, or you can record a cash payment. If someone forgets, send a WhatsApp reminder with one tap.
+
+## A quick checklist
+
+1. Agree on the splitting rule before leaving.
+2. Collect a pool with one person.
+3. Add every bill as soon as it is paid.
+4. Split each bill the way it was really shared.
+5. Settle once, at the end, with the fewest payments.
+
+## Try it on your next trip
+
+Split360 is free, with no ads and no daily limits. Learn more at [split360.indiesoft.in](https://split360.indiesoft.in), or open the app at [split360app.indiesoft.in](https://split360app.indiesoft.in) and create a group for your next trip. It works just as well for flatmates, office lunches and couples.
+
+New to Split360? Read [what Split360 does](/blog/split360-expense-tracker-bill-splitting-app), or see it on our [product page](/products/split360).
+`,
+  },
+  {
     slug: 'split360-kharcha-aur-hisaab-app',
     lang: 'hi',
     ogTitle: 'Split360: a free app to track spending and split bills, no ads, no daily limit',
