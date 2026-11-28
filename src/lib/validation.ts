@@ -26,6 +26,17 @@ import type { ContactSubmission, FieldError } from '@/types/forms';
  */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Field length caps, shared by the inputs' maxLength and this validator. */
+export const CONTACT_LIMITS = {
+  name: 100,
+  email: 254,
+  phone: 20,
+  company: 120,
+  message: 4000,
+} as const;
+
+const tooLong = (value: string | undefined, max: number): boolean => (value?.length ?? 0) > max;
+
 /** Trim-aware presence check — "   " is not a name. */
 const isBlank = (value: string): boolean => value.trim().length === 0;
 
@@ -66,6 +77,15 @@ export function validateContact(submission: ContactSubmission): readonly FieldEr
 
   if (isBlank(submission.message)) {
     errors.push({ field: 'message', message: 'Tell us a little about the project.' });
+  }
+
+  for (const field of ['name', 'email', 'phone', 'company', 'message'] as const) {
+    if (tooLong(submission[field], CONTACT_LIMITS[field])) {
+      errors.push({
+        field,
+        message: `Please keep this under ${CONTACT_LIMITS[field]} characters.`,
+      });
+    }
   }
 
   return errors;

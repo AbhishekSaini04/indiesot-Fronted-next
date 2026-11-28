@@ -10,6 +10,7 @@ import { Section } from '@/components/ui/section';
 import { certificateVerifyPath, ROUTES } from '@/constants/routes';
 import {
   certificateFormatErrorState,
+  certificateRateLimitState,
   certificateNotFoundState,
   verifyHero,
 } from '@/content/certificates';
@@ -84,7 +85,8 @@ function single(value: string | string[] | undefined): string {
 export default async function VerifyCertificatePage({ searchParams }: PageProps) {
   const params = await searchParams;
 
-  const rawQuery = single(params.q);
+  const rawQuery = single(params.q).slice(0, 64);
+  const rateLimited = single(params.e) === 'rate';
   const normalized = normalizeCertificateNumber(rawQuery);
 
   /**
@@ -131,11 +133,13 @@ export default async function VerifyCertificatePage({ searchParams }: PageProps)
 
   const notFound = isWellFormed;
 
-  const state = formatError
-    ? certificateFormatErrorState
-    : notFound
-      ? certificateNotFoundState
-      : null;
+  const state = rateLimited
+    ? certificateRateLimitState
+    : formatError
+      ? certificateFormatErrorState
+      : notFound
+        ? certificateNotFoundState
+        : null;
 
   const trail: readonly BreadcrumbItem[] = [
     { label: 'Home', href: ROUTES.home },

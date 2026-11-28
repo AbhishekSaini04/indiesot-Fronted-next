@@ -2,6 +2,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+/**
+ * Only these link targets render as links. Anything else (`javascript:`, `data:`,
+ * `//evil.example`) renders as plain text, so a slip in a post body can never run code.
+ */
+const SAFE_EXTERNAL = /^(https?:\/\/|mailto:|tel:)/i;
+const SAFE_INTERNAL = /^\/(?!\/)|^#/;
+
 /** Inline: **bold** and [text](href). Nothing else, so post bodies stay plain text. */
 export function inline(text: string): ReactNode[] {
   const out: ReactNode[] = [];
@@ -10,19 +17,21 @@ export function inline(text: string): ReactNode[] {
   for (const match of text.matchAll(pattern)) {
     const index = match.index ?? 0;
     if (index > last) out.push(text.slice(last, index));
+    const href = match[3] ?? '';
     if (match[1]) out.push(<strong key={index}>{match[1]}</strong>);
-    else if (match[3]?.startsWith('/'))
+    else if (SAFE_INTERNAL.test(href))
       out.push(
-        <Link key={index} href={match[3]}>
+        <Link key={index} href={href}>
           {match[2]}
         </Link>,
       );
-    else
+    else if (SAFE_EXTERNAL.test(href))
       out.push(
-        <a key={index} href={match[3]} rel="noopener">
+        <a key={index} href={href} rel="noopener noreferrer">
           {match[2]}
         </a>,
       );
+    else out.push(match[2]);
     last = index + match[0].length;
   }
   if (last < text.length) out.push(text.slice(last));
@@ -50,7 +59,7 @@ export function PostBody({ body }: { readonly body: string }) {
         const lines = text.split('\n');
         // `![alt](/src)` lines: one alone is a full-width picture; several are a row of
         // phone screenshots.
-        const images = lines.map((line) => /^!\[(.+?)\]\((\/.+?)\)$/.exec(line.trim()));
+        const images = lines.map((line) => /^!\[(.+?)\]\((\/(?!\/).+?)\)$/.exec(line.trim()));
         if (images.length === 1 && images[0]) {
           const [, alt, src] = images[0];
           return (

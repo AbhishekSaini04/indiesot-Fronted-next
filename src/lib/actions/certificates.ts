@@ -4,6 +4,13 @@ import { redirect } from 'next/navigation';
 
 import { certificateVerifyPath, ROUTES } from '@/constants/routes';
 import { normalizeCertificateNumber, verifyCertificate } from '@/lib/certificate';
+import { allow, clientIp } from '@/lib/rate-limit';
+
+/** A real number is 16 characters; anything far longer is not worth normalising. */
+const MAX_INPUT_LENGTH = 64;
+/** Lookups per IP per window. A person checks a few; a scraper checks thousands. */
+const LOOKUPS_PER_WINDOW = 20;
+const WINDOW_MS = 10 * 60 * 1000;
 
 /**
  * THE LOOKUP. A native `<form action={…}>` posts here; this function decides where the
@@ -51,7 +58,11 @@ export async function lookupCertificate(formData: FormData): Promise<void> {
    * `String(file)` would stringify to `[object File]` and then fail the pattern —
    * working by accident. `typeof` makes the rejection deliberate.
    */
-  const submitted = typeof raw === 'string' ? raw : '';
+  const submitted = typeof raw === 'string' ? raw.slice(0, MAX_INPUT_LENGTH) : '';
+
+  if (!allow(`cert:${await clientIp()}`, LOOKUPS_PER_WINDOW, WINDOW_MS)) {
+    redirect(`${ROUTES.certificatesVerify}?e=rate`);
+  }
 
   const result = await verifyCertificate(submitted);
 

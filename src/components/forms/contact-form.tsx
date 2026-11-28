@@ -8,7 +8,7 @@ import { Select } from '@/components/forms/select';
 import { Textarea } from '@/components/forms/textarea';
 import { Button } from '@/components/ui/button';
 import { submitContact } from '@/lib/contact-submit';
-import { errorFor, validateContact } from '@/lib/validation';
+import { CONTACT_LIMITS, errorFor, validateContact } from '@/lib/validation';
 import type {
   ContactBudget,
   ContactSubject,
@@ -138,6 +138,7 @@ export function ContactForm({ subjects, budgets, productName }: ContactFormProps
           id={`${fieldId}-name`}
           name="name"
           autoComplete="name"
+          maxLength={CONTACT_LIMITS.name}
           state={errorFor(errors, 'name') ? 'error' : 'default'}
         />
       </FormField>
@@ -148,6 +149,7 @@ export function ContactForm({ subjects, budgets, productName }: ContactFormProps
           name="email"
           type="email"
           autoComplete="email"
+          maxLength={CONTACT_LIMITS.email}
           state={errorFor(errors, 'email') ? 'error' : 'default'}
         />
       </FormField>
@@ -160,10 +162,21 @@ export function ContactForm({ subjects, budgets, productName }: ContactFormProps
         label="Phone or WhatsApp"
         hint="Optional. Add it if you prefer a call."
       >
-        <Input id={`${fieldId}-phone`} name="phone" type="tel" autoComplete="tel" />
+        <Input
+          id={`${fieldId}-phone`}
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          maxLength={CONTACT_LIMITS.phone}
+        />
       </FormField>
       <FormField id={`${fieldId}-company`} label="Business name" hint="Optional.">
-        <Input id={`${fieldId}-company`} name="company" autoComplete="organization" />
+        <Input
+          id={`${fieldId}-company`}
+          name="company"
+          autoComplete="organization"
+          maxLength={CONTACT_LIMITS.company}
+        />
       </FormField>
 
       <FormField
@@ -209,6 +222,7 @@ export function ContactForm({ subjects, budgets, productName }: ContactFormProps
           id={`${fieldId}-message`}
           name="message"
           rows={6}
+          maxLength={CONTACT_LIMITS.message}
           defaultValue={
             productName
               ? `I’m interested in ${productName}. Please share more information.`

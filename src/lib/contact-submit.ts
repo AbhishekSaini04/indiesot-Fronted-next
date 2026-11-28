@@ -21,7 +21,42 @@ function asText(s: ContactSubmission): string {
  * Delivers an enquiry. With a Web3Forms key it lands in the inbox directly; without
  * one, the visitor's own email app opens with the message written for them.
  */
+/**
+ * At most a few sends per browser in a short time, so a stuck finger or a looping
+ * script cannot flood the inbox. ponytail: client-side only; the hard limit is the
+ * one set on the Web3Forms side (allowed domain, captcha).
+ */
+const SEND_LIMIT = 3;
+const SEND_WINDOW_MS = 10 * 60 * 1000;
+const SENDS_KEY = 'indiesoft-contact-sends';
+
+function recentSends(now: number): number[] {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(SENDS_KEY) ?? '[]');
+    return Array.isArray(raw)
+      ? raw.filter((t): t is number => typeof t === 'number' && now - t < SEND_WINDOW_MS)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function rememberSend(now: number): void {
+  try {
+    localStorage.setItem(SENDS_KEY, JSON.stringify([...recentSends(now), now]));
+  } catch {
+    // Storage blocked (private mode): the limit simply does not apply.
+  }
+}
+
 export async function submitContact(s: ContactSubmission): Promise<SubmissionResult> {
+  const now = Date.now();
+  if (recentSends(now).length >= SEND_LIMIT) {
+    return {
+      ok: false,
+      message: `You have sent several messages in the last few minutes. Please wait a little, or email ${SITE.email} directly.`,
+    };
+  }
   const subject = `Website enquiry: ${s.subject}`;
   const key: string = SITE.web3formsKey;
 
@@ -49,6 +84,7 @@ export async function submitContact(s: ContactSubmission): Promise<SubmissionRes
     });
     const data = (await response.json()) as { success?: boolean };
     if (!response.ok || !data.success) throw new Error('rejected');
+    rememberSend(now);
     return { ok: true, message: `Sent. We will reply to ${s.email}.` };
   } catch {
     return {

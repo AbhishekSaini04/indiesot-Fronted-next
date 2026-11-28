@@ -105,6 +105,14 @@ export const certificateNotFoundState: EmptyStateContent = {
  * URL rather than an echo of what was typed — see the reflection note in
  * `app/certificates/verify/page.tsx`.
  */
+/** Shown when one visitor makes too many lookups in a short time. */
+export const certificateRateLimitState: EmptyStateContent = {
+  title: 'Too many lookups',
+  description:
+    'You have checked many certificates in a short time. Wait ten minutes and try again, or scan the QR code on the certificate to open its verification page directly.',
+  action: { label: 'Contact Us', href: ROUTES.contact },
+};
+
 export const certificateFormatErrorState: EmptyStateContent = {
   title: 'That is not an IndieSoft certificate number',
   description:
