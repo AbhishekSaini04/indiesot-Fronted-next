@@ -19,6 +19,111 @@ type Draft = Omit<BlogPost, 'readingMinutes' | 'author' | 'featured'> & {
 
 const drafts: readonly Draft[] = [
   {
+    slug: 'split360-new-features-qr-udhaar-voice-hindi',
+    title: 'What’s new in Split360: get paid by QR, udhaar, voice questions, Hindi and more',
+    description:
+      'Split360 now lets you get paid with a UPI QR code, track udhaar, split bills item by item, ask the mic how much you spent, use the app in Hindi, and set reminders that ring.',
+    category: 'Company',
+    publishedAt: '2026-11-29',
+    featured: true,
+    relatedSlugs: [
+      'how-to-split-trip-expenses-with-friends',
+      'split360-expense-tracker-bill-splitting-app',
+    ],
+    body: `
+Split360 has grown a lot since launch. The idea is still the same: track what you spend every day, and keep the accounts for your groups without arguments. But most of the new features have one goal: **less typing and faster paying**.
+
+Split360 has two addresses, so here is which one to open:
+
+- **[split360.indiesoft.in](https://split360.indiesoft.in)**: the Split360 website, with every feature, the FAQ and a [step-by-step guide](https://split360.indiesoft.in/guide).
+- **[split360app.indiesoft.in](https://split360app.indiesoft.in)**: the app itself. Sign in with Google here, and install it on your phone straight from the browser.
+
+Here is everything that is new.
+
+## Get paid by QR
+
+This is the biggest one. When a friend owes you, you no longer have to share your UPI ID and wait. Split360 makes a **UPI QR code with the amount already filled in**, and the money goes straight to your own UPI ID.
+
+How to use it:
+
+1. Open **Settings** (tap your photo) and add your **UPI ID**, like name@okaxis. You only do this once.
+2. Go to **Settle up** and tap **Get paid by QR**, or tap the QR icon next to a friend.
+3. Enter the amount and, if you like, a note such as "Goa trip".
+4. Show the QR on your screen for them to scan, or tap **Send on WhatsApp** to send it to their chat.
+5. When they have paid, tap **Record** so the balance clears.
+
+Split360 never touches the money. The payment happens between their UPI app and your bank account, and Split360 only keeps the record. If you have saved a friend's mobile number, the QR, pay links and reminders open straight in their WhatsApp chat.
+
+![Get paid by QR: amount, note and a UPI QR code to scan or send on WhatsApp](/blog/split360-new/qr.webp)
+![Udhaar with a friend: I gave or they gave me, with amount and note](/blog/split360-new/udhaar.webp)
+
+## Udhaar, kept separate from spending
+
+Lent ₹500 to a friend for rent? That is not your spending, but you still want to remember it. Open the friend, tap **Udhaar**, choose **"I gave …"** or **"… gave me"**, and save. Or just say it: **"Rahul ko 500 udhaar diye"**.
+
+Udhaar shows in your balance with that friend, but it is never counted in your monthly spending.
+
+## Split a bill item by item
+
+Not everyone eats the same thing. In a group, tap **Add expense**, choose **Items**, add each item, and tap who had it: pizza for three, drinks for two. If the bill has tax or a tip on top, Split360 shares it in the same proportion, so nobody pays for someone else's drinks.
+
+This sits alongside the earlier options: split equally, by exact amounts, by percentage or by shares, and with more than one person paying.
+
+## Trip summary you can share
+
+Back from a trip? Tap the chart button at the top of the group for a **trip summary**: the total, the number of days, who paid how much, each person's share and the top categories, like stay and food. Share it in the WhatsApp group as an image, so everyone sees the same numbers.
+
+![Item-wise split: pizza for three, drinks for two, with tax shared fairly](/blog/split360-new/items.webp)
+![Goa trip summary: total, who paid, each share and top categories](/blog/split360-new/summary.webp)
+
+## Ask the mic, in Hindi or Hinglish
+
+Voice entry now does much more than add one expense. Tap the mic on any page and talk the way you normally do:
+
+- **Several expenses at once**: "Expense 20 chai, 30 milk yesterday, 50 petrol" adds three entries.
+- **Ask questions**: "Is mahine chai pe kitna gaya?", "Pichle hafte petrol kitna?" The answer comes right away.
+- **Udhaar**: "Rahul ko 500 udhaar diye".
+- **Group expenses**: on a group's page, say "1200 dinner" and it is split equally, paid by you.
+- **Reminders**: "Remind me rent 10 December 9 am".
+
+On phones that support it, the mic even works offline, and the entry is added when you are back online.
+
+## Reminders that ring
+
+Tap the bell at the top to set reminders, by typing or by voice: "kal subah 9 baje gas", "friday ko movie tickets". When it rings, tap **Work done** or **Remind me in 10 min** right on the notification. A reminder without a time repeats every 15 minutes until it is done, and stays quiet from 10 pm to 8 am.
+
+![Ask the mic: this month on food, answered instantly](/blog/split360-new/voice.webp)
+![Reminders with Work done and Remind me in 10 min buttons](/blog/split360-new/reminders.webp)
+
+## The whole app in Hindi
+
+Prefer Hindi? Open Settings and switch the language to **हिंदी**. The whole app changes, and you can switch back any time.
+
+## See the trend
+
+My spending now shows **week by week and month by month**, and each category compared with last month, so you can see where the money is really going.
+
+![Split360 home screen in Hindi](/blog/split360-new/hindi.webp)
+![My spending with a week-by-week chart and categories](/blog/split360-new/chart.webp)
+
+## And many small things
+
+- **Mobile numbers and WhatsApp**: save a friend's number and reminders go straight to their chat.
+- **Nicknames**: give a member your own label, seen only by you.
+- **Rename and archive groups**: finished trips move to an Archived section, just for you.
+- **Pick from contacts** in the Android app, several at once.
+- **Faster on slow internet**, and updates reach every phone without clearing anything.
+
+Still free, with **no ads and no daily limits**.
+
+## Try it
+
+Read about every feature at [split360.indiesoft.in](https://split360.indiesoft.in), or open the app at [split360app.indiesoft.in](https://split360app.indiesoft.in), sign in with Google, and add your first expense. On Android, tap **Install app** when it pops up; on iPhone, tap Share and then **Add to Home Screen**.
+
+Planning a trip? Our guide on [splitting trip expenses with friends](/blog/how-to-split-trip-expenses-with-friends) shows the whole method, step by step.
+`,
+  },
+  {
     slug: 'whatsapp-web-advisory-payment-fraud-checklist',
     title: 'WhatsApp Web warning and AI-driven payment fraud: what Indian businesses should do now',
     description:
