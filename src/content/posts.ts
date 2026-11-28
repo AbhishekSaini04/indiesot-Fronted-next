@@ -19,6 +19,146 @@ type Draft = Omit<BlogPost, 'readingMinutes' | 'author' | 'featured'> & {
 
 const drafts: readonly Draft[] = [
   {
+    slug: 'whatsapp-web-advisory-payment-fraud-checklist',
+    title: 'WhatsApp Web warning and AI-driven payment fraud: what Indian businesses should do now',
+    description:
+      'In one week, the MHA warned about hijacked WhatsApp Web sessions and CERT-In warned about AI-assisted payment fraud. Here is what both mean for a small business, and a checklist.',
+    category: 'Guides',
+    publishedAt: '2026-11-28',
+    relatedSlugs: [
+      'ai-agents-vs-automation-small-business',
+      'questions-before-hiring-a-software-developer',
+    ],
+    body: `
+Two government security warnings came out within days of each other in November 2026, and both are aimed at the way ordinary businesses work every day: WhatsApp on the office computer, and paying vendors from a list someone keeps updated.
+
+Neither one is a ban or a new law. Both are practical warnings worth acting on this week.
+
+## Warning 1: logged-in WhatsApp Web sessions can be misused
+
+On 18 November 2026, the National Cybercrime Threat Analytics Unit of the Indian Cyber Crime Coordination Centre (I4C), under the Ministry of Home Affairs, issued an advisory on the safe use of WhatsApp Web.
+
+The risk is simple. If WhatsApp Web stays logged in on a computer that other people can reach, someone else can read your messages, send messages that look like they came from you, and see your contacts and groups. For a business, that means a stranger can message your customers and suppliers as you, ask for payments, or share fake bank details.
+
+The advisory's main points:
+
+- **Do not send confidential, financial or official information** through WhatsApp Web on a computer.
+- **Do not leave sessions logged in** when you are not using them, especially on office or shared computers.
+- **Log out manually.** Closing the tab or the browser is not the same as logging out.
+- **Avoid unknown computers** such as cyber cafés, hotel business centres and borrowed laptops.
+- **Take odd activity seriously**: messages you did not send, or contacts replying to things you never said.
+- **Keep your system and browser updated**, and avoid cracked software and unknown attachments.
+
+For organisations handling sensitive or official work, the advisory goes further and advises avoiding WhatsApp Web on office systems altogether.
+
+![Four WhatsApp Web habits for shop and office computers](/blog/security/whatsapp-web-rules.webp)
+
+One habit the advisory does not mention, but we recommend: open WhatsApp on your phone, go to **Linked devices**, and log out of any computer you do not recognise. Do it every week, and every time a staff member leaves.
+
+## Warning 2: attackers are changing payment records, not breaking in
+
+On 20 November 2026, CERT-In, India's national cyber security agency, issued a critical advisory on the abuse of business payment workflows and the use of AI-driven attack tools.
+
+What makes it unusual is how the money was taken. According to reporting on the advisory, attackers did not need to break the payment system. They used **valid logins** to change business records and approval arrangements, and then the organisation's own, legitimate payment process sent the money to the wrong place. CERT-In also saw attackers using **AI agents working in parallel** to scan for targets, try stolen passwords and prepare attacks, which makes them faster than a person working alone.
+
+This is no longer only a banking problem. The incidents involved technology service providers and platforms that pay vendors and partners, and the scanning reached businesses, government bodies and colleges. The same month saw reports of an AI-assisted break-in at NBFCs in Delhi-NCR and a cloud server breach at a payments company.
+
+CERT-In's advice for organisations comes down to a few controls:
+
+- **Limit who can change payment records** or approve payments.
+- **Independently check every change** to a beneficiary, a bank account or a payment instruction.
+- **Reconcile** your records against an independent source, such as your bank statement, instead of trusting one list.
+- **Review logins and logs**: who has access, which old accounts still work, and what changed recently.
+- **Report quickly.** Applicable incidents go to CERT-In within six hours, and unauthorised transactions to the National Cyber Crime Reporting Portal.
+
+![The bank-detail change rule: call back, second approval, small test payment](/blog/security/payment-change-rule.webp)
+
+## A checklist for a small business
+
+You do not need a security team to act on these warnings. Most of it is habit:
+
+1. Log out of WhatsApp Web on every shop and office computer today, and check **Linked devices** on your phone.
+2. Turn on **two-step verification** in WhatsApp, and two-factor login on your bank, email and accounting software.
+3. Keep bank details, OTPs and invoices off WhatsApp Web.
+4. Write down one rule: **no payment to a changed bank account without a phone call** to a number you already had.
+5. Make sure **one person enters a payment and a different person approves it**.
+6. When someone leaves, remove their access to every system the same day.
+7. Match your payment records with your bank statement every week.
+8. If money goes missing, call the cyber fraud helpline **1930** or report at the National Cyber Crime Reporting Portal straight away. The first hours matter.
+
+## Where software helps
+
+Several of these controls are easier when your software enforces them instead of relying on memory. Good business software gives each staff member their own login and only the access their job needs, requires a second person to approve payments, and keeps a log of every change, including who changed a bank account and when. These are standard in the ERP and billing systems we build.
+
+If your payments still run on a shared Excel sheet and one common login, [talk to us](/contact) about moving them to a system with proper roles and approvals.
+
+Sources: [TaxGuru on the MHA I4C advisory](https://taxguru.in/corporate-law/mha-issues-whatsapp-web-safety-advisory-prevent-account-hijacking-cyber-fraud.html), [MediaNama on the CERT-In advisory](https://www.medianama.com/2026/11/223-cert-in-agentic-ai-financial-cyberattacks-bfsi/).
+`,
+  },
+  {
+    slug: 'chariot-1-indian-language-ai-models-business',
+    title: 'Chariot-1: India’s new Indian-language AI models, and what they mean for businesses',
+    description:
+      'Chariot-1, an 11-billion-parameter language model and a text-to-speech model for 10 Indian languages, launched under the IndiaAI Mission. What it is and what businesses should do.',
+    category: 'AI',
+    publishedAt: '2026-11-28',
+    relatedSlugs: ['on-device-ai-business-apps', 'prepare-business-data-for-ai'],
+    body: `
+On 26 November 2026, the Ministry of Electronics and Information Technology launched **Chariot-1** at Bharat Mandapam in New Delhi: a set of AI models built by Chariot Artificial Intelligence, a startup supported under the government's IndiaAI Mission. The models were trained from scratch in India, with a focus on Indian languages and speech.
+
+Here is what was announced, in plain words, and what it means if you run a business or build apps for Indian customers.
+
+## What Chariot-1 is
+
+The suite has two parts.
+
+**A language model (LLM).** It has about 11 billion parameters and uses a **mixture-of-experts** design, where only part of the model, around 4 billion parameters, works on each word. That keeps it faster and cheaper to run than its full size suggests. It comes in three sizes, about 10.7 billion, 1.7 billion and 745 million parameters, so the same family can run on servers, laptops and, at the small end, phones.
+
+![Chariot-1 comes in three sizes, from phones to data centres](/blog/chariot/chariot-model-sizes.webp)
+
+**A text-to-speech (TTS) model** for **10 Indian languages**, including Hindi. Its main idea is reading text the way a person would. Instead of fixed rules, it decides from context how to say numbers, dates, money, units, web addresses and short forms. Chariot reports over 97% accuracy on a pronunciation benchmark, and low character error rates in Hindi and nine other Indian languages.
+
+![Context-aware speech reads ₹1,250 and 12/11 the way a person would](/blog/chariot/tts-numbers.webp)
+
+The company is small: founded this year by Stanford alumni Parth Sarthi and Suvrat Bhooshan, with a core team of about 12, mainly selling to businesses. It is working on a much larger model of around 70 billion parameters next, and on speech recognition, so that one model can both listen and speak.
+
+## The three research ideas behind it
+
+Chariot also described three techniques it says make Indian-language AI cheaper to train and run. These are the company's own figures, not independent tests:
+
+- **IndicShift**, a shared alphabet across 12 Indian scripts. Chariot says Indian text needs up to 2.5 times fewer tokens than with OpenAI's GPT tokeniser. Fewer tokens usually means lower cost and faster replies.
+- **Nested Training**, which trains all three sizes in one run instead of three, about 62% faster.
+- **Mixture of Vocabularies**, which splits the vocabulary into 11 groups so the model checks far fewer options per word, making training about 38% faster on the same hardware.
+
+## Where it fits among India's AI models
+
+Chariot-1 is not India's only homegrown model. Sarvam AI, also selected under the IndiaAI Mission, launched 30-billion and 105-billion parameter models in February 2026, and the government-backed BharatGen launched Param2, a 17-billion parameter model covering 22 Indian languages. On the same day as Chariot-1, BharatGen also released Patram 1.5, a model for reading documents in sectors like banking, healthcare and government.
+
+So the picture is a growing set of Indian options, each with a different focus. Chariot's focus is speech and efficiency.
+
+## What it means for businesses
+
+**Voice in Hindi and other Indian languages gets better.** Many customers in India would rather speak than type, and many prefer Hindi or their own language. Better Indian-language speech helps payment reminders, bill read-outs, phone support and apps that work by voice. It is the same reason we built voice entry into [Split360](/blog/split360-expense-tracker-bill-splitting-app).
+
+**Indian-language AI may get cheaper.** If the token savings hold up in practice, an app that answers customers in Hindi could cost less to run than one using a model built mainly for English.
+
+**Small models can run on the phone.** The smallest size points towards AI that works on the device itself, without sending data to a server. That helps with privacy, poor networks and running costs. We explain the trade-offs in our guide to [on-device AI in business apps](/blog/on-device-ai-business-apps).
+
+## What to do now
+
+Do not rebuild anything yet. At launch, Chariot did not publish details on how businesses can access the models, what they will cost, or whether they will be open source. Until then:
+
+1. **Note where language is a barrier** for your customers today: calls, bills, reminders or support.
+2. **Build so the AI model can be swapped.** Keep the model behind one part of your app, so moving to Chariot, Sarvam or another model later is a small change, not a rewrite.
+3. **Test with your own data** when access opens. Benchmarks are a start, but your customers' words, names and products are what matter.
+4. **Get your data in order first.** AI works only as well as the information you give it; our checklist on [preparing business data for AI](/blog/prepare-business-data-for-ai) covers this.
+
+If you want an app that speaks your customers' language, [talk to us](/contact). We can design it so you can switch to an Indian model as soon as it is ready.
+
+Sources: [Inc42 on the Chariot-1 launch](https://inc42.com/buzz/indiaai-mission-backed-chariot-ai-unveils-11-bn-parameter-llm-speech-models/), [H2S Media on the MeitY event](https://www.how2shout.com/news/india-chariot-1-ai-foundation-models-indiaai-mission-launch.html).
+`,
+  },
+  {
     slug: 'dairy360-dairy-erp-milk-collection-software',
     title: 'Dairy360: milk collection, payments and accounts for your dairy in one system',
     description:
