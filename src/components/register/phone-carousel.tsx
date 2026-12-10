@@ -90,6 +90,7 @@ export function PhoneCarousel({
               width={585}
               height={1266}
               priority={i === 0}
+              loading={i === 0 ? undefined : 'lazy'}
               sizes="240px"
               draggable={false}
               className="aspect-[585/1266] w-full object-cover object-top"

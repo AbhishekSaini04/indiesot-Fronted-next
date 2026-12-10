@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 
 import { FaqAccordion } from '@/components/marketing/faq-accordion';
+import { ProductCard } from '@/components/products/product-card';
 import { ContactBand } from '@/components/register/contact-band';
 import { HeroVisual } from '@/components/register/hero-visual';
 import { PricingTable } from '@/components/register/pricing-table';
@@ -104,6 +105,19 @@ export default function HomePage() {
         <PricingTable rates={serviceRates} paymentTerms={paymentTerms} />
       </RegisterRow>
 
+      <RegisterRow id="products" label="Products" meta={`${ownProducts.length} products`}>
+        <p className="mb-10 max-w-2xl text-h3 font-medium text-ink">
+          Software we build and run ourselves.
+        </p>
+        <ul className="grid gap-6 md:grid-cols-2">
+          {ownProducts.map((product) => (
+            <li key={product.slug}>
+              <ProductCard product={product} variant="compact" headingLevel={3} />
+            </li>
+          ))}
+        </ul>
+      </RegisterRow>
+
       <RegisterRow id="work" label="Recent work" meta={`${allWork.length} projects delivered`}>
         <p className="mb-10 max-w-2xl text-h3 font-medium text-ink">
           Websites, apps and ERP systems we have designed and built. Most are live: open them and
@@ -131,6 +145,7 @@ export default function HomePage() {
                     alt={`${design.name}, mobile design`}
                     width={585}
                     height={1266}
+                    loading="lazy"
                     sizes="(min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw"
                     className="h-auto w-full transition-opacity group-hover:opacity-90"
                   />

@@ -54,7 +54,8 @@ export default function DesignsPage() {
                 width={1440}
                 height={900}
                 priority={index === 0}
-                sizes="(min-width: 768px) 75vw, 100vw"
+                loading={index === 0 ? undefined : 'lazy'}
+                sizes="(min-width: 1280px) 760px, (min-width: 768px) 70vw, 94vw"
                 className="h-auto w-full"
               />
             </div>
@@ -64,7 +65,8 @@ export default function DesignsPage() {
                 alt={`${design.name}, mobile design`}
                 width={585}
                 height={1266}
-                sizes="(min-width: 768px) 25vw, 50vw"
+                loading={index === 0 ? undefined : 'lazy'}
+                sizes="(min-width: 1280px) 240px, (min-width: 768px) 22vw, 46vw"
                 className="h-auto w-full"
               />
             </div>

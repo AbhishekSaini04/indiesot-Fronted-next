@@ -31,7 +31,8 @@ export function ProjectVisual({
               width={585}
               height={1266}
               priority={priority}
-              sizes="256px"
+              loading={priority ? undefined : 'lazy'}
+              sizes="(min-width: 640px) 256px, 224px"
               className="h-auto w-full"
             />
           </div>
@@ -57,7 +58,8 @@ export function ProjectVisual({
           width={1440}
           height={900}
           priority={priority}
-          sizes="(min-width: 1280px) 720px, 100vw"
+          loading={priority ? undefined : 'lazy'}
+          sizes="(min-width: 1280px) 640px, (min-width: 768px) 60vw, 94vw"
           className="h-auto w-full"
         />
       </div>
@@ -68,7 +70,8 @@ export function ProjectVisual({
             alt={`${product.name} on a phone`}
             width={585}
             height={1266}
-            sizes="128px"
+            loading="lazy"
+            sizes="(min-width: 768px) 128px, 96px"
             className="h-auto w-full"
           />
         </div>

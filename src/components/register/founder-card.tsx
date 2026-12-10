@@ -22,6 +22,8 @@ export function FounderCard({ founder, city, availability, size = 'sm', links }:
           alt={`${founder.name}, ${founder.role}`}
           width={256}
           height={256}
+          loading="lazy"
+          sizes={size === 'lg' ? '128px' : '64px'}
           className={cn(size === 'lg' ? 'size-32' : 'size-16', 'mb-4 rounded-full object-cover')}
         />
       ) : null}

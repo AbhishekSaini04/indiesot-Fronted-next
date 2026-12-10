@@ -137,11 +137,12 @@ export function CertificateViewer({ src, width, height, alt, className }: Certif
             width={width}
             height={height}
             alt={alt}
+            loading="lazy"
             // Below the fold on the hub and the LCP candidate on a certificate page —
             // but a certificate page has a text banner above it that paints first, so
             // this is never the LCP element. No `priority`: PART7's rule is that
             // priority is a claim, and this one would be false.
-            sizes="(min-width: 1024px) 900px, 100vw"
+            sizes="(min-width: 1024px) 840px, 94vw"
             className="h-auto w-full"
           />
         </button>
@@ -231,6 +232,7 @@ export function CertificateViewer({ src, width, height, alt, className }: Certif
                 width={width}
                 height={height}
                 alt={alt}
+                loading="lazy"
                 className="h-auto w-full rounded-lg"
                 sizes="100vw"
               />

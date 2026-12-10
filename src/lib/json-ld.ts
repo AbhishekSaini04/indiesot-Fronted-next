@@ -166,6 +166,7 @@ export function buildOrganizationSchema(): OrganizationSchema {
  */
 const SOURCED_OPERATING_SYSTEM: Readonly<Record<string, string>> = {
   print360: 'Android',
+  split360: 'Android, Web',
 };
 
 /**

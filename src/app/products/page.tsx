@@ -11,7 +11,7 @@ import { buildMetadata } from '@/lib/metadata';
 export const metadata: Metadata = buildMetadata({
   title: 'Our work: products, websites and apps',
   description:
-    'Dairy360, GSM360 and Print360, plus festival websites, hackathon apps and web platforms built by IndieSoft, with live links and screenshots.',
+    'Dairy360, Split360, Print360 and GSM360, plus festival websites, hackathon apps and web platforms built by IndieSoft, with live links and screenshots.',
   path: ROUTES.products,
 });
 

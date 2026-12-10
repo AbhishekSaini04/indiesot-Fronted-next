@@ -66,6 +66,8 @@ export function IssuerCard({ verificationUrl, className }: IssuerCardProps) {
               width={BRAND.logo.width}
               height={BRAND.logo.height}
               alt=""
+              loading="lazy"
+              sizes="120px"
               className="h-8 w-auto"
             />
           </span>

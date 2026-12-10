@@ -19,13 +19,169 @@ type Draft = Omit<BlogPost, 'readingMinutes' | 'author' | 'featured'> & {
 
 const drafts: readonly Draft[] = [
   {
+    slug: 'split360-android-app-google-play-store-launch',
+    title: 'Split360 is now on Google Play: free expense tracker and bill splitting app for India',
+    description:
+      'Download Split360 on Google Play: a free, ad-free Android expense tracker and bill splitting app for India with UPI QR settle-up, trip pools, voice entry and Hindi.',
+    category: 'Company',
+    publishedAt: '2026-12-11',
+    featured: true,
+    relatedSlugs: [
+      'split360-new-features-qr-udhaar-voice-hindi',
+      'how-to-split-trip-expenses-with-friends',
+      'split360-kharcha-aur-hisaab-app',
+    ],
+    body: `
+**Split360 is officially live on the Google Play Store.** You can now download the Android app directly from [Google Play (Split360 - Expense Splitter)](https://play.google.com/store/apps/details?id=in.indiesoft.split360) and track daily expenses, split group bills with friends, and settle up over UPI without ads or daily limits.
+
+If you have been searching for a **free expense tracker app in India** or a **Splitwise alternative with no ads and no daily expense limit**, Split360 was built for exactly that. Every feature is free for everyone, whether you are splitting a weekend Goa trip, managing flatmate rent and groceries, or logging your own chai, fuel and lunch spending.
+
+![Split360 now live on Google Play: track daily spending, split bills and settle on UPI](/blog/split360-playstore/google-play-live-banner.webp)
+
+## Download Split360 on Android or use it on the web
+
+Your account syncs across Android and the browser automatically, so everyone in your group can join even if some friends are on iPhone or laptop:
+
+- **Android app on Google Play:** [Install Split360 (in.indiesoft.split360)](https://play.google.com/store/apps/details?id=in.indiesoft.split360)
+- **Web app (any phone or desktop):** [split360app.indiesoft.in](https://split360app.indiesoft.in)
+- **Product website & guide:** [split360.indiesoft.in](https://split360.indiesoft.in)
+
+Sign in with your Google account in seconds, pick your contacts straight from your phone, and start logging expenses right away.
+
+## Why we built Split360 as a free Splitwise alternative for India
+
+Most bill splitting apps and daily kharcha trackers either interrupt every entry with full-screen ads or lock basic usage behind a daily limit—cutting you off right in the middle of a group trip unless you pay for a monthly subscription.
+
+Split360 takes a clean, honest approach:
+
+- **No ads:** nothing pops up when you are adding a quick ₹40 tea or ₹1,800 dinner bill.
+- **No daily entry limits:** log 3 expenses a day or 50 on a busy travel day.
+- **Built for Indian rupees and UPI:** amounts in ₹, UPI IDs, QR code settle-up and one-tap WhatsApp reminders.
+- **Light mode and dark mode:** comfortable to check late at night after dinner or while travelling.
+
+![Split360 Android home screen in dark mode showing balances and daily expenses](/blog/split360-playstore/dark-home.webp)
+![Real monthly spending breakdown by category in Split360 dark mode](/blog/split360-playstore/dark-spending.webp)
+
+## Key features in the Split360 Android app
+
+### 1. Daily expense manager with "Real Spending"
+
+Add any personal expense in seconds with the amount, description, category (food, travel, fuel, groceries, bills, stay or your own custom category) and payment mode (UPI, cash or card). Unlike ordinary expense trackers, Split360 calculates your **real monthly spending**: your personal expenses plus only your actual share of group bills—so a ₹6,000 hotel split four ways counts as ₹1,500 in your budget, not ₹6,000.
+
+### 2. Group bill splitter and item-by-item sharing
+
+Create groups for trips, flatmates, office lunches or couples, or track one-on-one expenses with a friend. Split any bill the way it actually happened:
+
+- **Equally** across everyone in the group
+- By **exact amounts**, **percentages** or **shares**
+- **Item by item**, with tax and tip shared in proportion so nobody pays for someone else's order
+- With **multiple payers** on a single bill, and even **ghost members** you can add by name before they install the app
+
+### 3. Shared Trip Pool for Goa, Manali and group travel
+
+On most Indian trips, everyone transfers advance money to one person before leaving, and that person pays for cabs, food and stays along the way. Split360 includes a dedicated **Trip Pool** card inside your group that tracks money collected, total spent and balance left—and settles only the remaining difference at the end.
+
+![Goa Trip group pool in Split360 showing collected, spent and remaining balance](/blog/split360-playstore/goa-trip-pool.webp)
+
+### 4. UPI QR settle-up, udhaar and WhatsApp reminders
+
+When a trip or month ends, Split360 simplifies group debts into the **fewest possible payments**. Add your UPI ID once in Settings and tap **Get paid by QR** to generate a pre-filled UPI QR code you can show on screen or send directly to a friend's WhatsApp chat.
+
+Split360 also tracks **udhaar** separately from your monthly spending—so lending ₹500 to a colleague appears in your balance with them without inflating your own expense chart.
+
+![Groups and friends screen in Split360 with quick voice entry](/blog/split360-playstore/groups-friends.webp)
+![Settle up screen in dark mode with one-tap UPI pay and reminders](/blog/split360-playstore/dark-settle.webp)
+
+### 5. Voice expense entry and full Hindi support
+
+Tap the mic button anywhere in the app and speak naturally in English, Hindi or Hinglish:
+
+- **"Expense 20 chai, 30 milk yesterday, 50 petrol"** logs multiple expenses at once.
+- **"Is mahine food pe kitna gaya?"** answers your spending question immediately.
+- **"Rahul ko 500 udhaar diye"** records udhaar with your friend.
+- **"Remind me rent 10 December 9 am"** sets a notification reminder that keeps reminding you until marked done.
+
+Prefer using the app in Hindi? Switch the entire interface to **हिंदी** anytime from Settings.
+
+## Private by design
+
+- Your personal expenses are visible only to you; group members see only shared group entries.
+- **Split360 never holds or transfers your money.** All UPI payments happen directly between your own UPI app and your friend's bank account.
+- You can delete your account and data anytime from Settings.
+
+## Get Split360 today
+
+Download the app on [Google Play Store](https://play.google.com/store/apps/details?id=in.indiesoft.split360) or open the web version at [split360app.indiesoft.in](https://split360app.indiesoft.in). Want to explore every feature first? Check our [new features guide](/blog/split360-new-features-qr-udhaar-voice-hindi), our [trip expense splitting guide](/blog/how-to-split-trip-expenses-with-friends), or the [Hindi overview of Split360](/blog/split360-kharcha-aur-hisaab-app).
+
+Building a mobile app, SaaS product or UPI-enabled business tool of your own? [Talk to IndieSoft](/contact) or view Split360 on our [products page](/products/split360).
+`,
+  },
+  {
+    slug: 'cert-in-ai-quantum-encryption-advisory-indian-businesses',
+    title:
+      'CERT-In’s AI and quantum encryption warning: what NPCI, Aadhaar and Indian businesses should do',
+    description:
+      'India alerted NPCI and Aadhaar and CERT-In issued advisory CIAD-2026-0063 on AI and quantum encryption risks. Here is what it means for Indian businesses.',
+    category: 'Guides',
+    publishedAt: '2026-12-11',
+    relatedSlugs: [
+      'whatsapp-web-advisory-payment-fraud-checklist',
+      'chariot-1-indian-language-ai-models-business',
+      'prepare-business-data-for-ai',
+    ],
+    body: `
+In early December 2026, two closely connected cybersecurity developments put encryption back at the top of India's technology agenda. First, the Indian government placed critical digital public infrastructure—including **UIDAI (Aadhaar)** and the **National Payments Corporation of India (NPCI)**, which powers UPI, IMPS and RuPay—on alert to review and strengthen encryption standards. Days later, on **4 December 2026**, **CERT-In** issued Advisory **CIAD-2026-0063**: “Advancing Cryptographic Security in the Era of Artificial Intelligence (AI) and Quantum Computing.”
+
+If you run a software company, fintech product, hospital, e-commerce store or small business in India, you do not need to panic or rewrite your apps tomorrow—but you do need to understand why AI has shortened the timeline and what practical steps matter now.
+
+## Why this alert came out now
+
+Two trends converged at the end of 2026:
+
+1. **AI is accelerating cryptanalysis.** Recent research disclosures from frontier AI labs in late November 2026 showed that advanced AI models can systematically probe cryptographic components and spot mathematical or implementation weaknesses much faster than human auditors working manually.
+2. **Harvest Now, Decrypt Later (HNDL).** Threat actors do not have to break today's encryption in real time to cause damage. If they intercept and store encrypted customer KYC files, financial records or health data today, that same archive can be decrypted years later once stronger AI tooling or quantum computers become practical.
+
+![Why AI speeds up the encryption timeline: Harvest Now, Decrypt Later and AI cryptanalysis](/blog/pqc-security/hndl-ai-risk.webp)
+
+For national systems like Aadhaar and NPCI—which process billions of identity checks and real-time payments—protecting long-lived data is a priority. Under coordination from MeitY, the National Cyber Security Secretariat, CERT-In, CCA, STQC and C-DAC, India is actively reviewing timelines alongside the **National Quantum Mission** so core infrastructure transitions smoothly toward **Post-Quantum Cryptography (PQC)**.
+
+## What CERT-In Advisory CIAD-2026-0063 recommends
+
+CERT-In's December 2026 guidance gives organisations a clear, practical roadmap instead of vague warnings:
+
+- **Build a cryptographic asset inventory:** identify where your systems rely on TLS, SSH, IPsec, digital certificates, PKI, API signing keys or stored-data encryption.
+- **Upgrade to TLS 1.3 and patch software:** turn off legacy TLS 1.0/1.1 protocols, keep servers and libraries patched, and enable PQC-ready or hybrid key exchange where your cloud provider or web server supports it.
+- **Modernise PKI and code signing:** review your Certificate Authorities, trust chains and signing tools so future certificate upgrades do not break apps or integrations.
+- **Design for crypto-agility:** keep encryption algorithms configurable rather than hard-coded deep inside business logic, so swapping algorithms later is a clean configuration change rather than an emergency rewrite.
+
+![Four readiness steps from CERT-In Advisory CIAD-2026-0063](/blog/pqc-security/cert-in-pqc-steps.webp)
+
+## Five practical steps for Indian businesses and software teams
+
+Most small and mid-sized businesses do not invent their own cryptography—you rely on cloud hosts, databases, browsers, payment gateways and third-party APIs. Here is how to act sensibly right now:
+
+1. **Check your HTTPS and TLS settings:** confirm your websites, APIs and mobile backends require **TLS 1.2 or TLS 1.3** and use modern, managed certificates with automated renewal.
+2. **List your long-lived sensitive data:** identify data that must stay confidential for 5–15 years—such as Aadhaar/PAN KYC documents, medical records, legal contracts and tax archives—and make sure it is encrypted at rest with proper key rotation and strict access control.
+3. **Avoid keeping sensitive files in chat or spreadsheets:** encryption updates only protect data inside proper systems; keeping customer IDs or invoices on shared drives and unlogged WhatsApp Web sessions leaves the front door open. See our [WhatsApp Web and payment-fraud security checklist](/blog/whatsapp-web-advisory-payment-fraud-checklist).
+4. **Stop hard-coding secrets and signing logic:** centralise authentication, JWT/token signing and API encryption behind a clean service boundary so upgrading libraries or keys takes minutes.
+5. **Keep dependencies updated:** run routine security updates for your runtime, framework and TLS libraries—many post-quantum hybrid defaults arrive automatically through OS, OpenSSL, CDN and cloud updates.
+
+## Where good software architecture helps
+
+Whether it is defending against [AI-assisted payment fraud](/blog/whatsapp-web-advisory-payment-fraud-checklist) or preparing for post-quantum encryption standards, the lesson for businesses is the same: clean, well-maintained software is far easier to secure than patched-together scripts and shared spreadsheets.
+
+If you are building or modernising a web platform, customer portal or business ERP and want security headers, clean authentication and upgrade-friendly architecture built in from day one, [talk to our engineering team](/contact).
+
+Source: [CERT-In official portal (Advisory CIAD-2026-0063, 4 December 2026)](https://www.cert-in.org.in/).
+`,
+  },
+  {
     slug: 'split360-new-features-qr-udhaar-voice-hindi',
     title: 'What’s new in Split360: get paid by QR, udhaar, voice questions, Hindi and more',
     description:
       'Split360 now lets you get paid with a UPI QR code, track udhaar, split bills item by item, ask the mic how much you spent, use the app in Hindi, and set reminders that ring.',
     category: 'Company',
     publishedAt: '2026-11-29',
-    featured: true,
     relatedSlugs: [
       'how-to-split-trip-expenses-with-friends',
       'split360-expense-tracker-bill-splitting-app',

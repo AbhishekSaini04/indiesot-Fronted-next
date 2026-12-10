@@ -111,7 +111,8 @@ export default async function ProductPage({ params }: PageProps) {
                   alt={shot.alt}
                   width={720}
                   height={1280}
-                  sizes="208px"
+                  loading="lazy"
+                  sizes="(min-width: 640px) 208px, 176px"
                   className="h-auto w-full rounded-xl border border-line"
                 />
               </li>

@@ -63,13 +63,14 @@ export function PostBody({ body }: { readonly body: string }) {
         if (images.length === 1 && images[0]) {
           const [, alt, src] = images[0];
           return (
-            <figure key={i} className="my-8">
+            <figure key={i} className="mx-auto my-8 max-w-lg">
               <Image
                 src={src!}
                 alt={alt!}
                 width={1400}
                 height={788}
-                sizes="(min-width: 768px) 720px, 100vw"
+                loading="lazy"
+                sizes="(min-width: 640px) 512px, 92vw"
                 className="m-0 h-auto w-full rounded-xl border border-line"
               />
             </figure>
@@ -77,16 +78,28 @@ export function PostBody({ body }: { readonly body: string }) {
         }
         if (images.every(Boolean)) {
           return (
-            <figure key={i} className="my-8 flex flex-wrap justify-center gap-4">
+            <figure
+              key={i}
+              className={
+                images.length >= 3
+                  ? 'mx-auto my-8 grid max-w-lg grid-cols-2 gap-4 sm:grid-cols-3'
+                  : 'mx-auto my-8 grid max-w-sm grid-cols-2 gap-4'
+              }
+            >
               {images.map((match) => (
                 <Image
                   key={match![2]}
                   src={match![2]!}
                   alt={match![1]!}
-                  width={720}
-                  height={1280}
-                  sizes="240px"
-                  className="m-0 h-auto w-40 rounded-xl border border-line sm:w-52"
+                  width={540}
+                  height={1080}
+                  loading="lazy"
+                  sizes={
+                    images.length >= 3
+                      ? '(min-width: 640px) 160px, 44vw'
+                      : '(min-width: 640px) 184px, 44vw'
+                  }
+                  className="m-0 h-auto w-full rounded-xl border border-line"
                 />
               ))}
             </figure>

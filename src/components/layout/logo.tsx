@@ -77,6 +77,8 @@ export function Logo({ as = 'link', priority = false, className }: LogoProps) {
         width={BRAND.logo.width}
         height={BRAND.logo.height}
         priority={priority}
+        loading={priority ? undefined : 'lazy'}
+        sizes="96px"
         className="h-8 w-auto"
       />
     </span>
