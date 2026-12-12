@@ -128,7 +128,8 @@ export const SITE = {
    * JSON-LD `contactPoint` all read `SITE.email` / `SITE.phone` rather than repeating
    * the literal. `phone` is the display form; `tel:` strips the spaces at each link.
    */
-  email: 'work.indiesoft@gmail.com',
+  email: 'contact@indiesoft.in',
+  hrEmail: 'hr@indiesoft.in',
   phone: '+91 93500 69551',
   /**
    * FREELANCE CONTACT — owner fills these in. Empty string = not shown anywhere.
@@ -142,7 +143,7 @@ export const SITE = {
   address: 'Sonipat, Haryana 131027',
   postal: { locality: 'Sonipat', region: 'Haryana', postalCode: '131027', country: 'IN' },
   /** Where we take work. Feeds LocalBusiness/Service `areaServed`. */
-  areaServed: ['Sonipat', 'Panipat', 'Delhi NCR', 'Haryana', 'India'],
+  areaServed: ['Sonipat', 'Sirsa', 'Panipat', 'Delhi NCR', 'Haryana', 'India'],
   /** Google Search Console HTML-tag verification code (the `content` value only). */
   googleSiteVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ?? '',
   availability: '',
@@ -180,6 +181,7 @@ export const SITE = {
   backgroundColor: '#FFFFFF',
   /** The founder's public profiles, from his resume (12 Nov 2026). */
   social: {
+    companyLinkedin: 'https://www.linkedin.com/company/indiesoft-in',
     linkedin: 'https://www.linkedin.com/in/abhisheksaini04/',
     github: 'https://github.com/AbhishekSaini04',
   },

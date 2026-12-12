@@ -111,6 +111,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             legalName={SITE.legalName}
             foundedYear={SITE.foundedYear}
             email={SITE.email}
+            hrEmail={SITE.hrEmail}
             phone={SITE.phone}
           />
         </ThemeProvider>

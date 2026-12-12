@@ -600,6 +600,47 @@ export const landingPages: readonly LandingPage[] = [
     ],
   },
   {
+    slug: 'sirsa',
+    kind: 'location',
+    name: 'Software company in Sirsa',
+    metaTitle: 'Software, Website & App Development in Sirsa, Haryana | IndieSoft',
+    metaDescription:
+      'Websites, billing and GST software, dairy ERP, school ERP and Android apps for businesses in Sirsa, Haryana. Clear pricing, written quote and full code ownership.',
+    h1: 'Software, websites and apps for Sirsa businesses.',
+    intro: [
+      'Businesses across Sirsa — from grain mandi traders, dairies and clinics to coaching institutes, retail shops and service firms — increasingly need websites and custom software that match how they actually work.',
+      'IndieSoft is based in Sonipat, Haryana, and serves clients in Sirsa with weekly video demos, direct WhatsApp support and on-site visits for larger ERP rollouts.',
+    ],
+    sections: [
+      {
+        heading: 'What we build for Sirsa businesses',
+        bullets: [
+          'Business websites for shops, clinics, hospitals and coaching centres',
+          'Billing, GST and inventory software for traders and wholesalers',
+          'Dairy collection and milk centre ERP (Dairy360)',
+          'School management portals and fee tracking',
+          'Mobile repair shop and dealer software (GSM360)',
+          'Android apps and offline-first tools for field staff',
+        ],
+      },
+      {
+        heading: 'How we work with Sirsa clients',
+        body: [
+          'You deal directly with the engineers building your project — not a sales layer. Every project starts with a written quote, weekly working links you can test on your own phone, and clear pricing without surprise charges.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        id: 'sirsa-support',
+        category: 'Company',
+        question: 'Can we work together if IndieSoft is based in Sonipat and we are in Sirsa?',
+        answer:
+          'Yes. Most projects run smoothly over calls, WhatsApp and weekly live preview links, and we can visit Sirsa in person when a deployment or staff training needs it.',
+      },
+    ],
+  },
+  {
     slug: 'panipat',
     kind: 'location',
     name: 'Software development in Panipat',

@@ -149,6 +149,11 @@ export function buildOrganizationSchema(): OrganizationSchema {
         email: SITE.email,
         ...(phone ? { telephone: phone.replace(/\s+/g, '') } : {}),
       },
+      {
+        '@type': 'ContactPoint',
+        contactType: 'human resources',
+        email: SITE.hrEmail,
+      },
     ],
   };
 }

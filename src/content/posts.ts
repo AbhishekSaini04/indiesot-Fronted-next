@@ -19,6 +19,124 @@ type Draft = Omit<BlogPost, 'readingMinutes' | 'author' | 'featured'> & {
 
 const drafts: readonly Draft[] = [
   {
+    slug: 'big-tech-post-quantum-encryption-warning-new-y2k-for-business',
+    title:
+      'Big Tech’s joint encryption warning and AI’s “new Y2K moment”: what businesses should fix',
+    description:
+      'Apple, Google, OpenAI, Anthropic and Microsoft urged an urgent move to post-quantum encryption. Why Indian tech leaders call it a new Y2K moment for software.',
+    category: 'Guides',
+    publishedAt: '2026-12-12',
+    relatedSlugs: [
+      'cert-in-ai-quantum-encryption-advisory-indian-businesses',
+      'whatsapp-web-advisory-payment-fraud-checklist',
+      'custom-erp-vs-tally-vs-ready-made',
+    ],
+    body: `
+In early December 2026, a rare coalition of competitors — **Apple, Google, OpenAI, Anthropic, Amazon, Microsoft, Cloudflare and Oracle** — issued a joint statement backing an urgent industry-wide move to **NIST Post-Quantum Cryptography (PQC) standards**. At the same time, Infosys co-founder **Kris Gopalakrishnan** warned that AI’s ability to uncover hidden flaws in old software is creating a **“new Y2K moment”** for cybersecurity and software maintenance.
+
+For business owners, startups and IT teams in India, this is one of the biggest technology stories of December 2026 — and it is easy to misunderstand. Your business software will not stop working overnight, but ignoring old code, weak encryption and unpatched systems is getting much riskier.
+
+![Isometric illustration of post-quantum encryption shields protecting modular software systems](/blog/pqc-y2k/pqc-y2k-hero.webp)
+
+## Why did Apple, Google, OpenAI and Anthropic speak together?
+
+Normally, major AI labs and cloud providers compete aggressively. They stepped out together in December 2026 because internal model testing at labs including **OpenAI** and **Anthropic** showed that frontier AI models can identify mathematical and structural weaknesses in cryptographic implementations far faster than manual security reviews.
+
+In response, government security agencies including the NSA and CISA urged faster adoption of **post-quantum cryptography**, and **Anthropic** introduced strict policy bans forbidding customers from using Claude for code-breaking or encryption-attack research. Security agencies also clarified that existing internet encryption has not suddenly collapsed overnight — but the timeline to modernise has clearly accelerated.
+
+## Why AI makes legacy software a “new Y2K moment”
+
+Back in 1999, companies had to audit old software across every department before the year 2000 roll-over. Speaking on AI and cybersecurity in December 2026, **Kris Gopalakrishnan** drew a direct parallel to that era: as AI models become better at scanning repositories, probing APIs and spotting logic or cryptographic flaws, **old unmaintained software becomes an immediate liability**.
+
+Instead of a single calendar date, the trigger this time is speed:
+
+- **Faster vulnerability discovery:** AI tools can probe thousands of legacy endpoints, weak token generators and outdated libraries in parallel.
+- **Old dependencies stay exposed:** Businesses running websites, ERPs or billing portals built years ago often still rely on deprecated TLS versions, old JWT libraries or unmaintained plugins.
+- **Compliance pressure is rising:** In India, **CERT-In Advisory CIAD-2026-0063** and MeitY’s discussions around **NPCI and Aadhaar encryption** mean banks, fintechs and enterprise buyers are asking vendors tougher security questions.
+
+![Why Big Tech calls PQC an urgent upgrade: joint PQC push, AI bug discovery and the new Y2K audit](/blog/pqc-y2k/bigtech-y2k-shift.webp)
+
+## What this means for Indian businesses and startups
+
+Most small and mid-sized companies do not write encryption algorithms themselves — you depend on your cloud host, framework, payment gateway and custom software vendor. That makes your action plan straightforward:
+
+1. **Audit your oldest live software first:** list every customer portal, ERP, mobile backend, admin dashboard and WordPress/custom site that has not received a security dependency update in the last 6–12 months.
+2. **Enforce modern TLS and certificates:** make sure every domain and API runs on **TLS 1.3** (with TLS 1.0/1.1 disabled) and automated certificate renewal from providers that roll out NIST PQC hybrid support automatically.
+3. **Separate security logic from business code:** keep authentication, password hashing, session signing and payment verification in one clean module so upgrading libraries or algorithms is a fast deployment, not a full rewrite.
+4. **Watch out for “vibe-coded” shortcuts:** shipping AI-generated apps quickly without reviewing authentication, rate limits, security headers and input validation leaves exactly the kind of weak spots attackers look for.
+5. **Pair system updates with Indian guidance:** check our practical breakdown of [CERT-In’s AI and quantum encryption advisory](/blog/cert-in-ai-quantum-encryption-advisory-indian-businesses) and our [WhatsApp Web and payment-fraud checklist](/blog/whatsapp-web-advisory-payment-fraud-checklist).
+
+## Build software that is easy to upgrade
+
+Modern security is less about fear and more about **clean engineering hygiene**: up-to-date frameworks, strict security headers, short-lived tokens, rate limiting and modular architecture. When your business software is built cleanly, post-quantum updates arrive smoothly through standard runtime and cloud upgrades.
+
+Have an older business portal, custom ERP or web app that needs a security audit or modernisation? [Talk to IndieSoft](/contact) for a clear technical review and written upgrade plan.
+
+Sources: [OpenAI on the post-quantum cryptography transition](https://openai.com/), [Anthropic policy updates](https://www.anthropic.com/), and [CERT-In official portal](https://www.cert-in.org.in/).
+`,
+  },
+  {
+    slug: 'google-nano-banana-3-gemini-transcribe-live-business-guide',
+    title:
+      'Google Nano Banana 3 and Gemini Transcribe Live: what Google’s new AI tools do for teams',
+    description:
+      'Google launched Nano Banana 3 for layered image editing and Gemini Transcribe 1 and Live 1 across 93 languages. What they do and how businesses can use them.',
+    category: 'AI',
+    publishedAt: '2026-12-12',
+    relatedSlugs: [
+      'chariot-1-indian-language-ai-models-business',
+      'on-device-ai-business-apps',
+      'ai-agents-vs-automation-small-business',
+    ],
+    body: `
+In December 2026, Google shipped two major upgrades to its developer and business AI stack that directly change how apps handle **graphics** and **voice**: **Nano Banana 3** for precision layered image generation and editing, and **Gemini Transcribe 1** alongside **Gemini Transcribe Live 1** for speech-to-text across **93 languages**.
+
+Unlike general chatbot demos, both releases solve specific engineering headaches that Indian product teams, marketing agencies and software businesses run into every week.
+
+![Editorial illustration of layered design boards connected to a live voice waveform](/blog/google-ai-dec26/google-ai-hero.webp)
+
+## 1. Nano Banana 3: editable layers and SVGs, not just flat pictures
+
+Earlier AI image generators had one stubborn flaw for product and design teams: they gave you a single flat PNG or JPEG. If one word was spelt wrong or a background needed removing, you had to regenerate the whole image or rebuild it manually in Figma or Photoshop.
+
+**Nano Banana 3** (part of Google’s Gemini 3 model family) targets exactly that gap:
+
+- **Layer decomposition:** splits generated or uploaded visuals into separate **background, graphic and text layers** so designers can tweak one element without regenerating the rest.
+- **Native alpha transparency:** creates clean cutouts with true transparent backgrounds for product photos, app icons and UI badges.
+- **Editable SVG output:** produces clean vector graphics with live editable text, making it practical inside developer workflows and AI coding tools such as Google AI Studio and Google Antigravity.
+- **Multi-turn consistency:** keeps characters, brand layouts and product shapes consistent across multiple edits.
+
+For e-commerce brands, SaaS teams and marketing designers, that shifts AI graphics from rough concept art into production-ready assets.
+
+![Google December 2026 AI stack at a glance: Nano Banana 3, Gemini Transcribe Live 1 and Gemini Transcribe 1](/blog/google-ai-dec26/google-ai-stack.webp)
+
+## 2. Gemini Transcribe 1 and Gemini Transcribe Live 1
+
+On **10 December 2026**, Google also introduced two dedicated audio speech-to-text models under its updated naming system:
+
+- **Gemini Transcribe Live 1:** built for **real-time streaming**, voice agents and low-latency phone lines (including compressed 8 kHz telephony audio). It supports **88 languages** via the Gemini Live API and returns both interim and final transcripts as a user speaks.
+- **Gemini Transcribe 1:** built for **long-form pre-recorded audio**—handling files up to **8 hours long across 93 languages**, complete with word-level timestamps and multi-speaker labels (diarisation).
+
+One detail matters especially for Indian businesses: both models support up to **1,000 custom vocabulary terms**. That means a dairy ERP, medical clinic, logistics desk or regional finance app can pass product names, district names, Hindi/Hinglish terms or SKU codes so the transcript does not mangle real business words.
+
+## How Indian businesses can actually use these tools
+
+You do not need to rebuild your entire company around AI to benefit from these releases:
+
+1. **Voice-first customer support and field apps:** real-time telephony support in **Gemini Transcribe Live 1** makes voice-operated order logging, helpdesk routing and Hindi/regional voice entry much more reliable on ordinary phone networks. (We saw the same demand firsthand when adding Hindi and Hinglish voice expense entry to [Split360](/blog/split360-android-app-google-play-store-launch).)
+2. **Meeting, clinic and call-audit summaries:** **Gemini Transcribe 1** can turn long support calls, sales reviews or training sessions into searchable speaker-tagged notes with custom domain terms.
+3. **Faster product visuals without designer bottlenecks:** **Nano Banana 3**’s transparent cutouts and editable SVG/layer outputs speed up landing pages, festival banners and product catalogues while keeping human editors in control.
+
+## Compare options before locking into one provider
+
+With **India’s Chariot-1** models pushing Indian-language speech efficiency and global tools like **Google Gemini** and **Anthropic Claude** improving agentic workflows side by side, the smartest engineering move is keeping your AI layer **swappable**.
+
+If you want to add voice entry, multilingual call transcription or automated visual workflows into your website, mobile app or ERP without getting locked into one vendor, read our guide on [AI agents vs automation for small businesses](/blog/ai-agents-vs-automation-small-business) or [talk to IndieSoft](/contact).
+
+Sources: [Google AI blog](https://blog.google/) and [Google DeepMind](https://deepmind.google/).
+`,
+  },
+  {
     slug: 'split360-android-app-google-play-store-launch',
     title: 'Split360 is now on Google Play: free expense tracker and bill splitting app for India',
     description:

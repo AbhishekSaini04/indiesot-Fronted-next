@@ -48,9 +48,12 @@ export default function ContactPage() {
           <dl className="mt-8 flex flex-col justify-center gap-4 border-y border-line py-6 text-center sm:flex-row sm:flex-wrap sm:gap-x-12">
             <div>
               <dt className="text-small text-ink-muted">Email</dt>
-              <dd>
+              <dd className="flex flex-col items-center gap-1">
                 <a href={emailHref()} className={linkClass}>
                   {SITE.email}
+                </a>
+                <a href={`mailto:${SITE.hrEmail}`} className={linkClass}>
+                  {SITE.hrEmail}
                 </a>
               </dd>
             </div>

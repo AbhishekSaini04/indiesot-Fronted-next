@@ -33,6 +33,8 @@ export interface SiteConfig {
    * copy layer through the page/layout.
    */
   readonly email: string;
+  /** HR and hiring email, e.g. `hr@indiesoft.in`. */
+  readonly hrEmail: string;
   /**
    * The official contact phone in DISPLAY form, e.g. `+91 9350069551` (OQ-5). The
    * `tel:` href is derived by stripping spaces at the call site, so one value serves

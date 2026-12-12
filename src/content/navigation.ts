@@ -165,6 +165,7 @@ export const footer: Footer = {
   columns: footerColumns,
   // IndieSoft's official profiles (22 Nov 2026).
   social: [
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/company/indiesoft-in' },
     { label: 'Instagram', href: 'https://www.instagram.com/indiesoft.in/' },
     { label: 'YouTube', href: 'https://www.youtube.com/@IndieSoft' },
     // X is hidden for now. Uncomment with the real profile URL to show it again.

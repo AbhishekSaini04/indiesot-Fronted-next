@@ -66,6 +66,7 @@ export interface FooterProps {
   readonly foundedYear: number;
   /** Official contact — `SITE.email` / `SITE.phone` (OQ-5). `tel:` strips the spaces. */
   readonly email: string;
+  readonly hrEmail?: string;
   readonly phone: string;
 }
 
@@ -123,7 +124,15 @@ function copyrightYears(foundedYear: number): string {
   return hasRange ? `${foundedYear}–${buildYear}` : `${buildYear}`;
 }
 
-export function Footer({ columns, social, legalName, foundedYear, email, phone }: FooterProps) {
+export function Footer({
+  columns,
+  social,
+  legalName,
+  foundedYear,
+  email,
+  hrEmail,
+  phone,
+}: FooterProps) {
   return (
     <footer className="border-t border-line">
       <Container size="wide">
@@ -148,6 +157,16 @@ export function Footer({ columns, social, legalName, foundedYear, email, phone }
                     {email}
                   </a>
                 </li>
+                {hrEmail ? (
+                  <li>
+                    <a
+                      href={`mailto:${hrEmail}`}
+                      className="text-small text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
+                    >
+                      {hrEmail}
+                    </a>
+                  </li>
+                ) : null}
                 {phone ? (
                   <li>
                     <a
