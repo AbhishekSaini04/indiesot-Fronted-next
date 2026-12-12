@@ -1,5 +1,4 @@
-# IndieSoft — Website
-
+# IndieSoft — Website.
 The IndieSoft marketing website: a product-first site presenting IndieSoft's own software
 products (Dairy360, Print360, Nexora) alongside its engineering services.
 
