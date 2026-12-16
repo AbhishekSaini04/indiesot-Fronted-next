@@ -20,7 +20,7 @@ const csp = [
   "img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com",
   "font-src 'self' data:",
   `connect-src 'self' https://formspree.io https://api.web3forms.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com${isPreview ? ' https://vercel.live wss://ws-us3.pusher.com' : ''}`,
-  `frame-src ${isPreview ? 'https://vercel.live' : "'none'"}`,
+  `frame-src ${isPreview ? "'self' https://vercel.live" : "'self'"}`,
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

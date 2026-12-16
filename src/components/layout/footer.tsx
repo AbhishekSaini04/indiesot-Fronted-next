@@ -148,11 +148,11 @@ export function Footer({
               {/* The real contact channels (OQ-5), kept to the brand column so the
                   Company/Products/Resources link columns stay clean. `tel:` strips
                   the display spaces; both values come from `SITE`. */}
-              <ul className="mt-6 flex flex-col gap-2">
+              <ul className="mt-4 flex flex-col">
                 <li>
                   <a
                     href={`mailto:${email}`}
-                    className="text-small text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
+                    className="inline-flex min-h-(--touch-target-min) items-center text-small text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
                   >
                     {email}
                   </a>
@@ -161,7 +161,7 @@ export function Footer({
                   <li>
                     <a
                       href={`mailto:${hrEmail}`}
-                      className="text-small text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
+                      className="inline-flex min-h-(--touch-target-min) items-center text-small text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
                     >
                       {hrEmail}
                     </a>
@@ -171,7 +171,7 @@ export function Footer({
                   <li>
                     <a
                       href={`tel:${phone.replace(/\s+/g, '')}`}
-                      className="text-small text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
+                      className="inline-flex min-h-(--touch-target-min) items-center text-small text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
                     >
                       {phone}
                     </a>

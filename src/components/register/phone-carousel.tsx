@@ -103,7 +103,7 @@ export function PhoneCarousel({
         <p aria-live="polite" className="text-small font-semibold text-white">
           {slides[index]?.name}
         </p>
-        <div className="pointer-events-auto mt-2 flex justify-center gap-1">
+        <div className="pointer-events-auto mt-2 flex justify-center gap-0">
           {slides.map((slide, i) => (
             <button
               key={slide.slug}
@@ -111,7 +111,7 @@ export function PhoneCarousel({
               onClick={() => goTo(i)}
               aria-label={`Show ${slide.name}`}
               aria-current={i === index}
-              className="flex size-4 items-center justify-center"
+              className="flex size-6 items-center justify-center"
             >
               <span
                 className={
