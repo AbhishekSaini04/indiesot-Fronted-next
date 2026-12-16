@@ -75,6 +75,19 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
+  async redirects() {
+    const removedProductSlugs = [
+      'schemme',
+      'chatters',
+      'usa-explorex',
+      'student-management-system',
+    ];
+    return removedProductSlugs.map((slug) => ({
+      source: `/products/${slug}`,
+      destination: '/products',
+      permanent: true,
+    }));
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

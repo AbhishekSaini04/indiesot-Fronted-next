@@ -40,7 +40,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/dev/', '/api/'],
+      disallow: ['/dev/', '/api/', '/cdn-cgi/'],
     },
     sitemap: absoluteUrl('/sitemap.xml'),
     host: SITE.url,
