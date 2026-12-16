@@ -19,6 +19,123 @@ type Draft = Omit<BlogPost, 'readingMinutes' | 'author' | 'featured'> & {
 
 const drafts: readonly Draft[] = [
   {
+    slug: 'gpt-6-3-astra-persistent-mode-pricing-business-guide',
+    title:
+      'GPT-6.3 Astra explained: Persistent Mode, video tokens, pricing and what teams should know',
+    description:
+      'OpenAI launched GPT-6.3 Astra on 11 Dec 2026 with Persistent Mode coding, native audio/video tokens, 1.05M context and $8/$40 API pricing. Here is a practical guide.',
+    category: 'AI',
+    publishedAt: '2026-12-17',
+    relatedSlugs: [
+      'google-nano-banana-3-gemini-transcribe-live-business-guide',
+      'ai-agents-vs-automation-small-business',
+      'on-device-ai-business-apps',
+    ],
+    body: `
+On **11 December 2026**, OpenAI launched **GPT-6.3 Astra**, its latest flagship reasoning model across ChatGPT, the OpenAI API, Codex and GitHub Copilot. Rather than chasing flashy chat demos, GPT-6.3 Astra focuses on two things software and operations teams actually care about: **long-running autonomous coding** and **native audio and video understanding**.
+
+Here is what changed, what it costs, and where it genuinely helps a growing business.
+
+![Isometric illustration of autonomous multimodal AI coding with video, audio and persistent execution loops](/blog/gpt-63-astra/astra-hero.webp)
+
+## 1. Persistent Mode: AI that keeps working across hours
+
+Earlier coding assistants handled one prompt at a time: you asked for a function, ran it, copied back the error, and repeated the loop. With **Persistent Mode** inside Codex, GitHub Copilot and the Responses API, **GPT-6.3 Astra** can plan a multi-step engineering change, edit files, run tests, read terminal errors and correct its own mistakes over extended tasks—sometimes running autonomously for hours on complex migrations or bug hunts.
+
+Alongside the release, OpenAI also raised usage quotas **3x** for ChatGPT Plus, Pro and Business subscribers so teams hit rate caps less often during heavy sprints.
+
+## 2. Native audio and video frames as tokens
+
+Instead of converting speech into plain text or relying on isolated screenshots, **GPT-6.3 Astra** processes raw audio streams (including tone and background context) and consecutive video frames natively inside one model.
+
+For businesses building products, that unlocks more natural workflows:
+
+- **QA and bug reproduction:** feed a short screen recording of a broken checkout flow alongside logs so an engineer gets an immediate diagnosis.
+- **Voice-led support and field tools:** analyse customer support calls where background noise or tone matters, alongside structured ticket history.
+- **Faster multimodal agents:** fewer separate transcription and vision glue services to maintain in production.
+
+![GPT-6.3 Astra launch summary: Persistent Mode, native video and audio, 1.05M context and API pricing](/blog/gpt-63-astra/astra-specs.webp)
+
+## 3. Context window and API pricing breakdown
+
+OpenAI kept standard API pricing steady for **gpt-6.3-astra** while keeping its **1,050,000-token context window** (up to 922,000 input tokens and 128,000 output tokens):
+
+- **Standard input:** $8.00 per million tokens ($0.40 per million with prompt caching)
+- **Standard output:** $40.00 per million tokens
+- **Long-context requests (over 272,000 input tokens):** $16.00 input ($0.80 cached) and $60.00 output per million tokens
+
+For most business apps, the biggest cost lever is **prompt caching**. Sending the same system instructions, database schema or product catalogue repeatedly at $0.40 instead of $8.00 cuts API bills dramatically—which matters when Indian tech surveys this month show over 70% of leaders closely tracking inference spend.
+
+## Where GPT-6.3 Astra fits (and where it does not)
+
+Persistent coding agents are great at boilerplate, test generation, framework upgrades and first-draft migrations. They are still **not** a substitute for clear product architecture, security reviews or human accountability—especially when shipping software that handles GST billing, customer PII or UPI flows.
+
+Before turning autonomous agents loose on a live codebase, pair them with strict rules, automated checks and [proper business data structure](/blog/prepare-business-data-for-ai). And if you are choosing between global models and Indian-language stacks like [Chariot-1](/blog/chariot-1-indian-language-ai-models-business) or [Google’s December AI tools](/blog/google-nano-banana-3-gemini-transcribe-live-business-guide), design your backend so the model layer stays swappable.
+
+Need AI features, workflow automation or custom software built cleanly for your business? [Talk to IndieSoft](/contact).
+
+Sources: [OpenAI](https://openai.com/) and [GitHub Copilot](https://github.com/features/copilot).
+`,
+  },
+  {
+    slug: 'vibe-coding-vs-production-software-security-technical-debt',
+    title: 'Vibe coding vs production software: why AI-built apps break and how to fix them safely',
+    description:
+      'AI app builders and vibe coding ship prototypes in hours, but often leave broken auth, leaked keys and tangled code. Here is how small businesses fix production risk.',
+    category: 'Engineering',
+    publishedAt: '2026-12-17',
+    relatedSlugs: [
+      'big-tech-post-quantum-encryption-warning-new-y2k-for-business',
+      'questions-before-hiring-a-software-developer',
+      'custom-erp-vs-tally-vs-ready-made',
+    ],
+    body: `
+In 2026, almost anyone can build a working software demo in an afternoon. Using conversational AI tools—widely called **vibe coding**—founders, clinic owners and operations managers can describe a dashboard, booking portal or CRM in plain English and watch screens appear in minutes.
+
+For testing an idea, that speed is amazing. The trouble starts when that weekend prototype becomes live business software handling real customer data, payments and daily operations.
+
+Meanwhile, hiring data released in India in mid-December 2026 (including Naukri’s year-end JobSpeak report) shows why the market is splitting: demand for specialised **AI and software engineering** rose **29% year-on-year**, even as routine coding slowed down. Businesses do not struggle to generate first drafts anymore—they struggle to make AI-generated software **secure, reliable and maintainable**.
+
+![Editorial illustration comparing tangled fragile prototypes on the left with clean modular software architecture on the right](/blog/vibe-coding-debt/vibe-vs-architecture-hero.webp)
+
+## Why vibe-coded apps break in production
+
+Traditional technical debt happens when engineers consciously take a shortcut to hit a deadline. Vibe-coding debt is different: **nobody on the team actually read the code**, so the failure modes stay invisible until real users hit them.
+
+Three problems show up again and again when we audit AI-built business apps:
+
+1. **Missing authorisation checks:** AI tools optimise to make the happy path work fast. Pages load, forms save—but API routes often forget to check whether the logged-in user actually owns that invoice, patient record or order (Broken Object-Level Authorisation), or leave database row-level security turned off.
+2. **Exposed keys and secrets:** API keys, database URLs, JWT secrets and payment credentials frequently end up pasted directly inside client-side bundles or tracked files instead of locked server environment variables.
+3. **Architecture drift:** After twenty back-and-forth prompts, one feature queries the database directly, another uses an inconsistent helper, and a third duplicates validation rules. Fixing one bug breaks two unrelated screens.
+
+![Three risks in unreviewed vibe-coded apps: missing access rules, leaked keys and architecture drift](/blog/vibe-coding-debt/vibe-coding-risks.webp)
+
+## The hidden cost: the “maintenance cliff”
+
+Many small businesses treat an AI-generated portal as “just an internal tool”, put it on a public link, and load real client details into it. Six months later, when GST rules change, a third-party API updates or a customer asks for role-based logins, the original prompts stop working—and untangling an unread codebase costs far more time and money than building cleanly from the start.
+
+That does not mean you should avoid AI tools. In fact, modern teams use AI heavily—just with **engineering discipline** around it.
+
+## Five rules to turn an AI prototype into safe production software
+
+If you already built an MVP with AI—or plan to—follow these five rules before real customers depend on it:
+
+1. **Put authentication and permissions on the server:** never rely on hiding buttons in the UI; verify user roles and record ownership on every API endpoint and database query.
+2. **Scan for hardcoded secrets:** audit environment files and frontend builds so no API key, admin token or database password ships to the browser.
+3. **Add rate limits, input validation and security headers:** protect login, enquiry and lookup routes from abuse, spam and injection attacks.
+4. **Enforce build-time checks:** strict TypeScript, linting and automated smoke tests catch broken contracts before customers see a blank screen.
+5. **Own your code and hosting:** make sure your database, domain and source repository sit in accounts your business controls—never locked inside a proprietary toy builder.
+
+## Rescue an existing app or build cleanly from day one
+
+At IndieSoft, we build web apps, mobile apps and custom ERPs that stay fast, documented and easy to maintain—and we regularly help founders turn rough AI prototypes into clean, secure production systems with full source-code ownership.
+
+If your AI-built app is starting to break, slow down or worry you on security, [book a free call](/contact) and we will review it honestly with a written plan. You can also read our [10 questions before hiring a developer](/blog/questions-before-hiring-a-software-developer) or our guide on [Big Tech’s encryption and legacy software warning](/blog/big-tech-post-quantum-encryption-warning-new-y2k-for-business).
+
+Sources: [CERT-In cybersecurity guidance](https://www.cert-in.org.in/) and [OpenAI engineering updates](https://openai.com/).
+`,
+  },
+  {
     slug: 'big-tech-post-quantum-encryption-warning-new-y2k-for-business',
     title:
       'Big Tech’s joint encryption warning and AI’s “new Y2K moment”: what businesses should fix',
