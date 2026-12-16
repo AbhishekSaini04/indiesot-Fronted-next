@@ -38,12 +38,21 @@ export function FooterColumn({ column }: FooterColumnProps) {
       <ul className="mt-3 flex flex-col">
         {column.links.map((link) => (
           <li key={link.href}>
-            <Link
-              href={link.href}
-              className="flex h-(--touch-target-min) items-center text-small text-ink-muted transition-colors hover:text-ink"
-            >
-              {link.label}
-            </Link>
+            {link.href.endsWith('.xml') ? (
+              <a
+                href={link.href}
+                className="flex h-(--touch-target-min) items-center text-small text-ink-muted transition-colors hover:text-ink"
+              >
+                {link.label}
+              </a>
+            ) : (
+              <Link
+                href={link.href}
+                className="flex h-(--touch-target-min) items-center text-small text-ink-muted transition-colors hover:text-ink"
+              >
+                {link.label}
+              </Link>
+            )}
           </li>
         ))}
       </ul>

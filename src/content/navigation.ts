@@ -126,6 +126,7 @@ export const footerColumns: readonly FooterColumn[] = [
         label: page.name,
         href: landingPath(page),
       })),
+      { label: 'Sitemap', href: ROUTES.sitemap },
     ],
   },
   {

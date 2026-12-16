@@ -149,8 +149,10 @@ export const SITE = {
   /** Bing Webmaster Tools verification code (`msvalidate.01` meta content value). */
   bingSiteVerification: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim() ?? '',
   availability: '',
-  /** Public by design (web3forms.com keys are meant for the browser). Empty -> the
-   *  contact form falls back to opening the visitor's email app. */
+  /** Formspree endpoint for contact form submissions (public form action URL). */
+  formspreeEndpoint:
+    process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT?.trim() || 'https://formspree.io/f/mnpvzoky',
+  /** Public by design (web3forms.com keys are meant for the browser). Empty -> fallback. */
   web3formsKey: process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim() ?? '',
   web3formsEndpoint: 'https://api.web3forms.com/submit',
   whatsappBase: 'https://wa.me/',

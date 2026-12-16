@@ -54,6 +54,7 @@ export interface SiteConfig {
   readonly googleSiteVerification: string;
   readonly bingSiteVerification: string;
   readonly availability: string;
+  readonly formspreeEndpoint: string;
   readonly web3formsKey: string;
   readonly web3formsEndpoint: string;
   readonly whatsappBase: string;

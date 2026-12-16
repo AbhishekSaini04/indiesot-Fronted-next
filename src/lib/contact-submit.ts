@@ -58,9 +58,10 @@ export async function submitContact(s: ContactSubmission): Promise<SubmissionRes
     };
   }
   const subject = `Website enquiry: ${s.subject}`;
+  const formspreeUrl: string = SITE.formspreeEndpoint;
   const key: string = SITE.web3formsKey;
 
-  if (!key) {
+  if (!formspreeUrl && !key) {
     window.location.href = emailHref(subject, asText(s));
     return {
       ok: true,
@@ -69,6 +70,27 @@ export async function submitContact(s: ContactSubmission): Promise<SubmissionRes
   }
 
   try {
+    if (formspreeUrl) {
+      const response = await fetch(formspreeUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          _subject: subject,
+          name: s.name,
+          email: s.email,
+          ...(s.phone ? { phone: s.phone } : {}),
+          ...(s.company ? { company: s.company } : {}),
+          subject: s.subject,
+          ...(s.budget ? { budget: s.budget } : {}),
+          message: s.message,
+        }),
+      });
+      const data = (await response.json()) as { ok?: boolean };
+      if (!response.ok || data.ok === false) throw new Error('rejected');
+      rememberSend(now);
+      return { ok: true, message: `Sent. We will reply to ${s.email}.` };
+    }
+
     const response = await fetch(SITE.web3formsEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

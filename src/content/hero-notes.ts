@@ -87,17 +87,6 @@ export const heroNotes: Readonly<Record<string, RegisterNote>> = {
       ['Follow up kal!!'],
     ],
   },
-  schemme: {
-    title: 'Yojana list',
-    lines: [
-      ['PM Kisan', 'eligible?'],
-      ['Scholarship', 'form kahan?'],
-      ['Ayushman card', 'documents?'],
-      ['~~Purani scheme~~', 'band'],
-      ['Income limit', '??'],
-      ['Mere liye kaun si yojana?'],
-    ],
-  },
   'college-paao': {
     title: 'College list',
     lines: [

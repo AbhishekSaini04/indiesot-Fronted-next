@@ -26,7 +26,8 @@ export type StaticRoute =
   | '/legal/terms'
   | '/legal/refunds'
   | '/industries'
-  | '/designs';
+  | '/designs'
+  | '/sitemap.xml';
 
 /**
  * `/certificates/verify/${string}` — NOT `/certificates/${string}`.
@@ -72,6 +73,7 @@ export const ROUTES = {
   refunds: '/legal/refunds',
   industries: '/industries',
   designs: '/designs',
+  sitemap: '/sitemap.xml',
 } as const satisfies Record<string, StaticRoute>;
 
 /**
