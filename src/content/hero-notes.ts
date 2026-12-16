@@ -21,6 +21,17 @@ export const heroNotes: Readonly<Record<string, RegisterNote>> = {
       ['Total dobara jodo!!'],
     ],
   },
+  split360: {
+    title: 'Goa trip · hisaab',
+    lines: [
+      ['Cab — Aman', '₹1,800'],
+      ['Dinner · 5 log', '360 each?'],
+      ['~~Rohan ne diya~~', 'yaad nahi'],
+      ['Hotel advance', 'pool me kitna?'],
+      ['UPI screenshot', 'WhatsApp pe kho gaya'],
+      ['Total kaun bhejega!!'],
+    ],
+  },
   gsm360: {
     title: 'Repair register',
     lines: [

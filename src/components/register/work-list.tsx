@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 
 import { ProjectLinks } from '@/components/register/project-links';
@@ -79,8 +80,26 @@ export function ProjectGrid({
             <Link href={`/products/${project.slug}`} tabIndex={-1} aria-hidden="true">
               <ProjectVisual product={project} showMobile={false} />
             </Link>
+          ) : project.screenshots?.mobile ? (
+            <Link href={`/products/${project.slug}`} tabIndex={-1} aria-hidden="true">
+              <figure className="flex aspect-[16/10] items-center justify-center overflow-hidden rounded-lg border border-line bg-surface p-4 shadow-md">
+                <div className="h-full overflow-hidden rounded-xl border-4 border-ink bg-ink shadow-md">
+                  <Image
+                    src={project.screenshots.mobile}
+                    alt={`${project.name} app on a phone`}
+                    width={585}
+                    height={1266}
+                    loading="lazy"
+                    sizes="(min-width: 1280px) 180px, (min-width: 768px) 16vw, 40vw"
+                    className="h-full w-auto"
+                  />
+                </div>
+              </figure>
+            </Link>
           ) : null}
-          <div className={project.screenshots?.desktop ? 'mt-5' : ''}>
+          <div
+            className={project.screenshots?.desktop || project.screenshots?.mobile ? 'mt-5' : ''}
+          >
             <div className="flex flex-wrap items-center gap-3">
               <h3 className="text-h3 text-ink">
                 <Link

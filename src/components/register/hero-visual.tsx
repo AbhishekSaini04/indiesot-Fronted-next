@@ -8,7 +8,10 @@ import { products } from '@/content/products';
  * paper before. Projects without a written note are left out.
  */
 const slides = products
-  .filter((product) => product.screenshots?.mobile && heroNotes[product.slug])
+  .filter(
+    (product) =>
+      !product.isCollegeProject && product.screenshots?.mobile && heroNotes[product.slug],
+  )
   .map((product) => ({
     slug: product.slug,
     name: product.name,

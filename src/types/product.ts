@@ -106,6 +106,8 @@ export interface ProductSummary {
   readonly dashboard?: DashboardPreviewSpec;
   /** 'product' = our own software; 'project' = a website or app we built. */
   readonly group: 'product' | 'project';
+  /** True for university/college fest projects kept out of primary homepage showcases. */
+  readonly isCollegeProject?: boolean;
   /** Real screenshots under /public, e.g. '/work/dairy360-desktop.webp'. */
   readonly screenshots?: { readonly desktop?: string; readonly mobile?: string };
   readonly liveUrl?: string;

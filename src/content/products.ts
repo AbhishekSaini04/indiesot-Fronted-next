@@ -217,72 +217,6 @@ export const products: readonly Product[] = [
     icon: Smartphone,
   },
   {
-    slug: 'rhythm-dcrust',
-    name: "Rhythm '26 (Samanvay)",
-    group: 'project',
-    status: 'Live',
-    summary:
-      'Official website of Rhythm, the annual cultural fest of DCRUST Murthal: events, schedules and registrations.',
-    highlights: ['Event registration', 'Schedules', 'Gallery', 'Student participation'],
-    problem:
-      'A university cultural fest needs one place where thousands of students can find events, check the schedule and register, and it has to stay fast on festival day.',
-    built: [
-      'Official festival portal for event registration, schedules and student participation.',
-      'Built on Next.js with server-side rendering, so pages load quickly for thousands of students.',
-    ],
-    tech: ['Next.js', 'REST APIs'],
-    period: 'October 2026',
-    liveUrl: 'https://rhythmdcrust.in',
-    screenshots: { desktop: '/work/rhythm-desktop.webp', mobile: '/work/rhythm-mobile.webp' },
-    cta: { label: "See Rhythm '26", href: '/products/rhythm-dcrust' },
-    icon: Music,
-  },
-  {
-    slug: 'rhythm-25',
-    name: "Rhythm '25",
-    group: 'project',
-    status: 'Live',
-    summary:
-      "Website for the 2025 edition of Rhythm, DCRUST Murthal's cultural fest: events, schedule, registration, gallery and sponsors.",
-    highlights: ['Event listings', 'Schedule', 'Registration', 'Gallery', 'Sponsors', 'Countdown'],
-    role: 'Co-coordinator, web development committee',
-    problem:
-      'The 2025 edition of the fest needed a website for events, the schedule, registrations, the gallery and sponsors, ready before the fest dates.',
-    built: [
-      'Festival website with events, schedule, registration, gallery, directions and sponsors.',
-      'Built on Next.js and deployed on Vercel.',
-    ],
-    tech: ['Next.js', 'Vercel'],
-    period: 'November 2025',
-    liveUrl: 'https://rhythm-dcrust.vercel.app',
-    screenshots: { desktop: '/work/rhythm25-desktop.webp', mobile: '/work/rhythm25-mobile.webp' },
-    cta: { label: "See Rhythm '25", href: '/products/rhythm-25' },
-    icon: Music,
-  },
-  {
-    slug: 'technova-26',
-    name: "Technova '26",
-    group: 'project',
-    status: 'Live',
-    summary:
-      'Website of Technova, the annual technical fest of DCRUST Murthal, with registrations, events and contest submissions.',
-    highlights: ['User registration', 'Event tracking', 'Contest submissions'],
-    role: 'Backend and REST APIs',
-    problem:
-      'A university tech fest has a short, busy registration window. Registrations and contest submissions must not fail under load.',
-    built: [
-      'Designed and built the backend and REST APIs for the festival portal.',
-      'API endpoints for user registration, event tracking and contest submissions.',
-    ],
-    tech: ['MongoDB', 'Express', 'React', 'Node.js'],
-    period: 'February 2026 – March 2026',
-    liveUrl: 'https://technovadcrust.org',
-    githubUrl: 'https://github.com/AbhishekSaini04/technova26--backend',
-    screenshots: { desktop: '/work/technova-desktop.webp', mobile: '/work/technova-mobile.webp' },
-    cta: { label: "See Technova '26", href: '/products/technova-26' },
-    icon: Cpu,
-  },
-  {
     slug: 'paradocent',
     name: 'ParadoCent',
     group: 'project',
@@ -328,6 +262,75 @@ export const products: readonly Product[] = [
     },
     cta: { label: 'See College Paao', href: '/products/college-paao' },
     icon: School,
+  },
+  {
+    slug: 'rhythm-dcrust',
+    name: "Rhythm '26 (Samanvay)",
+    group: 'project',
+    isCollegeProject: true,
+    status: 'Live',
+    summary:
+      'Official website of Rhythm, the annual cultural fest of DCRUST Murthal: events, schedules and registrations.',
+    highlights: ['Event registration', 'Schedules', 'Gallery', 'Student participation'],
+    problem:
+      'A university cultural fest needs one place where thousands of students can find events, check the schedule and register, and it has to stay fast on festival day.',
+    built: [
+      'Official festival portal for event registration, schedules and student participation.',
+      'Built on Next.js with server-side rendering, so pages load quickly for thousands of students.',
+    ],
+    tech: ['Next.js', 'REST APIs'],
+    period: 'October 2026',
+    liveUrl: 'https://rhythmdcrust.in',
+    screenshots: { desktop: '/work/rhythm-desktop.webp', mobile: '/work/rhythm-mobile.webp' },
+    cta: { label: "See Rhythm '26", href: '/products/rhythm-dcrust' },
+    icon: Music,
+  },
+  {
+    slug: 'rhythm-25',
+    name: "Rhythm '25",
+    group: 'project',
+    isCollegeProject: true,
+    status: 'Live',
+    summary:
+      "Website for the 2025 edition of Rhythm, DCRUST Murthal's cultural fest: events, schedule, registration, gallery and sponsors.",
+    highlights: ['Event listings', 'Schedule', 'Registration', 'Gallery', 'Sponsors', 'Countdown'],
+    role: 'Co-coordinator, web development committee',
+    problem:
+      'The 2025 edition of the fest needed a website for events, the schedule, registrations, the gallery and sponsors, ready before the fest dates.',
+    built: [
+      'Festival website with events, schedule, registration, gallery, directions and sponsors.',
+      'Built on Next.js and deployed on Vercel.',
+    ],
+    tech: ['Next.js', 'Vercel'],
+    period: 'November 2025',
+    liveUrl: 'https://rhythm-dcrust.vercel.app',
+    screenshots: { desktop: '/work/rhythm25-desktop.webp', mobile: '/work/rhythm25-mobile.webp' },
+    cta: { label: "See Rhythm '25", href: '/products/rhythm-25' },
+    icon: Music,
+  },
+  {
+    slug: 'technova-26',
+    name: "Technova '26",
+    group: 'project',
+    isCollegeProject: true,
+    status: 'Live',
+    summary:
+      'Website of Technova, the annual technical fest of DCRUST Murthal, with registrations, events and contest submissions.',
+    highlights: ['User registration', 'Event tracking', 'Contest submissions'],
+    role: 'Backend and REST APIs',
+    problem:
+      'A university tech fest has a short, busy registration window. Registrations and contest submissions must not fail under load.',
+    built: [
+      'Designed and built the backend and REST APIs for the festival portal.',
+      'API endpoints for user registration, event tracking and contest submissions.',
+    ],
+    tech: ['MongoDB', 'Express', 'React', 'Node.js'],
+    period: 'February 2026 – March 2026',
+    liveUrl: 'https://technovadcrust.org',
+    githubUrl: 'https://github.com/AbhishekSaini04/technova26--backend',
+    screenshots: { desktop: '/work/technova-desktop.webp', mobile: '/work/technova-mobile.webp' },
+    cta: { label: "See Technova '26", href: '/products/technova-26' },
+    icon: Cpu,
   },
 ];
 

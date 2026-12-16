@@ -53,7 +53,11 @@ export const metadata: Metadata = buildMetadata({
 export default function HomePage() {
   const whatsapp = whatsappHref();
   const allWork = [...ownProducts, ...projects];
-  const designs = allWork.filter((item) => item.screenshots?.mobile).slice(0, 6);
+  const featuredWork = allWork.filter((item) => !item.isCollegeProject);
+  const recentWork = featuredWork
+    .filter((item) => item.screenshots?.desktop || item.screenshots?.mobile)
+    .slice(0, 6);
+  const designs = featuredWork.filter((item) => item.screenshots?.mobile).slice(0, 5);
   const faqSchema = buildFaqPageSchema(freelanceFaqs, `${absoluteUrl(ROUTES.home)}#questions`);
 
   return (
@@ -134,10 +138,7 @@ export default function HomePage() {
           Websites, apps and ERP systems we have designed and built. Most are live: open them and
           try.
         </p>
-        <ProjectGrid
-          projects={allWork.filter((item) => item.screenshots?.desktop).slice(0, 6)}
-          mobileLimit={4}
-        />
+        <ProjectGrid projects={recentWork} mobileLimit={4} />
         <div className="mt-12">
           <Button href={ROUTES.products} variant="secondary" size="lg">
             {`See all ${allWork.length} projects`}
@@ -146,7 +147,7 @@ export default function HomePage() {
       </RegisterRow>
 
       <RegisterRow id="designs" label="Designs" meta="On phones, where most visitors are">
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {designs.map((design) => (
             <li key={design.slug}>
               <Link href={`${ROUTES.designs}#${design.slug}`} className="group block">
