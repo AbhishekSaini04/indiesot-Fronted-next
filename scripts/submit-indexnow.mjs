@@ -3,9 +3,11 @@
  * Usage: `npm run indexnow` (run after deploying changes to production).
  */
 
-const SITE_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || 'https://indiesoft.in').replace(/\/$/, '');
+const SITE_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.indiesoft.in').replace(
+  /\/$/,
+  '',
+);
 const INDEXNOW_KEY = '7a9f3c2e8b1d4a6f9c0e2b5d8a1f3e7c';
-const KEY_LOCATION = `${SITE_ORIGIN}/${INDEXNOW_KEY}.txt`;
 
 async function main() {
   const sitemapUrl = `${SITE_ORIGIN}/sitemap.xml`;
@@ -19,11 +21,12 @@ async function main() {
     throw new Error(`No <loc> URLs found in ${sitemapUrl}`);
   }
 
-  const host = new URL(SITE_ORIGIN).host;
+  const canonicalOrigin = new URL(urls[0]).origin;
+  const host = new URL(canonicalOrigin).host;
   const payload = {
     host,
     key: INDEXNOW_KEY,
-    keyLocation: KEY_LOCATION,
+    keyLocation: `${canonicalOrigin}/${INDEXNOW_KEY}.txt`,
     urlList: urls,
   };
 
