@@ -14,6 +14,7 @@ import type {
   OrganizationSchema,
   SoftwareApplicationSchema,
   WebPageSchema,
+  WebSiteSchema,
 } from '@/types/json-ld';
 import type { Product } from '@/types/product';
 
@@ -125,6 +126,18 @@ export function buildServiceSchema(input: {
           },
         }
       : {}),
+  };
+}
+
+export function buildWebSiteSchema(): WebSiteSchema {
+  return {
+    '@context': SCHEMA_CONTEXT,
+    '@type': 'WebSite',
+    '@id': `${SITE.url}/#website`,
+    name: SITE.name,
+    alternateName: ['indiesoft.in', 'IndieSoft India'],
+    url: SITE.url,
+    publisher: { '@id': ORGANIZATION_ID },
   };
 }
 

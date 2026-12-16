@@ -28,7 +28,16 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: SITE.defaultTitle, template: SITE.titleTemplate },
   description: SITE.description,
-  ...(SITE.googleSiteVerification ? { verification: { google: SITE.googleSiteVerification } } : {}),
+  ...(SITE.googleSiteVerification || SITE.bingSiteVerification
+    ? {
+        verification: {
+          ...(SITE.googleSiteVerification ? { google: SITE.googleSiteVerification } : {}),
+          ...(SITE.bingSiteVerification
+            ? { other: { 'msvalidate.01': SITE.bingSiteVerification } }
+            : {}),
+        },
+      }
+    : {}),
 };
 
 export const viewport: Viewport = {

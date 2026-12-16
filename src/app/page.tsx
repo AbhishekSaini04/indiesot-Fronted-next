@@ -25,7 +25,7 @@ import {
 import { landingPagesOf, landingPath } from '@/content/landing';
 import { ownProducts, projects } from '@/content/products';
 import { whatsappHref } from '@/lib/contact-links';
-import { buildFaqPageSchema, buildLocalBusinessSchema } from '@/lib/json-ld';
+import { buildFaqPageSchema, buildLocalBusinessSchema, buildWebSiteSchema } from '@/lib/json-ld';
 import { buildMetadata } from '@/lib/metadata';
 import { SITE } from '@/lib/site';
 import { absoluteUrl } from '@/lib/url';
@@ -33,6 +33,16 @@ import { absoluteUrl } from '@/lib/url';
 export const metadata: Metadata = buildMetadata({
   description: SITE.description,
   path: ROUTES.home,
+  keywords: [
+    'IndieSoft',
+    'indiesoft.in',
+    'IndieSoft software company',
+    'software development company Sonipat',
+    'Dairy360',
+    'Split360',
+    'Print360',
+    'GSM360',
+  ],
 });
 
 /**
@@ -48,6 +58,7 @@ export default function HomePage() {
 
   return (
     <>
+      <JsonLd schema={buildWebSiteSchema()} />
       <JsonLd schema={buildLocalBusinessSchema()} />
       {faqSchema ? <JsonLd schema={faqSchema} /> : null}
 

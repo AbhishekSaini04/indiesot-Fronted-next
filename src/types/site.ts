@@ -52,6 +52,7 @@ export interface SiteConfig {
   };
   readonly areaServed: readonly string[];
   readonly googleSiteVerification: string;
+  readonly bingSiteVerification: string;
   readonly availability: string;
   readonly web3formsKey: string;
   readonly web3formsEndpoint: string;

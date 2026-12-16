@@ -146,6 +146,8 @@ export const SITE = {
   areaServed: ['Sonipat', 'Sirsa', 'Panipat', 'Delhi NCR', 'Haryana', 'India'],
   /** Google Search Console HTML-tag verification code (the `content` value only). */
   googleSiteVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ?? '',
+  /** Bing Webmaster Tools verification code (`msvalidate.01` meta content value). */
+  bingSiteVerification: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim() ?? '',
   availability: '',
   /** Public by design (web3forms.com keys are meant for the browser). Empty -> the
    *  contact form falls back to opening the visitor's email app. */
@@ -179,9 +181,12 @@ export const SITE = {
    */
   themeColor: '#FFFFFF',
   backgroundColor: '#FFFFFF',
-  /** The founder's public profiles, from his resume (12 Nov 2026). */
+  /** Official IndieSoft brand and founder profiles. Feeds Organization.sameAs. */
   social: {
     companyLinkedin: 'https://www.linkedin.com/company/indiesoft-in',
+    instagram: 'https://www.instagram.com/indiesoft.in/',
+    youtube: 'https://www.youtube.com/@IndieSoft',
+    threads: 'https://www.threads.com/@indiesoft.in',
     linkedin: 'https://www.linkedin.com/in/abhisheksaini04/',
     github: 'https://github.com/AbhishekSaini04',
   },

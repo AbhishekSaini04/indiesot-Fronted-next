@@ -320,6 +320,16 @@ export interface ServiceSchema {
   };
 }
 
+export interface WebSiteSchema {
+  readonly '@context': SchemaContext;
+  readonly '@type': 'WebSite';
+  readonly '@id': string;
+  readonly name: string;
+  readonly alternateName?: readonly string[];
+  readonly url: string;
+  readonly publisher: SchemaRef;
+}
+
 export type JsonLdSchema =
   | LocalBusinessSchema
   | ServiceSchema
@@ -330,4 +340,5 @@ export type JsonLdSchema =
   | FAQPageSchema
   | BreadcrumbListSchema
   | EducationalOccupationalCredentialSchema
-  | WebPageSchema;
+  | WebPageSchema
+  | WebSiteSchema;
