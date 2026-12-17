@@ -19,6 +19,103 @@ type Draft = Omit<BlogPost, 'readingMinutes' | 'author' | 'featured'> & {
 
 const drafts: readonly Draft[] = [
   {
+    slug: 'offline-thermal-printer-billing-app-india-print360',
+    title:
+      'Offline thermal billing app for Android: how shops print Bluetooth bills without internet',
+    description:
+      'Need an offline billing app for Android with Bluetooth thermal printing and QR bills? Learn how Print360 helps shops, dairies and field staff print receipts anywhere.',
+    category: 'Mobile',
+    publishedAt: '2026-12-17',
+    relatedSlugs: [
+      'dairy360-dairy-erp-milk-collection-software',
+      'custom-erp-vs-tally-vs-ready-made',
+      'split360-android-app-google-play-store-launch',
+    ],
+    body: `
+Shops, delivery vans, wholesale counters and dairy collection centres across India share the same everyday problem: the customer is standing at the counter, the network bar drops, and a cloud-only billing app refuses to open or print.
+
+When billing stalls, staff fall back to handwritten paper slips. Carbon copies go missing, daily totals do not match at closing time, and customers walk away without a clean receipt or QR code to pay on.
+
+![Editorial illustration showing an Android phone sending a receipt wirelessly to a Bluetooth thermal printer with a QR code](/blog/print360-thermal/print360-hero.webp)
+
+## Why internet-only billing breaks on the shop floor
+
+Most billing tools look fine in an office on broadband, then struggle in real Indian field conditions:
+
+- **Spotty indoor and rural connectivity:** basements, godowns, busy markets and highway routes lose signal right when a bill needs to go out.
+- **Desktop printer bottlenecks:** many small counters do not have space, power backup or need for an A4 laser printer and billing PC.
+- **Re-entering handwritten bills:** if field staff write bills in a pocket book and someone types them into Excel at night, mistakes slip in every single week.
+
+## What an offline-first thermal billing app actually needs
+
+If you are choosing or building an **offline billing app for Android** paired with a **58mm or 80mm Bluetooth thermal printer**, check these essentials first:
+
+- **Zero-network bill creation:** add items, calculate totals and save invoices directly to local device storage first—without waiting for a server round-trip.
+- **Fast Bluetooth thermal printing:** pair once with a portable ESC/POS thermal printer and print crisp receipts in seconds.
+- **Built-in QR code support:** print scannable payment or reference QR codes directly on the thermal slip so collection happens on the spot.
+- **Clean daily totals:** let the owner inspect billed amounts and pending sync queues without digging through loose slips.
+
+![Print360 offline thermal billing app screen on Android](/work/print360-mobile.webp)
+
+## How Print360 handles offline billing and Bluetooth printing
+
+**[Print360](/products/print360)** is built by IndieSoft specifically for Android devices, shops and field teams that cannot afford slow, cloud-locked billing.
+
+- **Offline-first storage:** create and save invoices locally even in zero-network zones, then sync queued records cleanly once connectivity returns.
+- **Direct Bluetooth printing:** print receipts directly from an Android phone to portable thermal printers with no desktop bridge.
+- **Built for Indian retail and field workflows:** designed alongside our [print shop billing workflows](/industries/print-shop-billing-software) and field collection systems like [Dairy360](/products/dairy360) for businesses across [Sonipat](/locations/sonipat), [Sirsa](/locations/sirsa) and Haryana.
+
+Need an offline thermal billing setup or a custom billing app connected to your existing inventory and accounts? [Explore Print360](/products/print360) or [talk to IndieSoft](/contact) for a written quote.
+`,
+  },
+  {
+    slug: 'mobile-repair-shop-billing-imei-inventory-software-india',
+    title:
+      'Mobile repair shop software in India: tracking job cards, IMEI stock and customer repairs cleanly',
+    description:
+      'Stop losing repair jobs, spare parts and IMEI stock across WhatsApp and registers. See what mobile repair dealers need and how GSM360 organizes daily shop operations.',
+    category: 'ERP',
+    publishedAt: '2026-12-17',
+    relatedSlugs: [
+      'custom-erp-vs-tally-vs-ready-made',
+      'offline-thermal-printer-billing-app-india-print360',
+      'questions-before-hiring-a-software-developer',
+    ],
+    body: `
+Walk into a busy mobile repair shop or phone dealer in India and watch how repairs are tracked: a paper register on the counter, sticky notes on phone backs, part prices discussed on WhatsApp, and IMEI numbers scribbled when buying or selling handsets.
+
+At 10 repairs a week, memory works. At 15 to 40 devices a day—with screens, batteries, third-party technicians, accessories stock and pending balances—mistakes become expensive fast.
+
+![Editorial illustration of a mobile repair desk, IMEI-tagged inventory boxes and a digital service status dashboard](/blog/gsm360-repair/gsm360-hero.webp)
+
+## Where mobile shops lose money on registers and Excel
+
+- **Missing job history:** a customer returns after three days asking whether the display or battery is ready, and nobody remembers who took the device or what estimate was quoted.
+- **Untracked spare parts and accessories:** chargers, tempered glass, batteries and screens leave the shelf without updating stock, leading to dead stock or sudden shortages.
+- **IMEI confusion:** when buying, repairing or reselling devices, tracking serial and IMEI details in chat threads makes warranty checks and audits painful.
+- **Unsettled daily khata:** repair advance paid by UPI, remaining balance collected at pickup, and supplier parts payouts get mixed up at closing time.
+
+## Checklist before picking mobile shop ERP software
+
+Whether you evaluate an off-the-shelf tool or [custom ERP software](/blog/custom-erp-vs-tally-vs-ready-made), make sure it handles these core workflows without slowing down the counter:
+
+- **Structured repair job cards:** capture customer phone number, device model, issue, estimate, advance paid and repair stage in seconds.
+- **IMEI-wise and spare-part inventory:** keep accessories, parts and device stock tied directly to repairs and counter sales.
+- **Clear pickup status:** know immediately which devices are pending parts, in repair, ready for pickup or delivered.
+- **Daily shop accounts:** separate cash, UPI and pending customer balances cleanly every evening.
+
+## How we are building GSM360 for mobile repair shops and dealers
+
+**[GSM360](/products/gsm360)** is IndieSoft’s dedicated ERP for [mobile repair shops and dealers](/industries/mobile-shop-software), currently in active development.
+
+- **End-to-end repair job tracking:** manage incoming devices, repair status updates and customer pickups from one dashboard instead of scattered notebooks.
+- **Inventory and daily shop accounts:** track parts, stock movements and daily shop transactions in a fast web ERP backed by Node.js, React, MongoDB, Redis and BullMQ.
+- **Built to pair with counter billing:** designed alongside our offline billing work in [Print360](/products/print360) and business ERPs across [Sirsa](/locations/sirsa), [Sonipat](/locations/sonipat) and [Delhi NCR](/locations/delhi-ncr).
+
+Running a mobile repair centre, wholesale counter or service chain and want a tailored ERP you actually own? [See GSM360](/products/gsm360) or [book a free call with IndieSoft](/contact).
+`,
+  },
+  {
     slug: 'gpt-6-3-astra-persistent-mode-pricing-business-guide',
     title:
       'GPT-6.3 Astra explained: Persistent Mode, video tokens, pricing and what teams should know',
