@@ -94,14 +94,14 @@ export const processSteps: readonly ProcessStep[] = [
   },
 ];
 
-/** TODO(owner): `photo` and a 2–3 line `intro` in your own words. */
+/** Founder profile shown on About and Homepage, and linked into Organization JSON-LD. */
 export const founder: Founder = {
-  name: 'Abhishek',
-  role: 'Founder, IndieSoft',
+  name: 'Abhishek Saini',
+  role: 'Founder & Owner, IndieSoft',
   photo: null,
   intro: [
-    'I started IndieSoft to build software for businesses that deserve better than paper registers and patchwork tools: dairies, shops, schools, startups and growing companies.',
-    'We have delivered ERP systems, festival websites with thousands of visitors, and web and mobile apps. When you hire IndieSoft, you work directly with the people who design and build your software, from the first call to launch.',
+    'I founded IndieSoft (indiesoft.in) to build practical software for businesses and teams that have outgrown paper registers, scattered Excel sheets and patchwork tools.',
+    'From our own products — Dairy360, Split360, Print360 and GSM360 — to custom websites, mobile apps and ERP systems across India, clients work directly with the founder from the first call to launch.',
   ],
 };
 

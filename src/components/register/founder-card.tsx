@@ -1,5 +1,6 @@
 import Image from 'next/image';
 
+import { RegisterRow } from '@/components/register/register-row';
 import type { Founder } from '@/types/freelance';
 import { cn } from '@/utils/cn';
 
@@ -38,7 +39,7 @@ export function FounderCard({ founder, city, availability, size = 'sm', links }:
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-small font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+                className="inline-flex min-h-(--touch-target-min) items-center text-small font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
               >
                 {link.label}
               </a>
@@ -53,5 +54,23 @@ export function FounderCard({ founder, city, availability, size = 'sm', links }:
         </p>
       ) : null}
     </div>
+  );
+}
+
+/** Shared `#founder` register row used on `/` and `/about`. */
+export function FounderRow({ founder, city, links }: FounderCardProps) {
+  return (
+    <RegisterRow id="founder" index={<FounderCard founder={founder} city={city} links={links} />}>
+      <h2 id="founder-title" className="text-h3 font-medium text-ink">
+        {`${founder.name} — ${founder.role}`}
+      </h2>
+      <div className="mt-5 flex max-w-2xl flex-col gap-4">
+        {founder.intro.map((paragraph) => (
+          <p key={paragraph} className="text-body-lg text-ink-muted">
+            {paragraph}
+          </p>
+        ))}
+      </div>
+    </RegisterRow>
   );
 }

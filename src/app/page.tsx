@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { FaqAccordion } from '@/components/marketing/faq-accordion';
 import { ProductCard } from '@/components/products/product-card';
 import { ContactBand } from '@/components/register/contact-band';
+import { FounderRow } from '@/components/register/founder-card';
 import { HeroVisual } from '@/components/register/hero-visual';
 import { PricingTable } from '@/components/register/pricing-table';
 import { ProcessList } from '@/components/register/process-list';
@@ -15,6 +16,7 @@ import { JsonLd } from '@/components/ui/json-ld';
 import Link from 'next/link';
 import { ROUTES } from '@/constants/routes';
 import {
+  founder,
   freelanceFaqs,
   homeHero,
   paymentTerms,
@@ -37,6 +39,9 @@ export const metadata: Metadata = buildMetadata({
     'IndieSoft',
     'indiesoft.in',
     'IndieSoft software company',
+    'Abhishek Saini IndieSoft',
+    'founder of IndieSoft',
+    'owner of indiesoft.in',
     'software development company Sonipat',
     'Dairy360',
     'Split360',
@@ -193,6 +198,15 @@ export default function HomePage() {
       <RegisterRow id="process" label="How a project runs" meta={`${processSteps.length} steps`}>
         <ProcessList steps={processSteps} />
       </RegisterRow>
+
+      <FounderRow
+        founder={founder}
+        city={SITE.city}
+        links={[
+          { label: 'LinkedIn', href: SITE.social.linkedin },
+          { label: 'GitHub', href: SITE.social.github },
+        ]}
+      />
 
       {testimonials.length > 0 ? (
         <RegisterRow id="clients" label="What clients say">

@@ -40,6 +40,19 @@ export interface ContactPointSchema {
   readonly availableLanguage?: readonly string[];
 }
 
+export interface PersonSchema {
+  readonly '@context'?: SchemaContext;
+  readonly '@type': 'Person';
+  /** `${SITE.url}/#founder` */
+  readonly '@id': string;
+  readonly name: string;
+  readonly jobTitle: string;
+  readonly url: string;
+  readonly description?: string;
+  readonly worksFor?: SchemaRef;
+  readonly sameAs?: readonly string[];
+}
+
 export interface OrganizationSchema {
   readonly '@context': SchemaContext;
   readonly '@type': 'Organization';
@@ -48,6 +61,8 @@ export interface OrganizationSchema {
   readonly name: 'IndieSoft';
   /** Derived from `SITE.url`, which throws in production without a real domain. */
   readonly url: string;
+  readonly foundingDate?: string;
+  readonly founder?: PersonSchema | SchemaRef;
   /**
    * REQUIRED AGAIN — §18.2 restored, OQ-9 closed (owner-supplied 2026-07-17).
    *
@@ -334,6 +349,7 @@ export type JsonLdSchema =
   | LocalBusinessSchema
   | ServiceSchema
   | OrganizationSchema
+  | PersonSchema
   | SoftwareApplicationSchema
   | BlogPostingSchema
   | JobPostingSchema

@@ -1,5 +1,7 @@
 import { BRAND } from '@/constants/brand';
+import { ROUTES } from '@/constants/routes';
 import { SCHEMA_CONTEXT } from '@/constants/schema';
+import { founder } from '@/content/freelance';
 import { SITE } from '@/lib/site';
 import { absoluteUrl } from '@/lib/url';
 import type { BlogPost } from '@/types/blog';
@@ -12,6 +14,7 @@ import type {
   EducationalOccupationalCredentialSchema,
   FAQPageSchema,
   OrganizationSchema,
+  PersonSchema,
   SoftwareApplicationSchema,
   WebPageSchema,
   WebSiteSchema,
@@ -141,6 +144,27 @@ export function buildWebSiteSchema(): WebSiteSchema {
   };
 }
 
+function buildFounderCore(withContext: boolean): PersonSchema {
+  const founderSameAs = [SITE.social.linkedin, SITE.social.github].filter(
+    (url) => url.trim().length > 0,
+  );
+  return {
+    ...(withContext ? { '@context': SCHEMA_CONTEXT } : {}),
+    '@type': 'Person',
+    '@id': `${SITE.url}/#founder`,
+    name: founder.name,
+    jobTitle: founder.role,
+    url: absoluteUrl(`${ROUTES.about}#founder`),
+    description: founder.intro[0],
+    worksFor: { '@id': ORGANIZATION_ID },
+    ...(founderSameAs.length > 0 ? { sameAs: founderSameAs } : {}),
+  };
+}
+
+export function buildFounderSchema(): PersonSchema {
+  return buildFounderCore(true);
+}
+
 export function buildOrganizationSchema(): OrganizationSchema {
   const phone: string = SITE.phone;
   return {
@@ -149,6 +173,8 @@ export function buildOrganizationSchema(): OrganizationSchema {
     '@id': ORGANIZATION_ID,
     name: SITE.name,
     url: SITE.url,
+    foundingDate: String(SITE.foundedYear),
+    founder: buildFounderCore(false),
     logo: absoluteUrl(BRAND.logo.src),
     description: SITE.description,
     slogan: SITE.tagline,

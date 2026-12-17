@@ -1,21 +1,35 @@
 import type { Metadata } from 'next';
 
 import { ContactBand } from '@/components/register/contact-band';
+import { FounderRow } from '@/components/register/founder-card';
 import { RegisterRow } from '@/components/register/register-row';
+import { JsonLd } from '@/components/ui/json-ld';
 import { ROUTES } from '@/constants/routes';
 import { about } from '@/content/about';
+import { founder } from '@/content/freelance';
+import { buildFounderSchema } from '@/lib/json-ld';
 import { buildMetadata } from '@/lib/metadata';
+import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = buildMetadata({
-  title: 'About',
+  title: 'About & Founder',
   description:
-    'IndieSoft is a software development company in Sonipat, Haryana. Who we are, what we are for, and how we work with clients.',
+    'IndieSoft (indiesoft.in) is a software development company founded and owned by Abhishek Saini in Sonipat, Haryana. We build Dairy360, Split360, Print360, GSM360, websites, apps and custom ERPs.',
   path: ROUTES.about,
+  keywords: [
+    'Abhishek Saini IndieSoft',
+    'founder of IndieSoft',
+    'owner of IndieSoft',
+    'owner of indiesoft.in',
+    'founder of indiesoft.in',
+    'IndieSoft software company',
+  ],
 });
 
 export default function AboutPage() {
   return (
     <>
+      <JsonLd schema={buildFounderSchema()} />
       <RegisterRow index={<p className="text-h4 text-ink">About</p>}>
         <h1 className="max-w-3xl text-display-l text-ink">
           A software development company that builds what your business needs.
@@ -28,6 +42,15 @@ export default function AboutPage() {
           ))}
         </div>
       </RegisterRow>
+
+      <FounderRow
+        founder={founder}
+        city={SITE.city}
+        links={[
+          { label: 'LinkedIn', href: SITE.social.linkedin },
+          { label: 'GitHub', href: SITE.social.github },
+        ]}
+      />
 
       <RegisterRow id="purpose" label="What we are for">
         <div className="flex max-w-2xl flex-col gap-4">
