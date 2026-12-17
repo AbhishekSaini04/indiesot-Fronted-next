@@ -10,7 +10,7 @@ import { buildMetadata } from '@/lib/metadata';
 export const metadata: Metadata = buildMetadata({
   title: 'Industries',
   description:
-    'Software for dairies, schools, mobile shops, retail counters and other Indian businesses, built by IndieSoft.',
+    'Software for dairies, mobile shops, print and retail counters, and other Indian businesses, built by IndieSoft.',
   path: ROUTES.industries,
 });
 

@@ -26,7 +26,7 @@ export const about: AboutContent = {
 
   story: [
     'IndieSoft builds practical software for businesses that have outgrown paper registers, scattered Excel files and patchwork tools.',
-    'We work with dairies, shops, schools, startups and growing companies on ERP systems, websites, web applications and mobile apps.',
+    'We work with dairies, mobile shops, retail counters, startups and growing companies on ERP systems, websites, web applications and mobile apps.',
   ],
 
   /**

@@ -60,16 +60,39 @@ export function FounderCard({ founder, city, availability, size = 'sm', links }:
 /** Shared `#founder` register row used on `/` and `/about`. */
 export function FounderRow({ founder, city, links }: FounderCardProps) {
   return (
-    <RegisterRow id="founder" index={<FounderCard founder={founder} city={city} links={links} />}>
-      <h2 id="founder-title" className="text-h3 font-medium text-ink">
-        {`${founder.name} — ${founder.role}`}
-      </h2>
-      <div className="mt-5 flex max-w-2xl flex-col gap-4">
-        {founder.intro.map((paragraph) => (
-          <p key={paragraph} className="text-body-lg text-ink-muted">
-            {paragraph}
-          </p>
-        ))}
+    <RegisterRow id="founder" label="Founder" meta="Direct founder-led delivery">
+      <div className="max-w-2xl">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <div>
+            <h3 className="text-h2 text-ink">{founder.name}</h3>
+            <p className="mt-1 text-body font-medium text-ink-muted">
+              {city ? `${founder.role} · ${city}` : founder.role}
+            </p>
+          </div>
+          {links?.length ? (
+            <ul className="flex items-center gap-5">
+              {links.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-(--touch-target-min) items-center text-small font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+        <div className="mt-5 flex flex-col gap-4">
+          {founder.intro.map((paragraph) => (
+            <p key={paragraph} className="text-body-lg text-ink-muted">
+              {paragraph}
+            </p>
+          ))}
+        </div>
       </div>
     </RegisterRow>
   );

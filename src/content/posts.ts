@@ -1327,7 +1327,7 @@ The best content is not a page that repeats “best software company” twenty t
 
 For example, a dairy software page can explain milk collection, FAT/SNF rates, payments, offline use and the questions a society should ask. A billing-software page can explain Bluetooth printing, stock and how the app works without internet. These details help a buyer decide whether you understand their work.
 
-This is why we maintain dedicated pages for [dairy software](/industries/dairy-software), [billing software for print shops](/industries/print-shop-billing-software) and [school ERP](/industries/school-erp-software), rather than one generic services page.
+This is why we maintain dedicated pages for [dairy software](/industries/dairy-software), [billing software for print shops](/industries/print-shop-billing-software) and [mobile shop and repair software](/industries/mobile-shop-software), rather than one generic services page.
 
 ## Show proof that can be checked
 
@@ -1575,7 +1575,10 @@ Ask for a demo with your own rate chart and a few real entries from last week. I
       'When accounting software is enough, when a ready-made product fits, and when custom software pays for itself.',
     category: 'ERP',
     publishedAt: '2026-11-12',
-    relatedSlugs: ['milk-collection-software-guide', 'school-erp-features-checklist'],
+    relatedSlugs: [
+      'milk-collection-software-guide',
+      'mobile-repair-shop-billing-imei-inventory-software-india',
+    ],
     body: `
 "Should we get custom software, or is Tally enough?" is one of the most common questions we hear. The honest answer is that many businesses do not need custom software, and some cannot grow without it. Here is how to tell which one you are.
 
@@ -1605,52 +1608,6 @@ Custom does not have to mean expensive. Our [custom software](/services/custom-s
 ## A simple test
 
 Count how many hours a week your team spends copying data between registers, Excel and accounting software. If that number is large, the software pays for itself. If it is small, keep what you have. Either way, we will tell you on a [free call](/contact).
-`,
-  },
-  {
-    slug: 'school-erp-features-checklist',
-    title: 'School ERP features: a checklist for school owners and principals',
-    description:
-      'The modules a school actually uses every day, what to start with, and what to ask before you sign up for any school management software.',
-    category: 'ERP',
-    publishedAt: '2026-11-12',
-    relatedSlugs: [
-      'custom-erp-vs-tally-vs-ready-made',
-      'questions-before-hiring-a-software-developer',
-    ],
-    body: `
-School management software promises everything, and most schools end up using a small part of it. Here is a practical checklist, ordered by what saves the most time in a typical Indian school.
-
-## Start with these two
-
-- **Fee management.** Fee structures by class, concessions, late fees, receipts, and reminders to parents. This is usually the biggest daily workload in the school office.
-- **Attendance.** Class-wise student attendance marked by teachers on a phone, with an alert to parents when a child is absent.
-
-## Then add these
-
-- **Admissions and student records.** Enquiries, admission forms, documents, and a complete record per student.
-- **Exams and report cards.** Marks entry by subject teachers and report cards in your own format.
-- **Timetable.** Class and teacher timetables, with substitutions.
-- **Communication.** Circulars, homework and notices to parents on WhatsApp or SMS.
-
-## Useful for larger schools
-
-- Transport routes and fees
-- Hostel management
-- Library
-- Staff attendance and payroll
-
-## Questions to ask any vendor
-
-1. Can parents get fee reminders and absence alerts on WhatsApp?
-2. Can we print report cards in our own format?
-3. Who owns the data, and can we export all of it if we leave?
-4. What happens to our data if the internet is down during fee collection?
-5. How much will it cost each year, not just in the first year?
-
-## Our approach
-
-We build school management software for Indian K-12 schools, starting with the modules that save the most time. Read more on our [school ERP page](/industries/school-erp-software), or [talk to us](/contact) about what your school needs first.
 `,
   },
   {

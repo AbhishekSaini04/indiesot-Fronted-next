@@ -82,11 +82,23 @@ const nextConfig: NextConfig = {
       'usa-explorex',
       'student-management-system',
     ];
-    return removedProductSlugs.map((slug) => ({
-      source: `/products/${slug}`,
-      destination: '/products',
-      permanent: true,
-    }));
+    return [
+      ...removedProductSlugs.map((slug) => ({
+        source: `/products/${slug}`,
+        destination: '/products',
+        permanent: true,
+      })),
+      {
+        source: '/industries/school-erp-software',
+        destination: '/industries',
+        permanent: true,
+      },
+      {
+        source: '/blog/school-erp-features-checklist',
+        destination: '/blog',
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];

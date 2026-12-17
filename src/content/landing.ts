@@ -476,50 +476,6 @@ export const landingPages: readonly LandingPage[] = [
     ],
   },
   {
-    slug: 'school-erp-software',
-    kind: 'industry',
-    name: 'School ERP software',
-    rateId: 'software',
-    metaTitle: 'School ERP & Management Software for Schools in Haryana | IndieSoft',
-    metaDescription:
-      'School management software for admissions, fees, attendance, exams and parent communication. Built for Indian K-12 schools by IndieSoft.',
-    h1: 'School management software for admissions, fees, attendance and results.',
-    intro: [
-      'Schools run on a lot of paperwork: admission forms, fee receipts, attendance registers, mark sheets and circulars to parents. School ERP software puts all of it in one place, so the office spends less time on records and parents get answers without calling.',
-      'We build school management software around how your school already works, starting with the part that takes the most time.',
-    ],
-    sections: [
-      {
-        heading: 'What a school ERP covers',
-        bullets: [
-          'Admissions and student records',
-          'Fee collection and receipts',
-          'Student and staff attendance',
-          'Exams, marks and report cards',
-          'Timetables',
-          'Parent notices on SMS or WhatsApp',
-          'Transport and hostel',
-          'Staff payroll',
-        ],
-      },
-      {
-        heading: 'Start small',
-        body: [
-          'Most schools begin with fees and attendance, because those save the most time every day. Exams, transport and the parent app can follow in later phases.',
-        ],
-      },
-    ],
-    faqs: [
-      {
-        id: 'school-parents',
-        category: 'Products',
-        question: 'Do parents get an app?',
-        answer:
-          'Parents can get fee reminders, attendance alerts and results on WhatsApp or SMS, and an app if the school wants one.',
-      },
-    ],
-  },
-  {
     slug: 'mobile-shop-software',
     kind: 'industry',
     productSlug: 'gsm360',
@@ -567,7 +523,7 @@ export const landingPages: readonly LandingPage[] = [
       'IndieSoft is a software company based in Sonipat: websites, custom ERP and mobile apps. Meet in person, get a written quote first.',
     h1: 'A software and website development company based in Sonipat.',
     intro: [
-      'IndieSoft is based in Sonipat, Haryana. If your business is here, we can meet at your shop, factory, school or office, see how the work actually happens, and build software around it.',
+      'IndieSoft is based in Sonipat, Haryana. If your business is here, we can meet at your shop, factory or office, see how the work actually happens, and build software around it.',
       'Businesses in Sonipat do not need to hire an agency in Delhi or Gurugram to get good software. You get the same quality, prices that make sense for a local business, and a developer who is a short drive away.',
     ],
     sections: [
@@ -577,7 +533,7 @@ export const landingPages: readonly LandingPage[] = [
           'Websites for shops, clinics and coaching centres',
           'Billing and GST software',
           'Software for dairies and milk centres',
-          'School management software',
+          'Mobile repair shop and dealer software',
           'Inventory for factories and traders',
           'Android apps for field staff',
         ],
@@ -605,7 +561,7 @@ export const landingPages: readonly LandingPage[] = [
     name: 'Software company in Sirsa',
     metaTitle: 'Software, Website & App Development in Sirsa, Haryana | IndieSoft',
     metaDescription:
-      'Websites, billing and GST software, dairy ERP, school ERP and Android apps for businesses in Sirsa, Haryana. Clear pricing, written quote and full code ownership.',
+      'Websites, billing and GST software, dairy ERP, mobile shop ERP and Android apps for businesses in Sirsa, Haryana. Clear pricing, written quote and full code ownership.',
     h1: 'Software, websites and apps for Sirsa businesses.',
     intro: [
       'Businesses across Sirsa — from grain mandi traders, dairies and clinics to coaching institutes, retail shops and service firms — increasingly need websites and custom software that match how they actually work.',
@@ -618,7 +574,7 @@ export const landingPages: readonly LandingPage[] = [
           'Business websites for shops, clinics, hospitals and coaching centres',
           'Billing, GST and inventory software for traders and wholesalers',
           'Dairy collection and milk centre ERP (Dairy360)',
-          'School management portals and fee tracking',
+          'Offline thermal printing and counter billing apps (Print360)',
           'Mobile repair shop and dealer software (GSM360)',
           'Android apps and offline-first tools for field staff',
         ],
